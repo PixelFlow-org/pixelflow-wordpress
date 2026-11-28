@@ -1,0 +1,165 @@
+{
+  "change": "add-not-active-warning",
+  "branch": "feat/onboarding-kit",
+  "phase": "planning",
+  "status": "PROPOSED",
+  "current_agent": "planner",
+  "previous_agent": null,
+  "next_agent": "tech-designer",
+  "flags": {
+    "modifies_existing": [
+      "add-auto-activation"
+    ],
+    "new_public_api": false,
+    "new_domain": false,
+    "architectural_risk": false,
+    "frontend_layer": true,
+    "mobile_layer": false,
+    "integration_tests": true,
+    "infra_changes": false,
+    "security_sensitive": false,
+    "new_public_user_flow": false,
+    "feature_flag": false
+  },
+  "files_created": [],
+  "files_modified": [],
+  "blockers": [],
+  "decisions": [
+    {
+      "from": "planner",
+      "at": "2026-11-28T13:33:12Z",
+      "decision": "Collision check: 1 collision found and resolved (wp-admin unconfigured notice, fix-external-id-and-filter-junk-events task 7.12: left untouched and off). Q7 Indicator placement: settings page plus wp-admin, later narrowed by Q7b. Q7b wp-admin notice: not touched, stays off behind its filter (its rules were left undecided by the product owner). Q8 WooCommerce and forms: owner's design, a one-time onboarding window with separate Enable/Skip steps saved immediately and a duplicate-tracking warning. Q9 Logout: correct only the misleading comment, in add-not-active-warning. Q11 Size: split into add-auto-activation, add-not-active-warning, add-onboarding-tracking-window, released together in 1.3.0.",
+      "reason": "Interview with the operator on the customer's onboarding report; scope exceeded the default decomposition thresholds as one change",
+      "confidence": 0.9,
+      "reversibility": "easy"
+    }
+  ],
+  "interview": [
+    {
+      "agent": "planner",
+      "question": "[product] What does the change deliver?",
+      "answer": "Automatic activation plus a 'not active' indicator",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] When does Activate PixelFlow turn on by itself?",
+      "answer": "When the site's tracking credentials are stored for the first time",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] What happens on upgrade to already-connected sites with Activate PixelFlow off?",
+      "answer": "Left as they are, recorded as decided; the indicator covers them",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] How many times can automatic activation happen on one site?",
+      "answer": "Once; after that only the owner changes the toggle",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] What happens to the Save Changes & Insert Script button?",
+      "answer": "Becomes a secondary Regenerate script button with a fixed label",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[out-of-scope] Fix Regenerate wiping credentials when there is no pixel, in this work?",
+      "answer": "Yes, in add-not-active-warning",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] Where is the not-active indicator shown?",
+      "answer": "Settings page plus wp-admin (narrowed by the next answer)",
+      "recommended": false,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] What to do with the wp-admin notice, given why it was hidden?",
+      "answer": "Not touched; it stays off behind its filter; only the settings-page warning",
+      "recommended": false,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[out-of-scope] Turn WooCommerce or form tracking on automatically?",
+      "answer": "Owner's design: a one-time onboarding window with a WooCommerce step and a separate forms step, each answer saved immediately, with a warning about other PixelFlow tracking of the same forms",
+      "recommended": false,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] Is only PixelFlow turned on automatically, or WooCommerce and forms too?",
+      "answer": "Only PixelFlow; WooCommerce and forms only on the owner's Enable",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] Which sites see the onboarding window?",
+      "answer": "Only sites first connected in this version",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] When does the onboarding window appear?",
+      "answer": "When the site has a pixel and PixelFlow is on; it waits while PixelFlow is off",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] Step buttons and closing without an answer?",
+      "answer": "Enable and Skip; an answered step never returns; unanswered steps return on the next visit",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] Which duplicate-tracking warnings does the window show?",
+      "answer": "On both steps: URL triggers for WooCommerce, selector or thank-you triggers for forms",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[out-of-scope] What to do about logout behaviour?",
+      "answer": "Correct only the misleading comment, in this work; behaviour unchanged",
+      "recommended": false,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] Which version ships this?",
+      "answer": "1.3.0",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[technical] Split the change?",
+      "answer": "Yes: add-auto-activation, add-not-active-warning, add-onboarding-tracking-window, released together in 1.3.0",
+      "recommended": true,
+      "by": "user"
+    }
+  ],
+  "notes_for_next": "Depends on add-auto-activation: the warning's button must record the decision through the same decided-once mechanism. Also correct the misleading logout comment in home/index.tsx; behaviour unchanged.",
+  "quality_gates": {},
+  "review": {
+    "architecture": null,
+    "security": null,
+    "business": null
+  }
+}
