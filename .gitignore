@@ -58,3 +58,5 @@ svn/
 # Playwright e2e artifacts
 e2e/test-results/
 e2e/screenshots/
+
+.claude/settings.local.json
