@@ -1,0 +1,439 @@
+{
+  "schemaVersion": 1,
+  "change": "add-auto-activation",
+  "branch": "feat/onboarding-kit",
+  "runs": [
+    {
+      "reviewedAt": "2026-11-29T12:18:20.916Z",
+      "commit": "c858c23d4248e1fbfee1c00f0697cd16357f653d",
+      "pr": null,
+      "phase": "pr",
+      "verdict": "approved",
+      "focuses": [
+        {
+          "focus": "architecture",
+          "skill": "architecture-review",
+          "verdict": "approved",
+          "summary": "No BLOCKER. Implementation matches design.md (data model, API contract, frontend components, upgrade routine and hook order); tsc --noEmit, php -l and the PHP suite pass. 2 WARNINGs: a downgrade/re-upgrade path loses enabled_decided without re-running the 1.3.0 step, and two PHP functions grew further past 50 lines. 4 INFOs, including where the sibling add-onboarding-tracking-window line must go in upgrade_to_1_3_0().",
+          "groups": [
+            {
+              "title": "Design Fidelity",
+              "items": [
+                {
+                  "id": "architecture.fidelity.data-model",
+                  "label": "Schema matches design.md Data Model",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "pixelflow.php",
+                      "line": 305,
+                      "message": "pixelflow_general_options['enabled_decided'] (0/1, kept at 1 once stored) and pixelflow_db_version (string, removed by the existing uninstall.php lines 30/53) are as designed. The stale-copy guard on `enabled` is idempotent under the second register_setting pass and covered by ACT-08 tests that run the sanitizer on its own output."
+                    },
+                    {
+                      "severity": "WARNING",
+                      "file": "pixelflow.php",
+                      "line": 225,
+                      "message": "A downgrade followed by a re-upgrade can switch on a site whose owner turned PixelFlow off. design.md Migration Plan (line 171) notes that the 1.2.3 sanitizer drops enabled_decided on its next save and that upgrading again 'reruns the 1.3.0 step only if pixelflow_db_version was removed'. Inference from maybe_upgrade() and the Regenerate flow: a site that goes 1.3.0 -> 1.2.3 (any settings save) -> 1.3.0 keeps pixelflow_db_version=1.3.0, so the step is skipped and the site has credentials but no enabled_decided. The next 'Regenerate script' calls removeScriptCode() before saving again, so ajax_save_script_params() sees no stored credentials and no decision, and switches the site on. That breaks the 'Owner turned it off' scenario on this path. The path is rare (rollback only) and the design does not list this consequence.",
+                      "fix": "Either record the consequence in design.md Risks as accepted, or make the data guard independent of the version: for example, run upgrade_to_1_3_0()'s guarded write whenever credentials are stored and enabled_decided is missing. It is cheap and data-guarded."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.fidelity.api-contracts",
+                  "label": "API endpoints/shapes match design.md API Contracts",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "pixelflow.php",
+                      "line": 883,
+                      "message": "The activation guard tests the new pair with `!== ''`, while has_stored_credentials() (line 267) tests the stored pair with `! empty()`. For a value of \"0\" the first counts it as a credential and the second does not. Real site ids and hashed API keys are never \"0\", so this has no practical effect, but the two halves of one rule use different tests.",
+                      "fix": "Optional: use `! empty()` in both places so the 'credentials stored' test is literally the same, as the design says."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.fidelity.ai-contracts",
+                  "label": "FastAPI/Pydantic match design.md",
+                  "status": "not-applicable",
+                  "naReason": "No AI service in this change (wp-plugin + react-spa)."
+                },
+                {
+                  "id": "architecture.fidelity.frontend-components",
+                  "label": "Component names/locations match design.md Frontend Components",
+                  "status": "pass"
+                },
+                {
+                  "id": "architecture.fidelity.infra",
+                  "label": "Docker/Terraform match design.md",
+                  "status": "not-applicable",
+                  "naReason": "infra_changes=false; no Docker or Terraform in this change."
+                },
+                {
+                  "id": "architecture.reuse.annotations",
+                  "label": "Reuses named in design.md honored — no silent reimplementation",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "pixelflow.php",
+                      "line": 267,
+                      "message": "The design says to use 'the same test as display_unconfigured_notice()'. The new has_stored_credentials() repeats that test with the same meaning, but display_unconfigured_notice() (line 679) still has its own inline copy, so the two can drift apart. sanitize_general_options() before update_option() and updateGeneralOption from useSettingsContext() are reused as the design says.",
+                      "fix": "Optional follow-up: make display_unconfigured_notice() call has_stored_credentials()."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Cross-Feature Collisions",
+              "items": [
+                {
+                  "id": "architecture.collision.routes",
+                  "label": "No duplicate route paths",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "message": "No new admin-ajax actions. No action name is registered twice with add_action('wp_ajax_...') in pixelflow.php (checked with grep | uniq -d)."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.collision.data-model",
+                  "label": "No duplicate Prisma models",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "message": "No Prisma here. The WordPress-option equivalent was checked instead: enabled_decided is a new key that clashes with no existing general_options key, and the sibling keys onboarding_woo_answered / onboarding_forms_answered (add-onboarding-tracking-window design.md) are different. pixelflow_db_version reuses the name of the option removed in 0c562b2. That routine stored the PIXELFLOW_VERSION of its time, which is below 1.3.0, so old leftover values still let the 1.3.0 step run."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.collision.terraform",
+                  "label": "No duplicate Terraform resources",
+                  "status": "not-applicable",
+                  "naReason": "No infra in this change."
+                },
+                {
+                  "id": "architecture.collision.types",
+                  "label": "No duplicate type/interface definitions",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "message": "No type or interface name is declared twice under app/source/src (grep | uniq -d is empty). saveParams() is not part of the PlatformAdapter interface, so widening its return type to { activated: boolean } breaks no contract."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.collision.blast-radius",
+                  "label": "No undocumented blast-radius file touches",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "docs/test-scenarios.html",
+                      "message": "Changed in the diff (c858c23) but not listed in handoff files_created/files_modified. It is the scenario report that the project CLAUDE.md requires and the dispatch bundle names, and no code reads it, so it is not a blast-radius touch. The openspec/ artifact edits are expected.",
+                      "fix": "Optional: add docs/test-scenarios.html to files_modified so the handoff matches the diff."
+                    },
+                    {
+                      "severity": "INFO",
+                      "file": "pixelflow.php",
+                      "line": 248,
+                      "message": "UPGRADE_STEPS plus one private method per version is a clean extension point, and maybe_upgrade() is registered after migrate_product_id_format(), with a test (tests/test-upgrade-routine.php:196). upgrade_to_1_3_0() returns early when enabled_decided is already set. Because the key cannot exist before 1.3.0, that guard means 'site connected before 1.3.0'. add-onboarding-tracking-window must therefore set its onboarding_*_answered keys after that early return, in the same single sanitized write. If they are set before it or written unconditionally, re-running the step (it is not capped at PIXELFLOW_VERSION, so it runs again at the version bump) would mark sites connected on the 1.2.3-dev code as answered.",
+                      "fix": "Pass this to add-onboarding-tracking-window as a note: put its line inside the guarded block of upgrade_to_1_3_0(), before the update_option() call."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Layer Separation",
+              "items": [
+                {
+                  "id": "architecture.layers.backend-no-http",
+                  "label": "No `req.`/`res.` in `src/api/services/`",
+                  "status": "not-applicable",
+                  "naReason": "The wp-plugin stack has no services layer: every admin-ajax handler in the PixelFlow class holds its own logic (ajax_save_settings and the others), and design.md puts the activation in ajax_save_script_params() on purpose. The new logic follows that existing pattern, and the upgrade step and credential test are kept in separate private methods."
+                },
+                {
+                  "id": "architecture.layers.frontend-no-logic",
+                  "label": "No business logic in components",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "message": "The activation and decided-once rules live in PHP. Home.applyActivation() only copies two keys into the page's settings copy, and ActivatePixelflow.handleToggle() only adds enabled_decided: 1. updateGeneralOption uses a functional setState, so calling it twice in a row keeps both keys."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.layers.ai-nodes-pure",
+                  "label": "LangGraph nodes have no DB/HTTP side effects",
+                  "status": "not-applicable",
+                  "naReason": "No AI service in this change."
+                }
+              ]
+            },
+            {
+              "title": "Type Safety",
+              "items": [
+                {
+                  "id": "architecture.types.tsc-noemit",
+                  "label": "tsc --noEmit — zero errors",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "message": "`npx tsc --noEmit` in app/source exited 0 at c858c23. Also run: php -l over every tracked .php file and every tests/test-*.php script; all passed."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Code Quality",
+              "items": [
+                {
+                  "id": "architecture.quality.function-length",
+                  "label": "No functions over ~50 lines",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "WARNING",
+                      "file": "pixelflow.php",
+                      "line": 825,
+                      "message": "ajax_save_script_params() is now about 76 lines, and sanitize_general_options() (line 280) about 73. Both were already over 50 lines; this change adds about 19 and 15 lines to them.",
+                      "fix": "Low priority, can be deferred: move the activation block into a private maybe_activate_on_first_connection(array $sanitized_params): bool, and the enabled_decided/enabled rule into a private helper that the sanitizer calls."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.quality.tech-debt",
+                  "label": "No TODO/FIXME/`console.log`/commented-out code",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/src/features/home/index.tsx",
+                      "line": 225,
+                      "message": "The diff adds no TODO, FIXME or console.log; the console.log calls in index.tsx and wordpress-adapter.ts were already there. One of them, '[PixelFlow] Tracking script saved successfully. Use settings to enable.', is now misleading, because this save may have turned PixelFlow on by itself.",
+                      "fix": "Optional: reword the log line or make it depend on `activated`."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "focus": "business",
+          "skill": "business-acceptance-check",
+          "verdict": "approved",
+          "summary": "7/7 scenarios implemented and tested; non-goals respected; matrix all COVERED; report rows ACT-01..13 and DEP-04 present",
+          "groups": [
+            {
+              "title": "Assumptions",
+              "items": [
+                {
+                  "id": "business.assumptions.valid",
+                  "label": "All ## Assumptions still valid given the code",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Acceptance Criteria",
+              "items": [
+                {
+                  "id": "business.scenario.1",
+                  "label": "auto-activation/PixelFlow activates itself once on first connection/First connection with a pixel",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.2",
+                  "label": "auto-activation/PixelFlow activates itself once on first connection/Owner turned it off",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.3",
+                  "label": "auto-activation/PixelFlow activates itself once on first connection/Owner turned it on before the first pixel",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.4",
+                  "label": "auto-activation/PixelFlow activates itself once on first connection/A later settings save does not undo it",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.5",
+                  "label": "auto-activation/An upgrade does not activate an existing site/Existing site left off",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.6",
+                  "label": "auto-activation/An upgrade does not activate an existing site/Existing site left on",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.7",
+                  "label": "auto-activation/An upgrade does not activate an existing site/Upgrade of a never-connected site",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Reachability",
+              "items": [
+                {
+                  "id": "business.reachability.ui",
+                  "label": "UI route returns 200",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.reachability.api",
+                  "label": "API route returns 200/401 (not 404/500)",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.reachability.flag-on-off",
+                  "label": "Feature reachable with flag ON and OFF",
+                  "status": "not-applicable",
+                  "naReason": "feature_flag: false"
+                }
+              ]
+            },
+            {
+              "title": "Story Closure",
+              "items": [
+                {
+                  "id": "business.closure.acs-met",
+                  "label": "All acceptance criteria met",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.closure.assumptions-reviewed",
+                  "label": "Assumptions reviewed and valid",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Change Closure",
+              "items": [
+                {
+                  "id": "business.closure.no-blockers",
+                  "label": "No open blockers[] in handoff.json",
+                  "status": "pass"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "focus": "security",
+          "skill": "security-review",
+          "verdict": "approved",
+          "summary": "Baseline pass: no secrets, no dependency changes, AJAX nonce and manage_options checks unchanged. Extended OWASP items not required (security_sensitive false); access control and injection spot-checked on the diff, no findings.",
+          "groups": [
+            {
+              "title": "OWASP Top 10",
+              "items": [
+                {
+                  "id": "security.owasp.a01-access-control",
+                  "label": "Auth middleware applied on every route",
+                  "status": "pass"
+                },
+                {
+                  "id": "security.owasp.a02-crypto",
+                  "label": "bcrypt >= 12, explicit JWT algorithm, secrets in env",
+                  "status": "not-applicable",
+                  "naReason": "No password hashing, JWT or crypto in this change"
+                },
+                {
+                  "id": "security.owasp.a03-injection",
+                  "label": "No raw SQL interpolation / shell=True",
+                  "status": "pass"
+                },
+                {
+                  "id": "security.owasp.a07-auth",
+                  "label": "Token rotation, short expiry, login rate-limit",
+                  "status": "not-applicable",
+                  "naReason": "No authentication flow changed; WordPress nonce and capability checks unchanged"
+                }
+              ]
+            },
+            {
+              "title": "Secret Scanning",
+              "items": [
+                {
+                  "id": "security.secrets.scan",
+                  "label": "No hardcoded secrets",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "e2e/tests/auto-activation.spec.ts",
+                      "line": 1,
+                      "message": "Test fixture constant API_KEY = 'e2e-key' is a dummy value, not a secret",
+                      "fix": "None needed"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "AI Security",
+              "items": [
+                {
+                  "id": "security.ai.prompt-injection",
+                  "label": "User input not interpolated into the system prompt",
+                  "status": "not-applicable",
+                  "naReason": "No AI service in this change"
+                },
+                {
+                  "id": "security.ai.output-safety",
+                  "label": "No dynamic eval of LLM output",
+                  "status": "not-applicable",
+                  "naReason": "No AI service in this change"
+                },
+                {
+                  "id": "security.ai.rate-limiting",
+                  "label": "AI endpoints have rate-limiting middleware",
+                  "status": "not-applicable",
+                  "naReason": "No AI service in this change"
+                }
+              ]
+            },
+            {
+              "title": "Dependency Audit",
+              "items": [
+                {
+                  "id": "security.deps.npm-audit",
+                  "label": "No HIGH/CRITICAL npm audit findings",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "message": "No change to package.json or pnpm-lock.yaml in the diff, so no new dependency exposure; audit not re-run",
+                      "fix": "None needed"
+                    }
+                  ]
+                },
+                {
+                  "id": "security.deps.python-audit",
+                  "label": "No HIGH/CRITICAL pip-audit/safety findings",
+                  "status": "not-applicable",
+                  "naReason": "No Python in this project"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

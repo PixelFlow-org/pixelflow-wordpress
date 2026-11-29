@@ -164,6 +164,15 @@ the key is absent. The frontend treats a missing key as `false`.
 - [The sanitizer runs twice per save in WordPress.] → Both new rules depend only on the stored
   option and the input, and PHP tests run the sanitizer on its own output.
 
+- [Rollback to 1.2.3 and upgrade again: 1.2.3 drops `enabled_decided` on its next settings save, and
+  the 1.3.0 step does not rerun because `pixelflow_db_version` already says 1.3.0. A later
+  credentials save that sees no stored credentials would then activate a site the owner had off.]
+  → Accepted. The only page action that deletes the credentials, "Regenerate script", stops
+  deleting them in `add-not-active-warning`, released together in 1.3.0; what remains is a
+  downgrade followed by a manual wipe of the credentials.
+- [`ajax_save_script_params()` and `sanitize_general_options()` grew past 50 lines (architecture
+  review).] → Left as is to keep the change surgical; extracting helpers is follow-up work.
+
 ## Migration Plan
 
 - Deploy: on the first admin request after the update, `maybe_upgrade()` runs the 1.3.0 step and

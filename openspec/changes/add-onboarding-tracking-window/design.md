@@ -51,8 +51,10 @@ with it and `add-not-active-warning` in 1.3.0. Current state:
   current `woo_enabled`, which would bring the step back after the owner turns tracking off.
 - **Sites connected before 1.3.0 get both answers in the 1.3.0 upgrade step.** One line added to the
   step of `add-auto-activation`: when both credentials are stored, write
-  `onboarding_woo_answered = 1` and `onboarding_forms_answered = 1`. A site upgraded without
-  credentials is treated as new and can see the window. Rejected: a separate "connected before
+  `onboarding_woo_answered = 1` and `onboarding_forms_answered = 1`. The line goes inside the same
+  guarded write, after the step's early return on a stored `enabled_decided`, so a site connected
+  on this branch before the version bump is not marked as answered when the step runs again.
+  A site upgraded without credentials is treated as new and can see the window. Rejected: a separate "connected before
   1.3.0" marker.
 - **The window is `features/home/components/tracking-onboarding-modal.tsx`**, built like
   `start-setup-modal.tsx` (portal, Escape, click outside, close button). `Home` renders it while the
