@@ -125,7 +125,7 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
     adapter,
   });
 
-  // Get settings save function to disable integration on logout
+  // Settings save, also used to save before logout
   const { saveSettings, isWooCommerceActive, updateGeneralOption } = useSettingsContext();
 
   /**
@@ -173,9 +173,9 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
       // Save the current settings before logging out. This does not change "Activate PixelFlow".
       await saveSettings();
 
-      console.log('[PixelFlow] Integration disabled on logout');
+      console.log('[PixelFlow] Settings saved before logout');
     } catch (error) {
-      console.error('[PixelFlow] Failed to disable integration:', error);
+      console.error('[PixelFlow] Failed to save settings before logout:', error);
     } finally {
       // Proceed with logout regardless of settings update result
       handleLogout().then(() => {
