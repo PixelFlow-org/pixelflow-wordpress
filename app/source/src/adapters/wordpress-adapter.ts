@@ -69,13 +69,15 @@ export class WordpressAdapter implements PlatformAdapter {
    *
    * Saves the tracking script parameters to the database via AJAX
    * These parameters are the same as those passed to generateTrackingScript
+   *
+   * @returns `activated` is true when this save turned "Activate PixelFlow" on by itself
    */
   async saveParams(
     siteExternalId: string,
     apiKey: string,
     apiEndpoint: string,
     cdnUrl: string
-  ): Promise<void> {
+  ): Promise<{ activated: boolean }> {
     // eslint-disable-next-line
     const settings = (window as any).pixelflowSettings;
     if (!settings) {
@@ -111,6 +113,7 @@ export class WordpressAdapter implements PlatformAdapter {
       }
 
       console.log('[WordPress] Script parameters saved successfully');
+      return { activated: data.data?.activated === true };
     } catch (error) {
       console.error('[WordPress] Failed to save script parameters:', error);
       throw error;

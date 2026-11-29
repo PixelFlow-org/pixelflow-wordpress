@@ -43,9 +43,11 @@ export function ActivatePixelflow(props: ActivatePixelflowProps) {
 
   const handleToggle = async (checked: boolean) => {
     const newValue = checked ? 1 : 0;
+    // The toggle is the owner's decision, whichever way it goes
     updateGeneralOption('enabled', newValue);
+    updateGeneralOption('enabled_decided', 1);
     // Save immediately
-    await saveSettings({ generalOptionsOverride: { enabled: newValue } });
+    await saveSettings({ generalOptionsOverride: { enabled: newValue, enabled_decided: 1 } });
   };
 
   return (

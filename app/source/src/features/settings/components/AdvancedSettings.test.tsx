@@ -27,6 +27,7 @@ vi.mock('@/features/settings/api', () => ({
 
 const generalOptions: PixelFlowGeneralOptions = {
   enabled: 1,
+  enabled_decided: 1,
   woo_enabled: 1,
   woo_disable_add_to_cart: 0,
   woo_disable_initiate_checkout: 0,

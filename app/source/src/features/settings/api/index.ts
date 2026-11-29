@@ -122,7 +122,7 @@ const wordpressSettingsApi = authApi.injectEndpoints({
      * PHP will generate the script from these params when needed
      */
     saveScriptCode: builder.mutation<
-      { message: string },
+      { message: string; activated: boolean },
       {
         siteExternalId: string;
         apiKey: string;
@@ -133,13 +133,13 @@ const wordpressSettingsApi = authApi.injectEndpoints({
       queryFn: async (params) => {
         try {
           // Save params only - PHP generates script from params
-          await wordpressAdapter.saveParams(
+          const { activated } = await wordpressAdapter.saveParams(
             params.siteExternalId,
             params.apiKey,
             params.apiEndpoint,
             params.cdnUrl
           );
-          return { data: { message: 'Script parameters saved successfully' } };
+          return { data: { message: 'Script parameters saved successfully', activated } };
         } catch (error) {
           return {
             error: {

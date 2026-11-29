@@ -40,6 +40,7 @@ export interface UseSettingsReturn {
 
 const defaultGeneralOptions: PixelFlowGeneralOptions = {
   enabled: 0,
+  enabled_decided: 0,
   woo_enabled: 0,
   excluded_user_roles: [],
   remove_on_uninstall: 0,

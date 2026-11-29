@@ -123,7 +123,21 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
   });
 
   // Get settings save function to disable integration on logout
-  const { saveSettings, isWooCommerceActive } = useSettingsContext();
+  const { saveSettings, isWooCommerceActive, updateGeneralOption } = useSettingsContext();
+
+  /**
+   * Mirror an automatic activation in the page's settings copy
+   * @description The server turned "Activate PixelFlow" on while storing the credentials.
+   * Only those two keys change, so unsaved edits elsewhere survive and the next full save
+   * carries `enabled = 1`.
+   * @param activated - Whether the credentials save activated PixelFlow
+   */
+  const applyActivation = (activated: boolean): void => {
+    if (activated) {
+      updateGeneralOption('enabled', 1);
+      updateGeneralOption('enabled_decided', 1);
+    }
+  };
 
   useEffect(() => {
     if (user) {
@@ -200,12 +214,13 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
         }
 
         // Save script parameters to WordPress database using RTK mutation
-        await saveScriptCode({
+        const { activated } = await saveScriptCode({
           siteExternalId,
           apiKey,
           apiEndpoint: `${getApiBaseUrl()}/event`,
           cdnUrl: getCdnUrl(),
         }).unwrap();
+        applyActivation(activated);
 
         console.log('[PixelFlow] Tracking script saved successfully. Use settings to enable.');
       } catch (error) {
@@ -333,12 +348,13 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
       }
 
       // Save script parameters to WordPress database using RTK mutation
-      await saveScriptCode({
+      const { activated } = await saveScriptCode({
         siteExternalId,
         apiKey,
         apiEndpoint: `${getApiBaseUrl()}/event`,
         cdnUrl: getCdnUrl(),
       }).unwrap();
+      applyActivation(activated);
 
       adapter.showNotification('Tracking script regenerated successfully', 'success');
       return true;

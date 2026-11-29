@@ -1,6 +1,7 @@
 // General plugin options (enabled/disabled toggles)
 export interface PixelFlowGeneralOptions {
   enabled: number;
+  enabled_decided: number; // 1 once "Activate PixelFlow" was decided, by the owner or the first connection
   woo_enabled: number;
   woo_disable_add_to_cart: number; // Disable Add to Cart event for all products
   woo_disable_initiate_checkout: number; // Disable Initiate Checkout event for all products
