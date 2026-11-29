@@ -185,26 +185,6 @@ const wordpressSettingsApi = authApi.injectEndpoints({
       },
     }),
 
-    /**
-     * Remove tracking script code
-     * @description Deletes the stored tracking script from WordPress database via adapter
-     */
-    removeScriptCode: builder.mutation<{ message: string }, void>({
-      queryFn: async () => {
-        try {
-          await wordpressAdapter.removeScript();
-          return { data: { message: 'Script removed successfully' } };
-        } catch (error) {
-          return {
-            error: {
-              status: 'FETCH_ERROR',
-              error: error instanceof Error ? error.message : 'Failed to remove script code',
-            } as FetchBaseQueryError,
-          };
-        }
-      },
-    }),
-
     getDebugLog: builder.query<{ content: string; message?: string }, void>({
       queryFn: async () => {
         try {
@@ -242,7 +222,6 @@ const wordpressSettingsApi = authApi.injectEndpoints({
 export const {
   useSaveSettingsMutation,
   useSaveScriptCodeMutation,
-  useRemoveScriptCodeMutation,
   useClearDebugLogMutation,
   useLazyGetDebugLogQuery,
 } = wordpressSettingsApi;

@@ -46,7 +46,6 @@ import { WordPressNavPanelTab } from '@/features/home/types/index';
 import {
   ActivatePixelflow,
   useSaveScriptCodeMutation,
-  useRemoveScriptCodeMutation,
   AdvancedSettings,
   WooCommerceSettings,
 } from '@/features/settings';
@@ -88,6 +87,10 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
   const [errorType, setErrorType] = useState<'warning' | 'error'>('error');
   // Control start setup modal visibility to manage user interactions
   const [openStartSetupModal, setOpenStartSetupModal] = useState<boolean>(false);
+  // True once the page's first automatic credentials save has ended: it stored them, failed, or
+  // stopped for a missing prerequisite. Until then the "not active" warning must not show, or a
+  // site that activates itself would flash it.
+  const [firstAutoSaveEnded, setFirstAutoSaveEnded] = useState<boolean>(false);
 
   /**
    * Auth things
@@ -164,12 +167,10 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
 
   // RTK mutations for script management
   const [saveScriptCode] = useSaveScriptCodeMutation();
-  const [removeScriptCode] = useRemoveScriptCodeMutation();
 
   const logoutHandler = async () => {
     try {
-      // Disable PixelFlow integration before logout
-      // Use override to ensure the value is set immediately without waiting for state update
+      // Save the current settings before logging out. This does not change "Activate PixelFlow".
       await saveSettings();
 
       console.log('[PixelFlow] Integration disabled on logout');
@@ -210,6 +211,7 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
         if (!apiKey) {
           console.log('[PixelFlow] Waiting for API key...');
           setIsGeneratingScript(false);
+          setFirstAutoSaveEnded(true);
           return;
         }
 
@@ -221,10 +223,13 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
           cdnUrl: getCdnUrl(),
         }).unwrap();
         applyActivation(activated);
+        // After applyActivation, in the same handler: the toggle is already on when this flips.
+        setFirstAutoSaveEnded(true);
 
         console.log('[PixelFlow] Tracking script saved successfully. Use settings to enable.');
       } catch (error) {
         console.error('[PixelFlow] Failed to generate/save tracking script:', error);
+        setFirstAutoSaveEnded(true);
       } finally {
         setIsGeneratingScript(false);
       }
@@ -269,6 +274,9 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
         if (site.currency) {
           setSelectedCurrency(site.currency);
         }
+      } else {
+        // The site is not in the owner's account: the automatic save can never run
+        setFirstAutoSaveEnded(true);
       }
     }
   }, [user, siteExternalId]);
@@ -312,9 +320,7 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
    */
   const onRegenerateScript = async (): Promise<boolean> => {
     try {
-      // Clear existing script first
       setError('');
-      await removeScriptCode().unwrap();
 
       // Validate API key availability
       const apiKey = await getHashedApiKey();
@@ -407,7 +413,11 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
         <TopControls handleLogout={logoutHandler} user={user} />
       </nav>
       {error && <Notification message={error} type={errorType} />}
-      <ActivatePixelflow onRegenerateScript={onRegenerateScript} user={user} />
+      <ActivatePixelflow
+        onRegenerateScript={onRegenerateScript}
+        user={user}
+        showNotActiveWarning={Boolean(user) && (pixels?.length ?? 0) > 0 && firstAutoSaveEnded}
+      />
       <NavPanel
         activeTab={activeTab}
         setActiveTab={setActiveTab}

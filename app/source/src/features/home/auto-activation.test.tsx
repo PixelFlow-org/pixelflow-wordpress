@@ -7,13 +7,18 @@
  * the PixelFlow account hooks are stubbed.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { configureStore } from '@reduxjs/toolkit';
-import { Provider } from 'react-redux';
-import { authApi } from '@pixelflow-org/plugin-core/dist';
-import { ThemeProvider, TooltipProvider } from '@pixelflow-org/plugin-ui';
-import type { PlatformAdapter } from '@pixelflow-org/plugin-core';
+import {
+  SAVED,
+  SAVED_AND_ACTIVATED,
+  activateSwitch,
+  fetchMock,
+  fields,
+  renderHome,
+  requestsFor,
+  stubServer,
+} from '@/test/home-page';
 
 const SETTINGS = vi.hoisted(() => {
   const generalOptions: Record<string, unknown> = {};
@@ -59,100 +64,6 @@ vi.mock('@pixelflow-org/plugin-features', () => {
     EventsModule: nothing,
   };
 });
-
-const fetchMock = vi.fn();
-
-/** A WordPress JSON envelope. */
-function envelope(body: unknown): { json: () => Promise<unknown> } {
-  return { json: () => Promise.resolve(body) };
-}
-
-/** Fields of the FormData a request carried. */
-function fields(init: { body: FormData }): Record<string, string> {
-  return Object.fromEntries(Array.from(init.body.entries()).map(([k, v]) => [k, String(v)]));
-}
-
-/** The requests made so far for one admin-ajax action. */
-function requestsFor(action: string): Record<string, string>[] {
-  return fetchMock.mock.calls
-    .map(([, init]) => fields(init))
-    .filter((posted) => posted.action === action);
-}
-
-/** What PHP echoes back from a settings save: the posted general options, typed. */
-function echoedGeneralOptions(posted: Record<string, string>): Record<string, unknown> {
-  const options: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(posted)) {
-    const match = /^general_options\[(.+)\]$/.exec(key);
-    if (!match) continue;
-    const name = match[1];
-    if (name === 'excluded_user_roles' || name === 'woo_excluded_skus') {
-      options[name] = value.split(',').filter(Boolean);
-    } else {
-      options[name] = /^\d+$/.test(value) ? Number(value) : value;
-    }
-  }
-  return options;
-}
-
-/**
- * Stubs admin-ajax. `scriptParams` answers each credentials save in turn; once exhausted the
- * last answer repeats.
- */
-function stubServer(scriptParams: Record<string, unknown>[]): void {
-  let saves = 0;
-  fetchMock.mockImplementation((_url: string, init: { body: FormData }) => {
-    const posted = fields(init);
-    if (posted.action === 'pixelflow_save_script_params') {
-      const data = scriptParams[Math.min(saves, scriptParams.length - 1)];
-      saves += 1;
-      return Promise.resolve(envelope({ success: true, data }));
-    }
-    if (posted.action === 'pixelflow_remove_script_params') {
-      return Promise.resolve(envelope({ success: true, data: { message: 'Removed' } }));
-    }
-    if (posted.action === 'pixelflow_save_settings') {
-      return Promise.resolve(
-        envelope({ success: true, data: { general_options: echoedGeneralOptions(posted) } })
-      );
-    }
-    return Promise.resolve(envelope({ success: false, data: { message: 'unexpected' } }));
-  });
-}
-
-const SAVED = { message: 'Script parameters saved successfully' };
-const SAVED_AND_ACTIVATED = { ...SAVED, activated: true };
-
-const adapter = {
-  getSiteId: () => Promise.resolve('site-1'),
-  showNotification: vi.fn(),
-} as unknown as PlatformAdapter;
-
-async function renderHome(): Promise<void> {
-  const [{ default: Home }, { SettingsProvider }] = await Promise.all([
-    import('@/features/home'),
-    import('@/features/settings'),
-  ]);
-  const store = configureStore({
-    reducer: { [authApi.reducerPath]: authApi.reducer },
-    middleware: (getDefault) => getDefault().concat(authApi.middleware),
-  });
-  render(
-    <Provider store={store}>
-      <ThemeProvider themeDetector={() => 'light'} onThemeChange={() => () => undefined}>
-        <TooltipProvider>
-          <SettingsProvider>
-            <Home adapter={adapter} />
-          </SettingsProvider>
-        </TooltipProvider>
-      </ThemeProvider>
-    </Provider>
-  );
-}
-
-function activateSwitch(): HTMLElement {
-  return screen.getByRole('switch', { name: 'Activate PixelFlow' });
-}
 
 beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock);
@@ -203,13 +114,13 @@ describe('automatic activation on first connection', () => {
     expect(activateSwitch()).toHaveAttribute('aria-checked', 'true');
   });
 
-  it('should mirror an activation that "Save Changes & Update Script" returns', async () => {
+  it('should mirror an activation that "Regenerate script" returns', async () => {
     stubServer([SAVED, SAVED_AND_ACTIVATED]);
     await renderHome();
     await waitFor(() => expect(requestsFor('pixelflow_save_script_params')).toHaveLength(1));
     expect(activateSwitch()).toHaveAttribute('aria-checked', 'false');
 
-    await userEvent.click(screen.getByRole('button', { name: /Update Script|Insert Script/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Regenerate script/ }));
 
     await waitFor(() => expect(activateSwitch()).toHaveAttribute('aria-checked', 'true'));
     expect(requestsFor('pixelflow_save_script_params')).toHaveLength(2);
