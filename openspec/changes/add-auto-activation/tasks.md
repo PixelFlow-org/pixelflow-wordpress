@@ -15,4 +15,4 @@
 ## 3. Verification
 
 - [x] 3.1 [qa] Admin E2E `e2e/tests/auto-activation.spec.ts`: fresh-site credentials save activates and the storefront prints the script; seeded pre-1.3.0 site is marked decided, stays off and shows the settings panel when logged out — covers: auto-activation/PixelFlow activates itself once on first connection, auto-activation/An upgrade does not activate an existing site
-- [ ] 3.2 [qa] Add section "21. Activation & onboarding" to `docs/test-scenarios.html` with rows `ACT-01`..`ACT-13` as described in test-plan.md § Scenario Report Rows, statuses from the tests that exist, and update row `DEP-04` — covers: auto-activation/PixelFlow activates itself once on first connection, auto-activation/An upgrade does not activate an existing site
+- [x] 3.2 [qa] Add section "21. Activation & onboarding" to `docs/test-scenarios.html` with rows `ACT-01`..`ACT-13` as described in test-plan.md § Scenario Report Rows, statuses from the tests that exist, and update row `DEP-04` — covers: auto-activation/PixelFlow activates itself once on first connection, auto-activation/An upgrade does not activate an existing site

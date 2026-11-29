@@ -4,7 +4,7 @@
   "phase": "implementation",
   "status": "IN_PROGRESS",
   "current_agent": "qa-lead",
-  "previous_agent": "engineer",
+  "previous_agent": "qa-lead",
   "next_agent": "engineer",
   "flags": {
     "modifies_existing": [],
