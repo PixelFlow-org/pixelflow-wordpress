@@ -46,6 +46,8 @@ const generalOptions: PixelFlowGeneralOptions = {
   woo_debug_enabled: 1,
   forms_enabled: 0,
   forms_debug_enabled: 0,
+  onboarding_woo_answered: 1,
+  onboarding_forms_answered: 1,
 };
 
 /** Per-test overrides of the mocked context, reset before each test. */

@@ -4,7 +4,7 @@
  */
 
 /** External libraries */
-import { useEffect, useState, useMemo, ReactElement } from 'react';
+import { useCallback, useEffect, useState, useMemo, ReactElement } from 'react';
 
 /** Store */
 import { getApiBaseUrl, getCdnUrl } from '@pixelflow-org/plugin-core';
@@ -29,6 +29,7 @@ import {
   EventsModule,
 } from '@pixelflow-org/plugin-features';
 import StartSetupModal from './components/start-setup-modal';
+import TrackingOnboardingModal from './components/tracking-onboarding-modal';
 
 /** Constants */
 import {
@@ -38,6 +39,9 @@ import {
 
 /** Utils */
 import { useAuth } from '@pixelflow-org/plugin-features';
+
+/** Utils */
+import { getPendingOnboardingSteps } from '@/features/home/utils/onboarding-steps';
 
 /** Types */
 import { WordPressNavPanelTab } from '@/features/home/types/index';
@@ -91,6 +95,9 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
   // stopped for a missing prerequisite. Until then the "not active" warning must not show, or a
   // site that activates itself would flash it.
   const [firstAutoSaveEnded, setFirstAutoSaveEnded] = useState<boolean>(false);
+  // True once the owner closed the tracking onboarding window without answering; it stays closed
+  // until the next page load, which shows the unanswered steps again.
+  const [onboardingClosed, setOnboardingClosed] = useState<boolean>(false);
 
   /**
    * Auth things
@@ -126,7 +133,25 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
   });
 
   // Settings save, also used to save before logout
-  const { saveSettings, isWooCommerceActive, updateGeneralOption } = useSettingsContext();
+  const {
+    saveSettings,
+    isWooCommerceActive,
+    updateGeneralOption,
+    generalOptions,
+    activeFormPlugins,
+  } = useSettingsContext();
+
+  const closeOnboarding = useCallback((): void => setOnboardingClosed(true), []);
+  // Reads the settings copy, so the window appears without a reload once "Activate PixelFlow"
+  // turns on, and never alongside the Start Setup window (no pixel) or the "not active" warning
+  // (which needs "Activate PixelFlow" off).
+  const showOnboarding =
+    Boolean(user) &&
+    (pixels?.length ?? 0) > 0 &&
+    generalOptions.enabled === 1 &&
+    !openStartSetupModal &&
+    !onboardingClosed &&
+    getPendingOnboardingSteps(generalOptions, isWooCommerceActive, activeFormPlugins).length > 0;
 
   /**
    * Mirror an automatic activation in the page's settings copy
@@ -486,6 +511,7 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
       {siteId && user && !arePixelsLoading && (
         <StartSetupModal open={openStartSetupModal} onOpenChange={onStartSetupOpenChange} />
       )}
+      {showOnboarding && <TrackingOnboardingModal onClose={closeOnboarding} />}
     </div>
   );
 };
