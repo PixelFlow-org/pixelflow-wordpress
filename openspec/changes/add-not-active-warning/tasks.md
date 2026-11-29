@@ -10,4 +10,4 @@
 ## 2. Verification
 
 - [x] 2.1 [qa] Admin E2E `e2e/tests/not-active-warning.spec.ts`: configured site, nobody logged in to PixelFlow, no warning; settings-header screenshot — covers: activation-status/The settings page says when the site is not sending
-- [ ] 2.2 [qa] Add rows `ACT-14`..`ACT-22` to section "21. Activation & onboarding" of `docs/test-scenarios.html` as described in test-plan.md § Scenario Report Rows, statuses from the tests that exist, and update row `ADM-05` — covers: activation-status/The settings page says when the site is not sending, activation-status/Regenerate script is a secondary action that cannot silence the site
+- [x] 2.2 [qa] Add rows `ACT-14`..`ACT-22` to section "21. Activation & onboarding" of `docs/test-scenarios.html` as described in test-plan.md § Scenario Report Rows, statuses from the tests that exist, and update row `ADM-05` — covers: activation-status/The settings page says when the site is not sending, activation-status/Regenerate script is a secondary action that cannot silence the site
