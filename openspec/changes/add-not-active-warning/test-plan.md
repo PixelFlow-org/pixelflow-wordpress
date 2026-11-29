@@ -30,7 +30,8 @@ this change has no PHP code.
 - `ActivatePixelflow.test.tsx`: the warning shown for `showNotActiveWarning` with `enabled = 0`,
   hidden with `enabled = 1`; its button saving `enabled: 1, enabled_decided: 1` and the warning
   disappearing; the "Regenerate script" label not changing with `scriptCode`, "Regenerating…" while
-  it runs, the secondary style.
+  it runs. The secondary style is not asserted (a class-name check); it is left to the code and
+  the build, and row `ACT-22` is Partial.
 - `features/home/not-active-warning.test.tsx` (`Home` with mocked hooks): no warning logged out or
   with no pixel; no warning at any render while an attempt that returns `activated: true` runs; the
   warning after an attempt that fails, finds no API key or no site; "Regenerate script" saving the
