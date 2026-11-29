@@ -1,11 +1,11 @@
 {
   "change": "add-auto-activation",
   "branch": "feat/onboarding-kit",
-  "phase": "planning",
-  "status": "PROPOSED",
-  "current_agent": "planner",
-  "previous_agent": null,
-  "next_agent": "tech-designer",
+  "phase": "design",
+  "status": "DESIGNED",
+  "current_agent": "tech-designer",
+  "previous_agent": "planner",
+  "next_agent": "qa-lead",
   "flags": {
     "modifies_existing": [],
     "new_public_api": true,
@@ -30,6 +30,14 @@
       "reason": "Interview with the operator on the customer's onboarding report; scope exceeded the default decomposition thresholds as one change",
       "confidence": 0.9,
       "reversibility": "easy"
+    },
+    {
+      "from": "tech-designer",
+      "at": "2026-11-29T09:42:44Z",
+      "decision": "Collision check: CLEAR. Q3 Pre-1.3.0 sites: the operator rejected a separate marker option and pointed to a version-based upgrade routine; restored pixelflow_db_version checked on admin_init, with a data-guarded 1.3.0 step that writes enabled_decided=1 for sites with stored credentials (designer's choice at the operator's request). Q4 Stale off: after the decision, enabled changes only through a request carrying enabled_decided=1 (designer's choice at the operator's request). Accepted risk: the 1.3.0 step creates pixelflow_general_options on credentialed sites that lack it, which marks them configured.",
+      "reason": "Technical interview on add-auto-activation",
+      "confidence": "high",
+      "reversibility": "medium"
     }
   ],
   "interview": [
@@ -151,9 +159,44 @@
       "answer": "Yes: add-auto-activation, add-not-active-warning, add-onboarding-tracking-window, released together in 1.3.0",
       "recommended": true,
       "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] Where is the decision marker stored?",
+      "answer": "Key enabled_decided in pixelflow_general_options, kept at 1 by the sanitizer once stored",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] How does the page learn that PHP turned Activate PixelFlow on?",
+      "answer": "The credentials-save response carries activated: true only when that call activated; the page sets enabled and enabled_decided to 1 in its copy",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] How are sites connected before 1.3.0 told apart from new ones?",
+      "answer": "Restored stored-version upgrade routine (pixelflow_db_version on admin_init); the 1.3.0 step writes enabled_decided=1 when credentials are stored; no separate marker option. Decided by the designer at the operator's request",
+      "recommended": false,
+      "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] How is a stale in-memory enabled=0 kept from switching a decided site off?",
+      "answer": "After the decision, the sanitizer changes enabled only for a request carrying enabled_decided=1. Decided by the designer at the operator's request",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] Summary confirmation for add-auto-activation",
+      "answer": "Confirm",
+      "recommended": true,
+      "by": "user"
     }
   ],
-  "notes_for_next": "",
+  "notes_for_next": "Scopes backend (wp-plugin: pixelflow.php, tests/) and frontend (react-spa: app/source/src). The activation and both sanitizer rules live in PHP; WordPress runs the sanitizer twice per save (register_setting), so every rule must be idempotent. The 1.3.0 upgrade step in maybe_upgrade() is shared: add-onboarding-tracking-window adds its own line to it.",
   "quality_gates": {},
   "review": {
     "architecture": null,
