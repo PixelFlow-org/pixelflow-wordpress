@@ -1,11 +1,11 @@
 {
   "change": "add-not-active-warning",
   "branch": "feat/onboarding-kit",
-  "phase": "planning",
-  "status": "PROPOSED",
-  "current_agent": "planner",
-  "previous_agent": null,
-  "next_agent": "tech-designer",
+  "phase": "design",
+  "status": "DESIGNED",
+  "current_agent": "tech-designer",
+  "previous_agent": "planner",
+  "next_agent": "qa-lead",
   "flags": {
     "modifies_existing": [
       "add-auto-activation"
@@ -32,6 +32,14 @@
       "reason": "Interview with the operator on the customer's onboarding report; scope exceeded the default decomposition thresholds as one change",
       "confidence": 0.9,
       "reversibility": "easy"
+    },
+    {
+      "from": "tech-designer",
+      "at": "2026-11-29T10:43:05Z",
+      "decision": "Collision check: CLEAR. Technical choices proposed by the designer at the operator's request and confirmed as one summary. Proposal Impact amended with the operator's approval: admin E2E cannot log in to a PixelFlow account, so the warning and Regenerate are covered by vitest and admin E2E covers only the not-connected page. Regenerate drops the credential delete; only the removeScriptCode mutation is removed, because PlatformAdapter requires removeScript(). Operator asked that every change add its cases to docs/test-scenarios.html (rows ACT-14..ACT-22, ADM-05 update).",
+      "reason": "Technical design of add-not-active-warning",
+      "confidence": "high",
+      "reversibility": "high"
     }
   ],
   "interview": [
@@ -153,9 +161,58 @@
       "answer": "Yes: add-auto-activation, add-not-active-warning, add-onboarding-tracking-window, released together in 1.3.0",
       "recommended": true,
       "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] When has the first automatic attempt ended?",
+      "answer": "Page state firstAutoSaveEnded in features/home/index.tsx, set after a stored (after the activated copy), failed, no-API-key or site-not-found attempt",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] Where and how is the warning rendered?",
+      "answer": "In ActivatePixelflow.tsx above the toggle row, on the shared Notification with type warning; Home passes showNotActiveWarning",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] What does the warning button call?",
+      "answer": "The toggle handler handleToggle(true), storing enabled=1 and enabled_decided=1",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] How does Regenerate stop wiping the credentials?",
+      "answer": "Drop the removeScriptCode() call (the save overwrites); remove the orphaned mutation; keep WordpressAdapter.removeScript() and the PHP handler",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] Regenerate button label and style?",
+      "answer": "Regenerate script / Regenerating..., variant neutral mode stroke",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] How are the connected states tested when admin E2E has no PixelFlow account?",
+      "answer": "Vitest with Home's hooks mocked; admin E2E covers the not-connected page and header screenshots; proposal Impact amended",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] Test scenario matrix",
+      "answer": "Each change adds its cases to docs/test-scenarios.html; this change adds ACT-14..ACT-22 and updates ADM-05",
+      "recommended": false,
+      "by": "user"
     }
   ],
-  "notes_for_next": "Depends on add-auto-activation: the warning's button must record the decision through the same decided-once mechanism. Also correct the misleading logout comment in home/index.tsx; behaviour unchanged.",
+  "notes_for_next": "Frontend only (react-spa, app/source/src); builds on add-auto-activation (enabled_decided, the activated response field, handleToggle sending enabled_decided). Admin E2E has no PixelFlow account, so connected states are tested in vitest with Home's hooks mocked. WordpressAdapter.removeScript() must stay: PlatformAdapter from plugin-core requires it.",
   "quality_gates": {},
   "review": {
     "architecture": null,

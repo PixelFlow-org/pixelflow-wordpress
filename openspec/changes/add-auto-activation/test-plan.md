@@ -59,6 +59,32 @@ admin E2E.
   `enabled_decided` is 1, `enabled` is 0, and a credentials save does not activate; the logged-out
   settings page shows the settings panel.
 
+## Scenario Report Rows
+
+New section "21. Activation & onboarding" in `docs/test-scenarios.html`, shared with
+`add-not-active-warning` (`ACT-14`..) and `add-onboarding-tracking-window` (`ONB-`). Each row's
+status is set from the tests that exist when the row is written; the full-run line and the header
+counts are updated by the release task of `add-onboarding-tracking-window`.
+
+| ID | Scenario | Expected behaviour | Verified in |
+|---|---|---|---|
+| ACT-01 | A fresh site stores its credentials for the first time | "Activate PixelFlow" turns on, the response carries `activated: true`, the storefront prints the tracking script | `tests/test-auto-activation.php` · `e2e/tests/auto-activation.spec.ts` |
+| ACT-02 | The settings page after that automatic save | The toggle shows on without a reload | `app/source/src/features/home/auto-activation.test.tsx` |
+| ACT-03 | The owner turned it off, then the credentials are stored again | Stays off, no `activated` key, no tracking script | `tests/test-auto-activation.php` |
+| ACT-04 | The owner turned it on before the first pixel, then the credentials are stored for the first time | Stays on, no `activated` key | `tests/test-auto-activation.php` |
+| ACT-05 | Another setting is saved on the same page after the automatic activation | Still on after the save | `tests/test-auto-activation.php` · `app/source/src/features/home/auto-activation.test.tsx` |
+| ACT-06 | A settings save from a page copy loaded before the decision (another tab, `enabled = 0`, no `enabled_decided`) | `enabled` keeps its stored value | `tests/test-auto-activation.php` |
+| ACT-07 | The owner flips the toggle | The request carries `enabled_decided: 1` and the new `enabled` is stored | `app/source/src/features/settings/components/ActivatePixelflow.test.tsx` · `tests/test-auto-activation.php` |
+| ACT-08 | A save that omits `enabled_decided`, and the second sanitizer pass WordPress makes | `enabled_decided` stays 1; running the sanitizer on its own output changes nothing | `tests/test-auto-activation.php` |
+| ACT-09 | A site with credentials and "Activate PixelFlow" off is upgraded, then the credentials are stored again | `enabled_decided` is recorded, the site stays off, no tracking script | `tests/test-upgrade-routine.php` · `e2e/tests/auto-activation.spec.ts` |
+| ACT-10 | A site with credentials and "Activate PixelFlow" on is upgraded | Stays on, tracking unchanged | `tests/test-upgrade-routine.php` |
+| ACT-11 | A site without credentials is upgraded, then connected with a pixel | Nothing is written at upgrade (no `pixelflow_general_options` created); the first credentials save turns it on | `tests/test-upgrade-routine.php` |
+| ACT-12 | A site with credentials but no `pixelflow_general_options` is upgraded | The option is created with `enabled_decided = 1`; a logged-out owner sees the settings panel instead of the login screen | `tests/test-upgrade-routine.php` · `e2e/tests/auto-activation.spec.ts` |
+| ACT-13 | The upgrade routine on later admin requests | `pixelflow_db_version` is stored and the 1.3.0 step does not run again | `tests/test-upgrade-routine.php` |
+
+Existing row `DEP-04` (version upgrade / option migration): "Verified in" gains
+`tests/test-upgrade-routine.php`, status Partial (only the 1.3.0 step is covered).
+
 ## Mock & Fixture Inventory
 
 | Mock / Fixture | Used by | Maintained in |

@@ -51,8 +51,10 @@ None.
   `features/settings/components/ActivatePixelflow.tsx` (button label and style),
   `features/home/index.tsx` (`onRegenerateScript` order, first-save-ended state, logout comment).
 - No PHP change beyond what `add-auto-activation` adds.
-- Tests: frontend unit tests for the warning and for `onRegenerateScript`; admin E2E for the
-  warning and its button; existing admin E2E screenshots of the settings header change.
+- Tests: frontend unit tests for the warning, its button and `onRegenerateScript`; admin E2E for
+  the settings page with nobody logged in to PixelFlow (no warning) and the settings-header
+  screenshots. Admin E2E has no PixelFlow account, so the connected states are covered by the
+  frontend unit tests; rows `ACT-14`..`ACT-22` in `docs/test-scenarios.html`.
 - Release: 1.3.0; the version bump is a task of `add-onboarding-tracking-window`.
 
 ## Flags
