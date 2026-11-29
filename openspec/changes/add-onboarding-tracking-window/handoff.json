@@ -1,11 +1,11 @@
 {
   "change": "add-onboarding-tracking-window",
   "branch": "feat/onboarding-kit",
-  "phase": "planning",
-  "status": "PROPOSED",
-  "current_agent": "planner",
-  "previous_agent": null,
-  "next_agent": "tech-designer",
+  "phase": "design",
+  "status": "DESIGNED",
+  "current_agent": "tech-designer",
+  "previous_agent": "planner",
+  "next_agent": "qa-lead",
   "flags": {
     "modifies_existing": [
       "add-auto-activation"
@@ -32,6 +32,14 @@
       "reason": "Interview with the operator on the customer's onboarding report; scope exceeded the default decomposition thresholds as one change",
       "confidence": 0.9,
       "reversibility": "easy"
+    },
+    {
+      "from": "tech-designer",
+      "at": "2026-11-29T11:05:31Z",
+      "decision": "Collision check: CLEAR. Product question answered: a step whose tracking is already on counts as answered and is not shown; spec amended (requirement sentence; folded into scenario Only WooCommerce applies to stay at 8 scenarios). Technical choices proposed by the designer and confirmed as one summary: answers as sticky keys in pixelflow_general_options, set by the sanitizer when the tracking key is stored as 1; pre-1.3.0 sites marked by a line in the 1.3.0 upgrade step; proposal Impact amended because admin E2E has no PixelFlow account.",
+      "reason": "Technical design of add-onboarding-tracking-window",
+      "confidence": "high",
+      "reversibility": "high"
     }
   ],
   "interview": [
@@ -153,9 +161,65 @@
       "answer": "Yes: add-auto-activation, add-not-active-warning, add-onboarding-tracking-window, released together in 1.3.0",
       "recommended": true,
       "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[product] What happens to a step whose tracking is already on before the window is shown?",
+      "answer": "It counts as answered and is not shown",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] How does the page learn the active form plugins?",
+      "answer": "pixelflowSettings.active_form_plugins ({id,label}) from pixelflow_active_form_adapters()",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] Where are the step answers stored?",
+      "answer": "onboarding_woo_answered and onboarding_forms_answered in pixelflow_general_options, kept at 1 by the sanitizer",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] How does tracking already on count as answered?",
+      "answer": "The sanitizer sets the answer when woo_enabled or forms_enabled is stored as 1",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] How are sites connected before 1.3.0 excluded?",
+      "answer": "A line in the 1.3.0 upgrade step sets both answers when credentials are stored",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] Window component and visibility",
+      "answer": "tracking-onboarding-modal.tsx built like start-setup-modal.tsx; shown with a pixel, enabled on, no Start Setup, not closed this load, a pending step",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] Window copy and changelog line",
+      "answer": "As written in design.md Decisions and Migration Plan",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] Testing without a PixelFlow account in admin E2E",
+      "answer": "Vitest for the window; admin E2E for the upgrade step and active_form_plugins; proposal Impact amended",
+      "recommended": true,
+      "by": "user"
     }
   ],
-  "notes_for_next": "Depends on add-auto-activation for activation and for telling pre-1.3.0 sites apart. Carries the 1.3.0 version bump, the single changelog line for all three changes, and the test scenario report.",
+  "notes_for_next": "Scopes backend (wp-plugin) and frontend (react-spa); depends on add-auto-activation (sanitizer sticky rule, maybe_upgrade 1.3.0 step, which this change extends). Admin E2E has no PixelFlow account, so the window is tested in vitest. Carries the 1.3.0 release: version bump, changelog line, full test run and the scenario report, after all three changes are in.",
   "quality_gates": {},
   "review": {
     "architecture": null,

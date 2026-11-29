@@ -14,7 +14,8 @@ SHALL hold a WooCommerce step only while WooCommerce is active, and a forms step
 supported form plugin is active, naming the active ones, in that order; with neither, no window
 SHALL appear. Each step SHALL offer "Enable", which turns that tracking on, and "Skip", which
 leaves it off; either answer SHALL be saved immediately, and an answered step SHALL NOT be shown
-again on that site. Closing the window without answering SHALL leave every setting unchanged and
+again on that site. A step whose tracking is already on SHALL count as answered and SHALL NOT be
+shown. Closing the window without answering SHALL leave every setting unchanged and
 SHALL show the unanswered steps again on the next visit to the settings page. The WooCommerce step
 SHALL warn that events already sent by PixelFlow URL triggers, such as one on the order-received
 page, are counted twice and should be removed; the forms step SHALL warn the same about PixelFlow
@@ -45,7 +46,8 @@ credentials stored before this version SHALL NOT be shown the window.
   the same page without a reload
 
 #### Scenario: Only WooCommerce applies
-- **WHEN** a newly connected site has WooCommerce active and no supported form plugin active
+- **WHEN** a newly connected site has WooCommerce active, and either no supported form plugin
+  active or form tracking already on
 - **THEN** the window shows only the WooCommerce step
 
 #### Scenario: Nothing applies

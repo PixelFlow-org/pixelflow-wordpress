@@ -52,8 +52,10 @@ an upgrade holds: the window only offers a way to turn it on.
   options gain the per-step answers, kept by the sanitizer.
 - Admin app (`app/source/src`): a new onboarding window on the settings page, beside the existing
   Start Setup modal (`features/home/components/start-setup-modal.tsx`), never shown with it.
-- Tests: PHP tests for the page settings and the sanitizer; frontend unit tests for the window's
-  steps and answers; admin E2E for the window.
+- Tests: PHP tests for the page settings, the sanitizer and the 1.3.0 upgrade step; frontend unit
+  tests for the window's steps and answers; admin E2E for the upgrade step on a site connected
+  before 1.3.0. Admin E2E has no PixelFlow account, so the window itself is covered by the
+  frontend unit tests; rows `ONB-` in `docs/test-scenarios.html`.
 - Release: version 1.3.0 in the five places the project lists, one changelog line covering all
   three changes, and the test scenario report.
 
