@@ -1,0 +1,387 @@
+{
+  "schemaVersion": 1,
+  "change": "add-onboarding-tracking-window",
+  "branch": "feat/onboarding-kit",
+  "runs": [
+    {
+      "reviewedAt": "2026-11-29T12:36:39.388Z",
+      "commit": "d4d92e465a8a62404355bf49ec2516bd6aade831",
+      "pr": null,
+      "phase": "pr",
+      "verdict": "approved",
+      "focuses": [
+        {
+          "focus": "architecture",
+          "skill": "architecture-review",
+          "verdict": "approved",
+          "summary": "No BLOCKER. Implementation matches design.md (answer keys, sanitizer rule, 1.3.0 upgrade line after the enabled_decided early return, active_form_plugins contract, modal location and visibility). tsc --noEmit, eslint, php -l and the full PHP suite pass. 1 WARNING (modal component length, mostly JSX, mirrors start-setup-modal), 3 INFO.",
+          "groups": [
+            {
+              "title": "Design Fidelity",
+              "items": [
+                {
+                  "id": "architecture.fidelity.data-model",
+                  "label": "Schema matches design.md Data Model",
+                  "status": "pass"
+                },
+                {
+                  "id": "architecture.fidelity.api-contracts",
+                  "label": "API endpoints/shapes match design.md API Contracts",
+                  "status": "pass"
+                },
+                {
+                  "id": "architecture.fidelity.ai-contracts",
+                  "label": "FastAPI/Pydantic match design.md",
+                  "status": "not-applicable",
+                  "naReason": "No AI service in this change (WordPress plugin + React admin app)"
+                },
+                {
+                  "id": "architecture.fidelity.frontend-components",
+                  "label": "Component names/locations match design.md Frontend Components",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/src/features/home/utils/onboarding-steps.ts",
+                      "line": 22,
+                      "message": "getPendingOnboardingSteps() is a helper design.md Frontend Components does not list. It is listed in handoff files_created and is shared by Home's visibility condition and the modal's current step, which keeps logic out of both components.",
+                      "fix": "None required; optionally mention the helper in design.md Frontend Components before archive."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.fidelity.infra",
+                  "label": "Docker/Terraform match design.md",
+                  "status": "not-applicable",
+                  "naReason": "infra_changes: false; no Docker or Terraform in the repo or the diff"
+                },
+                {
+                  "id": "architecture.reuse.annotations",
+                  "label": "Reuses named in design.md honored — no silent reimplementation",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Cross-Feature Collisions",
+              "items": [
+                {
+                  "id": "architecture.collision.routes",
+                  "label": "No duplicate route paths",
+                  "status": "pass"
+                },
+                {
+                  "id": "architecture.collision.data-model",
+                  "label": "No duplicate Prisma models",
+                  "status": "pass"
+                },
+                {
+                  "id": "architecture.collision.terraform",
+                  "label": "No duplicate Terraform resources",
+                  "status": "not-applicable",
+                  "naReason": "No infrastructure in this change"
+                },
+                {
+                  "id": "architecture.collision.types",
+                  "label": "No duplicate type/interface definitions",
+                  "status": "pass"
+                },
+                {
+                  "id": "architecture.collision.blast-radius",
+                  "label": "No undocumented blast-radius file touches",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "docs/test-scenarios.html",
+                      "message": "Changed in fda34bf..HEAD (ONB rows, ADM-05 sources) but absent from handoff files_modified. It is the test scenario report, not a shared code contract.",
+                      "fix": "Add docs/test-scenarios.html to files_modified when the coordinator next updates the handoff."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Layer Separation",
+              "items": [
+                {
+                  "id": "architecture.layers.backend-no-http",
+                  "label": "No req./res. in src/api/services/",
+                  "status": "pass"
+                },
+                {
+                  "id": "architecture.layers.frontend-no-logic",
+                  "label": "No business logic in components",
+                  "status": "pass"
+                },
+                {
+                  "id": "architecture.layers.ai-nodes-pure",
+                  "label": "LangGraph nodes have no DB/HTTP side effects",
+                  "status": "not-applicable",
+                  "naReason": "No AI service or LangGraph in this change"
+                }
+              ]
+            },
+            {
+              "title": "Type Safety",
+              "items": [
+                {
+                  "id": "architecture.types.tsc-noemit",
+                  "label": "tsc --noEmit — zero errors",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Code Quality",
+              "items": [
+                {
+                  "id": "architecture.quality.function-length",
+                  "label": "No functions over ~50 lines",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "WARNING",
+                      "file": "app/source/src/features/home/components/tracking-onboarding-modal.tsx",
+                      "line": 39,
+                      "message": "TrackingOnboardingModal spans about 127 lines (39-166). Most of it is JSX markup, following start-setup-modal.tsx as design.md asks; the logic part (answer, step copy) is short.",
+                      "fix": "Non-blocking. Optionally move the step copy (title/text/warning per step) into a constant map next to STEP_KEYS to shorten the component."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.quality.tech-debt",
+                  "label": "No TODO/FIXME/console.log/commented-out code",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/src/features/home/index.tsx",
+                      "line": 43,
+                      "message": "A second '/** Utils */' section header was added three lines after the existing one (line 40) instead of putting the import under it.",
+                      "fix": "Move the getPendingOnboardingSteps import under the existing '/** Utils */' header."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "focus": "business",
+          "skill": "business-acceptance-check",
+          "verdict": "approved",
+          "summary": "8/8 scenarios implemented and tested; copy, non-goals, 1.3.0 in five places and ONB/ADM-05 rows match. Task 4.2 (live matrix, report header, publish) still open by design.",
+          "groups": [
+            {
+              "title": "Assumptions",
+              "items": [
+                {
+                  "id": "business.assumptions.valid",
+                  "label": "All assumptions still valid given the code",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Acceptance Criteria",
+              "items": [
+                {
+                  "id": "business.scenario.1",
+                  "label": "tracking-onboarding/The owner chooses WooCommerce and form tracking in an onboarding window/New site with WooCommerce and a form plugin",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.2",
+                  "label": "tracking-onboarding/The owner chooses WooCommerce and form tracking in an onboarding window/Owner enables WooCommerce and closes on the forms step",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.3",
+                  "label": "tracking-onboarding/The owner chooses WooCommerce and form tracking in an onboarding window/Owner skips both steps",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.4",
+                  "label": "tracking-onboarding/The owner chooses WooCommerce and form tracking in an onboarding window/PixelFlow is off",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.5",
+                  "label": "tracking-onboarding/The owner chooses WooCommerce and form tracking in an onboarding window/Only WooCommerce applies",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.6",
+                  "label": "tracking-onboarding/The owner chooses WooCommerce and form tracking in an onboarding window/Nothing applies",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.7",
+                  "label": "tracking-onboarding/The owner chooses WooCommerce and form tracking in an onboarding window/Never alongside the setup window",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.8",
+                  "label": "tracking-onboarding/The owner chooses WooCommerce and form tracking in an onboarding window/Existing site after upgrade",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Reachability",
+              "items": [
+                {
+                  "id": "business.reachability.ui",
+                  "label": "UI route returns 200",
+                  "status": "not-applicable",
+                  "naReason": "wp-admin settings page needs a logged-in session and PixelFlow account; window covered by vitest, page data and upgrade by admin E2E 12/12 (coordinator-verified)"
+                },
+                {
+                  "id": "business.reachability.api",
+                  "label": "API route returns 200/401 (not 404/500)",
+                  "status": "not-applicable",
+                  "naReason": "no new endpoint; existing nonce-checked save used"
+                },
+                {
+                  "id": "business.reachability.flag-on-off",
+                  "label": "Feature reachable with flag ON and OFF",
+                  "status": "not-applicable",
+                  "naReason": "feature_flag: false"
+                }
+              ]
+            },
+            {
+              "title": "Story Closure",
+              "items": [
+                {
+                  "id": "business.closure.acs-met",
+                  "label": "All acceptance criteria met",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.closure.assumptions-reviewed",
+                  "label": "Assumptions reviewed and valid",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Change Closure",
+              "items": [
+                {
+                  "id": "business.closure.no-blockers",
+                  "label": "No open blockers[] in handoff.json",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "openspec/changes/add-onboarding-tracking-window/tasks.md",
+                      "line": 28,
+                      "message": "Task 4.2 (full live matrix run, report header/Last full run/counts, publish) is unticked; in progress, not a finding. Must be done before archive.",
+                      "fix": "Complete 4.2, tick it, then archive."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "focus": "security",
+          "skill": "security-review",
+          "verdict": "approved",
+          "summary": "Baseline pass, no findings. active_form_plugins carries only fixed adapter ids/labels, rendered as React text (no dangerouslySetInnerHTML); onboarding flags are cast to 0/1 in the sanitizer and saved through the nonce- and manage_options-checked ajax handler; no secrets; the diff changes no dependencies (npm audit not runnable: pnpm project without package-lock).",
+          "groups": [
+            {
+              "title": "OWASP Top 10",
+              "items": [
+                {
+                  "id": "security.owasp.a01-access-control",
+                  "label": "Auth middleware applied on every route",
+                  "status": "not-checked",
+                  "naReason": "security_sensitive false; baseline only. Observed: pixelflow_save_settings uses check_ajax_referer plus current_user_can('manage_options')"
+                },
+                {
+                  "id": "security.owasp.a02-crypto",
+                  "label": "bcrypt ≥ 12, explicit JWT algorithm, secrets in env",
+                  "status": "not-applicable",
+                  "naReason": "no crypto or tokens in this change"
+                },
+                {
+                  "id": "security.owasp.a03-injection",
+                  "label": "No raw SQL interpolation / shell=True",
+                  "status": "not-applicable",
+                  "naReason": "no SQL or shell; values are cast to 0/1 and stored via update_option"
+                },
+                {
+                  "id": "security.owasp.a07-auth",
+                  "label": "Token rotation, short expiry, login rate-limit",
+                  "status": "not-applicable",
+                  "naReason": "no auth changes"
+                }
+              ]
+            },
+            {
+              "title": "Secret Scanning",
+              "items": [
+                {
+                  "id": "security.secrets.scan",
+                  "label": "No hardcoded secrets (only process.env / os.environ)",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "AI Security",
+              "items": [
+                {
+                  "id": "security.ai.prompt-injection",
+                  "label": "User input not interpolated into the system prompt",
+                  "status": "not-applicable",
+                  "naReason": "no AI code"
+                },
+                {
+                  "id": "security.ai.output-safety",
+                  "label": "No dynamic eval of LLM output; HTML sanitised; schema-validated",
+                  "status": "not-applicable",
+                  "naReason": "no AI code"
+                },
+                {
+                  "id": "security.ai.rate-limiting",
+                  "label": "AI endpoints have rate-limiting middleware",
+                  "status": "not-applicable",
+                  "naReason": "no AI code"
+                }
+              ]
+            },
+            {
+              "title": "Dependency Audit",
+              "items": [
+                {
+                  "id": "security.deps.npm-audit",
+                  "label": "No HIGH/CRITICAL npm audit findings",
+                  "status": "not-checked",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/package.json",
+                      "message": "npm audit cannot run (no package-lock; project uses pnpm). The diff changes no dependencies.",
+                      "fix": "Run pnpm audit --audit-level=high before release."
+                    }
+                  ]
+                },
+                {
+                  "id": "security.deps.python-audit",
+                  "label": "No HIGH/CRITICAL pip-audit/safety findings",
+                  "status": "not-applicable",
+                  "naReason": "no Python"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

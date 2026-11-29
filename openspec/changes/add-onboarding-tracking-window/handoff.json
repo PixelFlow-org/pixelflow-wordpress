@@ -1,10 +1,10 @@
 {
   "change": "add-onboarding-tracking-window",
   "branch": "feat/onboarding-kit",
-  "phase": "implementation",
+  "phase": "pr",
   "status": "IN_PROGRESS",
-  "current_agent": "qa-lead",
-  "previous_agent": "qa-lead",
+  "current_agent": "coordinator",
+  "previous_agent": "tech-lead",
   "next_agent": "qa-lead",
   "flags": {
     "modifies_existing": [
@@ -35,7 +35,10 @@
     "app/source/src/features/home/index.tsx",
     "app/source/src/features/settings/hooks/useSettings.ts",
     "app/source/src/features/settings/types/settings.types.ts",
-    "app/source/src/features/settings/components/AdvancedSettings.test.tsx"
+    "app/source/src/features/settings/components/AdvancedSettings.test.tsx",
+    [
+      "docs/test-scenarios.html"
+    ]
   ],
   "blockers": [],
   "decisions": [
@@ -244,8 +247,8 @@
     "e2e": "pass"
   },
   "review": {
-    "architecture": null,
-    "security": null,
-    "business": null
+    "architecture": "approved",
+    "security": "approved",
+    "business": "approved"
   }
 }

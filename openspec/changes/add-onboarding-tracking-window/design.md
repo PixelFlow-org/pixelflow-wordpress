@@ -98,6 +98,8 @@ with it and `add-not-active-warning` in 1.3.0. Current state:
 - `features/home/components/tracking-onboarding-modal.tsx`: steps, warnings, "Enable" and "Skip"
   through `saveSettings({ generalOptionsOverride })` and `updateGeneralOption`, close handling.
 - `features/home/index.tsx`: visibility condition and the closed-this-load state.
+- `features/home/utils/onboarding-steps.ts`: `getPendingOnboardingSteps`, the pending steps in order,
+  shared by `Home` and the window (added during implementation).
 
 ## Risks / Trade-offs
 
@@ -106,6 +108,9 @@ with it and `add-not-active-warning` in 1.3.0. Current state:
   WordPress.
 - [The sanitizer now derives the answer keys from the tracking keys.] → Covered by PHP tests,
   including the second sanitizer pass WordPress makes.
+
+- [The window component is about 127 lines, mostly JSX (architecture review).] → Kept: it mirrors
+  `start-setup-modal.tsx` as decided above.
 
 ## Migration Plan
 
