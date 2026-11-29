@@ -3,8 +3,8 @@
   "branch": "feat/onboarding-kit",
   "phase": "implementation",
   "status": "IN_PROGRESS",
-  "current_agent": "engineer",
-  "previous_agent": "planner",
+  "current_agent": "qa-lead",
+  "previous_agent": "engineer",
   "next_agent": "qa-lead",
   "flags": {
     "modifies_existing": [
@@ -22,9 +22,21 @@
     "feature_flag": false
   },
   "files_created": [
-    "e2e/tests/tracking-onboarding.spec.ts"
+    "e2e/tests/tracking-onboarding.spec.ts",
+    "tests/test-tracking-onboarding.php",
+    "app/source/src/features/home/components/tracking-onboarding-modal.tsx",
+    "app/source/src/features/home/utils/onboarding-steps.ts",
+    "app/source/src/features/home/tracking-onboarding.test.tsx"
   ],
-  "files_modified": [],
+  "files_modified": [
+    "pixelflow.php",
+    "readme.txt",
+    "README.md",
+    "app/source/src/features/home/index.tsx",
+    "app/source/src/features/settings/hooks/useSettings.ts",
+    "app/source/src/features/settings/types/settings.types.ts",
+    "app/source/src/features/settings/components/AdvancedSettings.test.tsx"
+  ],
   "blockers": [],
   "decisions": [
     {
@@ -222,7 +234,15 @@
     }
   ],
   "notes_for_next": "Scopes backend (wp-plugin) and frontend (react-spa); depends on add-auto-activation (sanitizer sticky rule, maybe_upgrade 1.3.0 step, which this change extends). Admin E2E has no PixelFlow account, so the window is tested in vitest. Carries the 1.3.0 release: version bump, changelog line, full test run and the scenario report, after all three changes are in.",
-  "quality_gates": {},
+  "quality_gates": {
+    "backend_lint": "pass",
+    "backend_tests": "pass",
+    "frontend_lint": "pass",
+    "frontend_type_check": "pass",
+    "frontend_build": "pass",
+    "frontend_tests": "pass",
+    "e2e": "pass"
+  },
   "review": {
     "architecture": null,
     "security": null,

@@ -11,18 +11,18 @@ what the real WordPress does: the upgrade step on a seeded site connected before
 
 | Capability | Requirement | Scenario | Layer | Test files | Status |
 |---|---|---|---|---|---|
-| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | New site with WooCommerce and a form plugin | unit | `app/source/src/features/home/tracking-onboarding.test.tsx` | TODO |
-| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Owner enables WooCommerce and closes on the forms step | unit | `app/source/src/features/home/tracking-onboarding.test.tsx` | TODO |
-| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Owner enables WooCommerce and closes on the forms step | unit | `tests/test-tracking-onboarding.php` | TODO |
-| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Owner skips both steps | unit | `app/source/src/features/home/tracking-onboarding.test.tsx` | TODO |
-| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Owner skips both steps | unit | `tests/test-tracking-onboarding.php` | TODO |
-| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | PixelFlow is off | unit | `app/source/src/features/home/tracking-onboarding.test.tsx` | TODO |
-| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Only WooCommerce applies | unit | `app/source/src/features/home/tracking-onboarding.test.tsx` | TODO |
-| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Only WooCommerce applies | unit | `tests/test-tracking-onboarding.php` | TODO |
-| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Nothing applies | unit | `app/source/src/features/home/tracking-onboarding.test.tsx` | TODO |
-| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Never alongside the setup window | unit | `app/source/src/features/home/tracking-onboarding.test.tsx` | TODO |
-| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Existing site after upgrade | unit | `tests/test-tracking-onboarding.php` | TODO |
-| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Existing site after upgrade | e2e | `e2e/tests/tracking-onboarding.spec.ts` | TODO |
+| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | New site with WooCommerce and a form plugin | unit | `app/source/src/features/home/tracking-onboarding.test.tsx` | COVERED |
+| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Owner enables WooCommerce and closes on the forms step | unit | `app/source/src/features/home/tracking-onboarding.test.tsx` | COVERED |
+| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Owner enables WooCommerce and closes on the forms step | unit | `tests/test-tracking-onboarding.php` | COVERED |
+| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Owner skips both steps | unit | `app/source/src/features/home/tracking-onboarding.test.tsx` | COVERED |
+| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Owner skips both steps | unit | `tests/test-tracking-onboarding.php` | COVERED |
+| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | PixelFlow is off | unit | `app/source/src/features/home/tracking-onboarding.test.tsx` | COVERED |
+| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Only WooCommerce applies | unit | `app/source/src/features/home/tracking-onboarding.test.tsx` | COVERED |
+| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Only WooCommerce applies | unit | `tests/test-tracking-onboarding.php` | COVERED |
+| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Nothing applies | unit | `app/source/src/features/home/tracking-onboarding.test.tsx` | COVERED |
+| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Never alongside the setup window | unit | `app/source/src/features/home/tracking-onboarding.test.tsx` | COVERED |
+| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Existing site after upgrade | unit | `tests/test-tracking-onboarding.php` | COVERED |
+| tracking-onboarding | The owner chooses WooCommerce and form tracking in an onboarding window | Existing site after upgrade | e2e | `e2e/tests/tracking-onboarding.spec.ts` | COVERED |
 
 ## Layers
 
