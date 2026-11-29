@@ -71,6 +71,13 @@ See `proposal.md` for the motivation. Current state:
   `enabled_decided = 1`, passed through `$this->sanitize_general_options()` before
   `update_option()`, as `ajax_save_settings()` does. Rejected: activating from the page with a
   second request, which leaves a window where the credentials are stored and the site is off.
+- **An empty credentials pair does not activate.** The activation also needs the saved
+  `siteExternalId` and `apiKey` to be non-empty: an empty pair is "no credentials stored" by the
+  test above, so storing it is not a first connection. Added during implementation. Rejected:
+  activating on any save, which would mark the site decided without credentials.
+- **`maybe_upgrade()` is registered on `admin_init` after `migrate_product_id_format()`.** The
+  sanitizer fills a missing `woo_product_id_format` with its default, so a 1.3.0 step that ran
+  first would make the migration skip. A PHP test checks the order. Rejected: an earlier priority.
 - **The page learns of the activation from the response.** `ajax_save_script_params()` adds
   `activated: true` only when this call turned it on. `saveParams()` returns
   `{ activated: boolean }`, the mutation passes it on, and `generateAndSaveScript` calls
