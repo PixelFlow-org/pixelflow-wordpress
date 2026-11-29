@@ -4,7 +4,7 @@ Tags: facebook pixel, conversions api, tiktok pixel, meta pixel, server-side tra
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.3
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -196,6 +196,9 @@ Documentation, video tutorials and email support on all plans. Ask a question in
 10. Exclude admins, shop managers and any user role from tracking.
 
 == Changelog ==
+
+= 1.3.0 =
+PixelFlow now turns itself on when a site is first connected, warns on the settings page when the site is not sending, and offers WooCommerce and form tracking in a one-time onboarding window.
 
 = 1.2.3 =
 Excluded user roles now also stop WooCommerce AddToCart, InitiateCheckout and Purchase events from their own signed-in requests, so sites that exclude roles may see lower event counts
