@@ -1,11 +1,11 @@
 {
   "change": "add-auto-activation",
   "branch": "feat/onboarding-kit",
-  "phase": "design",
-  "status": "DESIGNED",
-  "current_agent": "tech-designer",
-  "previous_agent": "planner",
-  "next_agent": "qa-lead",
+  "phase": "implementation",
+  "status": "IN_PROGRESS",
+  "current_agent": "engineer",
+  "previous_agent": "qa-lead",
+  "next_agent": "engineer",
   "flags": {
     "modifies_existing": [],
     "new_public_api": true,
@@ -19,7 +19,9 @@
     "new_public_user_flow": false,
     "feature_flag": false
   },
-  "files_created": [],
+  "files_created": [
+    "e2e/tests/auto-activation.spec.ts"
+  ],
   "files_modified": [],
   "blockers": [],
   "decisions": [

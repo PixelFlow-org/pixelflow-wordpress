@@ -89,7 +89,11 @@ See `proposal.md` for the motivation. Current state:
   together with the new `enabled`.
 - **Upgrades use a stored-version routine.** `maybe_upgrade()` on `admin_init` compares the option
   `pixelflow_db_version` with `PIXELFLOW_VERSION`; when it is missing or lower, it runs the steps of
-  every newer version, then stores `PIXELFLOW_VERSION`. This is the common WordPress pattern
+  every newer version, then stores `PIXELFLOW_VERSION`. Exactly: it returns at once when the stored
+  version is equal to or higher than `PIXELFLOW_VERSION`; otherwise it runs every step whose version
+  is higher than the stored one (a missing option counts as `0`). A step is not capped at
+  `PIXELFLOW_VERSION`, so the 1.3.0 step already runs on this branch before the version bump; every
+  step is data-guarded, so running it again after the bump changes nothing. This is the common WordPress pattern
   (version option checked on `admin_init` or `plugins_loaded`, not `upgrader_process_complete`,
   which runs the old code and skips FTP or git updates), and it reuses the option name the plugin
   had before. `admin_init` also runs on admin-ajax, so the step finishes before the first

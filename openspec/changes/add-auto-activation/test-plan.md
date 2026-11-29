@@ -17,14 +17,14 @@ account, so the automatic save triggered by a real login and pixel is not driven
 |---|---|---|---|---|---|
 | auto-activation | PixelFlow activates itself once on first connection | First connection with a pixel | unit | `tests/test-auto-activation.php` | TODO |
 | auto-activation | PixelFlow activates itself once on first connection | First connection with a pixel | unit | `app/source/src/features/home/auto-activation.test.tsx` | TODO |
-| auto-activation | PixelFlow activates itself once on first connection | First connection with a pixel | e2e | `e2e/tests/auto-activation.spec.ts` | TODO |
+| auto-activation | PixelFlow activates itself once on first connection | First connection with a pixel | e2e | `e2e/tests/auto-activation.spec.ts` | COVERED |
 | auto-activation | PixelFlow activates itself once on first connection | Owner turned it off | unit | `tests/test-auto-activation.php` | TODO |
 | auto-activation | PixelFlow activates itself once on first connection | Owner turned it off | unit | `app/source/src/features/settings/components/ActivatePixelflow.test.tsx` | TODO |
 | auto-activation | PixelFlow activates itself once on first connection | Owner turned it on before the first pixel | unit | `tests/test-auto-activation.php` | TODO |
 | auto-activation | PixelFlow activates itself once on first connection | A later settings save does not undo it | unit | `tests/test-auto-activation.php` | TODO |
 | auto-activation | PixelFlow activates itself once on first connection | A later settings save does not undo it | unit | `app/source/src/features/home/auto-activation.test.tsx` | TODO |
 | auto-activation | An upgrade does not activate an existing site | Existing site left off | unit | `tests/test-upgrade-routine.php` | TODO |
-| auto-activation | An upgrade does not activate an existing site | Existing site left off | e2e | `e2e/tests/auto-activation.spec.ts` | TODO |
+| auto-activation | An upgrade does not activate an existing site | Existing site left off | e2e | `e2e/tests/auto-activation.spec.ts` | COVERED |
 | auto-activation | An upgrade does not activate an existing site | Existing site left on | unit | `tests/test-upgrade-routine.php` | TODO |
 | auto-activation | An upgrade does not activate an existing site | Upgrade of a never-connected site | unit | `tests/test-upgrade-routine.php` | TODO |
 
