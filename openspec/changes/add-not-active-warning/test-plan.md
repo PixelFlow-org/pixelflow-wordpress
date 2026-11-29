@@ -13,15 +13,15 @@ this change has no PHP code.
 
 | Capability | Requirement | Scenario | Layer | Test files | Status |
 |---|---|---|---|---|---|
-| activation-status | The settings page says when the site is not sending | Stuck site | unit | `app/source/src/features/settings/components/ActivatePixelflow.test.tsx` | TODO |
-| activation-status | The settings page says when the site is not sending | Not connected | unit | `app/source/src/features/home/not-active-warning.test.tsx` | TODO |
+| activation-status | The settings page says when the site is not sending | Stuck site | unit | `app/source/src/features/settings/components/ActivatePixelflow.test.tsx` | COVERED |
+| activation-status | The settings page says when the site is not sending | Not connected | unit | `app/source/src/features/home/not-active-warning.test.tsx` | COVERED |
 | activation-status | The settings page says when the site is not sending | Not connected | e2e | `e2e/tests/not-active-warning.spec.ts` | COVERED |
-| activation-status | The settings page says when the site is not sending | No pixel yet | unit | `app/source/src/features/home/not-active-warning.test.tsx` | TODO |
-| activation-status | The settings page says when the site is not sending | Active site | unit | `app/source/src/features/settings/components/ActivatePixelflow.test.tsx` | TODO |
-| activation-status | The settings page says when the site is not sending | New site while it activates itself | unit | `app/source/src/features/home/not-active-warning.test.tsx` | TODO |
-| activation-status | The settings page says when the site is not sending | Automatic attempt fails | unit | `app/source/src/features/home/not-active-warning.test.tsx` | TODO |
-| activation-status | Regenerate script is a secondary action that cannot silence the site | Regenerate with a pixel | unit | `app/source/src/features/home/not-active-warning.test.tsx` | TODO |
-| activation-status | Regenerate script is a secondary action that cannot silence the site | Regenerate without a pixel | unit | `app/source/src/features/home/not-active-warning.test.tsx` | TODO |
+| activation-status | The settings page says when the site is not sending | No pixel yet | unit | `app/source/src/features/home/not-active-warning.test.tsx` | COVERED |
+| activation-status | The settings page says when the site is not sending | Active site | unit | `app/source/src/features/settings/components/ActivatePixelflow.test.tsx` | COVERED |
+| activation-status | The settings page says when the site is not sending | New site while it activates itself | unit | `app/source/src/features/home/not-active-warning.test.tsx` | COVERED |
+| activation-status | The settings page says when the site is not sending | Automatic attempt fails | unit | `app/source/src/features/home/not-active-warning.test.tsx` | COVERED |
+| activation-status | Regenerate script is a secondary action that cannot silence the site | Regenerate with a pixel | unit | `app/source/src/features/home/not-active-warning.test.tsx` | COVERED |
+| activation-status | Regenerate script is a secondary action that cannot silence the site | Regenerate without a pixel | unit | `app/source/src/features/home/not-active-warning.test.tsx` | COVERED |
 
 ## Layers
 

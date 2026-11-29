@@ -4,7 +4,7 @@
   "phase": "implementation",
   "status": "IN_PROGRESS",
   "current_agent": "qa-lead",
-  "previous_agent": "planner",
+  "previous_agent": "engineer",
   "next_agent": "qa-lead",
   "flags": {
     "modifies_existing": [
@@ -22,9 +22,17 @@
     "feature_flag": false
   },
   "files_created": [
-    "e2e/tests/not-active-warning.spec.ts"
+    "e2e/tests/not-active-warning.spec.ts",
+    "app/source/src/features/home/not-active-warning.test.tsx",
+    "app/source/src/test/home-page.tsx"
   ],
-  "files_modified": [],
+  "files_modified": [
+    "app/source/src/features/home/index.tsx",
+    "app/source/src/features/home/auto-activation.test.tsx",
+    "app/source/src/features/settings/api/index.ts",
+    "app/source/src/features/settings/components/ActivatePixelflow.tsx",
+    "app/source/src/features/settings/components/ActivatePixelflow.test.tsx"
+  ],
   "blockers": [],
   "decisions": [
     {
@@ -215,7 +223,13 @@
     }
   ],
   "notes_for_next": "Frontend only (react-spa, app/source/src); builds on add-auto-activation (enabled_decided, the activated response field, handleToggle sending enabled_decided). Admin E2E has no PixelFlow account, so connected states are tested in vitest with Home's hooks mocked. WordpressAdapter.removeScript() must stay: PlatformAdapter from plugin-core requires it.",
-  "quality_gates": {},
+  "quality_gates": {
+    "frontend_lint": "pass",
+    "frontend_type_check": "pass",
+    "frontend_build": "pass",
+    "frontend_tests": "pass",
+    "e2e": "pass"
+  },
   "review": {
     "architecture": null,
     "security": null,
