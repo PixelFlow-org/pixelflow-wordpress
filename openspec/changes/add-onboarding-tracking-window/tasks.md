@@ -14,7 +14,7 @@
 
 ## 3. Verification
 
-- [ ] 3.1 [qa] Admin E2E `e2e/tests/tracking-onboarding.spec.ts`: upgrade of a seeded pre-1.3.0 site, `active_form_plugins` on the settings page — covers: tracking-onboarding/The owner chooses WooCommerce and form tracking in an onboarding window
+- [x] 3.1 [qa] Admin E2E `e2e/tests/tracking-onboarding.spec.ts`: upgrade of a seeded pre-1.3.0 site, `active_form_plugins` on the settings page — covers: tracking-onboarding/The owner chooses WooCommerce and form tracking in an onboarding window
 - [ ] 3.2 [qa] Add rows `ONB-01`..`ONB-10` to section "21. Activation & onboarding" of `docs/test-scenarios.html` as described in test-plan.md § Scenario Report Rows, statuses from the tests that exist, and update row `ADM-05` — covers: tracking-onboarding/The owner chooses WooCommerce and form tracking in an onboarding window
 
 ## 4. Release 1.3.0

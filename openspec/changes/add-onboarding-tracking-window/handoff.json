@@ -1,9 +1,9 @@
 {
   "change": "add-onboarding-tracking-window",
   "branch": "feat/onboarding-kit",
-  "phase": "design",
-  "status": "DESIGNED",
-  "current_agent": "tech-designer",
+  "phase": "implementation",
+  "status": "IN_PROGRESS",
+  "current_agent": "engineer",
   "previous_agent": "planner",
   "next_agent": "qa-lead",
   "flags": {
@@ -21,7 +21,9 @@
     "new_public_user_flow": false,
     "feature_flag": false
   },
-  "files_created": [],
+  "files_created": [
+    "e2e/tests/tracking-onboarding.spec.ts"
+  ],
   "files_modified": [],
   "blockers": [],
   "decisions": [
