@@ -132,6 +132,7 @@ class PixelFlow
                 'nonce'                 => wp_create_nonce('pixelflow_settings_nonce'),
                 'ajax_url'              => admin_url('admin-ajax.php'),
                 'is_woocommerce_active' => PixelFlow_WooCommerce_Integration::is_woocommerce_active(),
+                'active_form_plugins'   => $this->get_active_form_plugins(),
                 'woo_debug_log_url'     => $this->get_debug_log_url(),
                 // PixelFlow service addresses of this build; the admin bundle carries none.
                 'config'                => array(
@@ -167,6 +168,21 @@ class PixelFlow
             wp_add_inline_script($script_key, $inline, 'before');
             wp_enqueue_script($script_key);
         }
+    }
+
+    /**
+     * Active supported form plugins for the settings page, as a plain list of { id, label }.
+     *
+     * @return array<int, array{id: string, label: string}>
+     */
+    private function get_active_form_plugins(): array
+    {
+        $plugins = array();
+        foreach (pixelflow_active_form_adapters() as $adapter) {
+            $plugins[] = array('id' => $adapter->id(), 'label' => $adapter->label());
+        }
+
+        return $plugins;
     }
 
     /**
@@ -242,8 +258,10 @@ class PixelFlow
 
     /**
      * 1.3.0: a site that already has credentials keeps its "Activate PixelFlow" value, recorded as
-     * decided. Without credentials nothing is written: a non-empty pixelflow_general_options marks
-     * the site configured, so a fresh install must not get one.
+     * decided, and does not get the onboarding window: both of its steps are recorded as answered
+     * (WooCommerce and form tracking keep their values). Without credentials nothing is written: a
+     * non-empty pixelflow_general_options marks the site configured, so a fresh install must not
+     * get one.
      */
     private function upgrade_to_1_3_0()
     {
@@ -257,7 +275,9 @@ class PixelFlow
             return;
         }
 
-        $stored['enabled_decided'] = 1;
+        $stored['enabled_decided']           = 1;
+        $stored['onboarding_woo_answered']   = 1;
+        $stored['onboarding_forms_answered'] = 1;
         update_option('pixelflow_general_options', $this->sanitize_general_options($stored));
     }
 
@@ -312,6 +332,20 @@ class PixelFlow
 
         // Whether "Activate PixelFlow" was decided stays 1 once stored, whatever the request carries.
         $sanitized['enabled_decided'] = ($was_decided || $knows_decided) ? 1 : 0;
+
+        // The onboarding answers stay 1 once stored, and turning tracking on answers its step, so
+        // a step whose tracking is on is never shown, whichever tab turned it on. The second pass
+        // WordPress makes sees the same answers in its input.
+        $sanitized['onboarding_woo_answered'] = (
+            ! empty($stored['onboarding_woo_answered'])
+            || ! empty($input['onboarding_woo_answered'])
+            || $sanitized['woo_enabled'] === 1
+        ) ? 1 : 0;
+        $sanitized['onboarding_forms_answered'] = (
+            ! empty($stored['onboarding_forms_answered'])
+            || ! empty($input['onboarding_forms_answered'])
+            || $sanitized['forms_enabled'] === 1
+        ) ? 1 : 0;
 
         // After the decision only a request that knows about it changes `enabled`; a page copy
         // loaded before the decision (another tab) must not switch the site off. The second pass
