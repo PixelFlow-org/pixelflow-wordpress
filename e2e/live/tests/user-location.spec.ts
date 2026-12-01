@@ -39,6 +39,19 @@ async function waitForLocationCookie(
   return (await context.cookies()).find((cookie) => cookie.name === 'pf_loc')!;
 }
 
+/**
+ * Disabled: PixelFlow's browser script stopped writing the pf_loc cookie (pfm.js updated
+ * 2026-11-25), so these tests wait for a cookie that never appears. The plugin side still
+ * reads pf_loc and is covered by tests/test-form-location.php. Re-enable once reworked.
+ */
+const PF_LOC_DISABLED = {
+  annotation: {
+    type: 'fixme',
+    description:
+      'The PixelFlow browser script (pfm.js, updated 2026-11-25) no longer writes pf_loc',
+  },
+};
+
 async function addAndReadLocation(shop: import('../pages/shop-page').ShopPage) {
   await shop.addToCart(PRODUCTS.tshirt);
   const events = recordsNamed(await waitForEvent('AddToCart'), 'AddToCart');
@@ -46,14 +59,14 @@ async function addAndReadLocation(shop: import('../pages/shop-page').ShopPage) {
 }
 
 forEachPersona('Location data', () => {
-  test('the storefront sets a pf_loc cookie', async ({ page, context }) => {
+  test.fixme('the storefront sets a pf_loc cookie', PF_LOC_DISABLED, async ({ page, context }) => {
     await page.goto(URLS.fixtureListing, { waitUntil: 'domcontentloaded' });
     await waitForLocationCookie(context);
   });
 });
 
 test.describe('Location data — guest', () => {
-  test('an anonymous visitor takes location from the pf_loc cookie', async ({ shop, context }) => {
+  test.fixme('an anonymous visitor takes location from the pf_loc cookie', PF_LOC_DISABLED, async ({ shop, context }) => {
     await shop.open();
     const cookie = await waitForLocationCookie(context);
     const decoded = JSON.parse(decodeURIComponent(cookie.value)) as Record<string, string>;
@@ -76,7 +89,7 @@ test.describe('Location data — guest', () => {
 test.describe('Location data — customer', () => {
   test.use({ storageState: CUSTOMER_STATE });
 
-  test('the account address wins over the pf_loc cookie', async ({ shop, context }) => {
+  test.fixme('the account address wins over the pf_loc cookie', PF_LOC_DISABLED, async ({ shop, context }) => {
     await shop.open();
     await waitForLocationCookie(context);
 
