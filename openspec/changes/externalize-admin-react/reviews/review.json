@@ -1,0 +1,375 @@
+{
+  "schemaVersion": 1,
+  "change": "externalize-admin-react",
+  "branch": "feat/onboarding-kit",
+  "runs": [
+    {
+      "reviewedAt": "2026-12-01T21:24:05Z",
+      "commit": "0041f8a",
+      "pr": "31",
+      "phase": "pr",
+      "verdict": "approved",
+      "focuses": [
+        {
+          "focus": "architecture",
+          "skill": "architecture-review",
+          "verdict": "approved",
+          "summary": "No BLOCKER, no WARNING. Implementation matches design.md: IIFE classic script with react/react-dom/react-dom/client external to the React/ReactDOM globals, CommonJS require shim documented in design.md, own JSX runtime aliased for react/jsx-(dev-)runtime, pixelflow-admin registered once in the footer with deps exactly react+react-dom and the inline settings before it, React 18.3 pinned. tsc --noEmit clean; a fresh build has no bundled React copy, no React 19 element symbol and no bare require of React. 3 INFO notes on guarding the build contract.",
+          "groups": [
+            {
+              "title": "Design Fidelity",
+              "items": [
+                {
+                  "id": "architecture.fidelity.data-model",
+                  "label": "Schema matches design.md Data Model",
+                  "status": "not-applicable",
+                  "naReason": "design.md has no Data Model section; no option, table or stored shape changes (window.pixelflowSettings shape unchanged)"
+                },
+                {
+                  "id": "architecture.fidelity.api-contracts",
+                  "label": "API endpoints/shapes match design.md API Contracts",
+                  "status": "pass",
+                  "findings": []
+                },
+                {
+                  "id": "architecture.fidelity.ai-contracts",
+                  "label": "FastAPI/Pydantic match design.md",
+                  "status": "not-applicable",
+                  "naReason": "no AI service in this change"
+                },
+                {
+                  "id": "architecture.fidelity.frontend-components",
+                  "label": "Component names/locations match design.md Frontend Components",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/vitest.config.ts",
+                      "line": 11,
+                      "message": "Component tests resolve React's own react/jsx-runtime, not src/jsx-runtime.ts, so the shim is exercised only by jsx-runtime.test.tsx and the E2E runs. This is what design.md (Frontend Components) prescribes.",
+                      "fix": "No action required; optionally add the same jsx-runtime alias to vitest.config.ts so every component test renders through the shim."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.fidelity.infra",
+                  "label": "Docker/Terraform match design.md",
+                  "status": "not-applicable",
+                  "naReason": "infra_changes false; e2e/compat/run.sh uses disposable Docker containers for a manual test only, no deployed infrastructure"
+                },
+                {
+                  "id": "architecture.reuse.annotations",
+                  "label": "Reuses named in design.md honored \u2014 no silent reimplementation",
+                  "status": "not-applicable",
+                  "naReason": "design.md names no existing function to reuse"
+                }
+              ]
+            },
+            {
+              "title": "Cross-Feature Collisions",
+              "items": [
+                {
+                  "id": "architecture.collision.routes",
+                  "label": "No duplicate route paths",
+                  "status": "pass",
+                  "findings": []
+                },
+                {
+                  "id": "architecture.collision.data-model",
+                  "label": "No duplicate Prisma models",
+                  "status": "not-applicable",
+                  "naReason": "no Prisma or database model in this WordPress plugin; no option added"
+                },
+                {
+                  "id": "architecture.collision.terraform",
+                  "label": "No duplicate Terraform resources",
+                  "status": "not-applicable",
+                  "naReason": "no infra in this change"
+                },
+                {
+                  "id": "architecture.collision.types",
+                  "label": "No duplicate type/interface definitions",
+                  "status": "pass",
+                  "findings": []
+                },
+                {
+                  "id": "architecture.collision.blast-radius",
+                  "label": "No undocumented blast-radius file touches",
+                  "status": "pass",
+                  "findings": []
+                }
+              ]
+            },
+            {
+              "title": "Layer Separation",
+              "items": [
+                {
+                  "id": "architecture.layers.backend-no-http",
+                  "label": "No req./res. in src/api/services/",
+                  "status": "not-applicable",
+                  "naReason": "backend change is a script registration in admin_enqueue_scripts(); no service layer or HTTP handling touched"
+                },
+                {
+                  "id": "architecture.layers.frontend-no-logic",
+                  "label": "No business logic in components",
+                  "status": "pass",
+                  "findings": []
+                },
+                {
+                  "id": "architecture.layers.ai-nodes-pure",
+                  "label": "LangGraph nodes have no DB/HTTP side effects",
+                  "status": "not-applicable",
+                  "naReason": "no AI service in this change"
+                }
+              ]
+            },
+            {
+              "title": "Type Safety",
+              "items": [
+                {
+                  "id": "architecture.types.tsc-noemit",
+                  "label": "tsc --noEmit \u2014 zero errors",
+                  "status": "pass",
+                  "findings": []
+                }
+              ]
+            },
+            {
+              "title": "Code Quality",
+              "items": [
+                {
+                  "id": "architecture.quality.function-length",
+                  "label": "No functions over ~50 lines",
+                  "status": "pass",
+                  "findings": []
+                },
+                {
+                  "id": "architecture.quality.tech-debt",
+                  "label": "No TODO/FIXME/console.log/commented-out code",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/vite.config.ts",
+                      "line": 8,
+                      "message": "WORDPRESS_GLOBALS maps only react, react-dom and react-dom/client. A future import of another React entry (react-dom/server, react/compiler-runtime, scheduler) would resolve to node_modules and silently bundle part of React 18 next to WordPress's copy; Plugin Check catches only react-dom internals.",
+                      "fix": "Optionally make wordpressReact.resolveId (line 24) throw on any /^(react|react-dom)\\// specifier that is neither mapped nor the aliased jsx runtime, so the build fails instead of bundling."
+                    },
+                    {
+                      "severity": "INFO",
+                      "file": ".github/workflows/ci.yml",
+                      "line": 117,
+                      "message": "CI guards the build contract only through Plugin Check (inlined_react_dom) and the PHP deps test; the bundle-level checks (no React DOM signature, no React 19 element symbol, no bare require of React) run only in the local admin E2E, and the WordPress 6.5 smoke is manual (known, recorded in test-plan.md).",
+                      "fix": "Optionally add a post-build step that greps app/dist/index.js for react.transitional.element and require(`react and fails on a hit."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "focus": "security",
+          "skill": "security-review",
+          "verdict": "approved",
+          "summary": "Baseline only (security_sensitive false). No secrets, no new attack surface; audit highs are pre-existing transitive deps, not introduced by this change.",
+          "groups": [
+            {
+              "title": "OWASP Top 10",
+              "items": [
+                {
+                  "id": "security.owasp.a01-access-control",
+                  "label": "Auth middleware applied on every route",
+                  "status": "not-checked"
+                },
+                {
+                  "id": "security.owasp.a02-crypto",
+                  "label": "bcrypt >= 12, explicit JWT algorithm, secrets in env",
+                  "status": "not-checked"
+                },
+                {
+                  "id": "security.owasp.a03-injection",
+                  "label": "No raw SQL interpolation / shell=True",
+                  "status": "not-checked"
+                },
+                {
+                  "id": "security.owasp.a07-auth",
+                  "label": "Token rotation, short expiry, login rate-limit",
+                  "status": "not-checked"
+                }
+              ]
+            },
+            {
+              "title": "Secret Scanning",
+              "items": [
+                {
+                  "id": "security.secrets.scan",
+                  "label": "No hardcoded secrets",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "AI Security",
+              "items": [
+                {
+                  "id": "security.ai.prompt-injection",
+                  "label": "User input not interpolated into the system prompt",
+                  "status": "not-applicable",
+                  "naReason": "no AI/LLM code in this change"
+                },
+                {
+                  "id": "security.ai.output-safety",
+                  "label": "No dynamic eval of LLM output; HTML sanitised; schema-validated",
+                  "status": "not-applicable",
+                  "naReason": "no AI/LLM code in this change"
+                },
+                {
+                  "id": "security.ai.rate-limiting",
+                  "label": "AI endpoints have rate-limiting middleware",
+                  "status": "not-applicable",
+                  "naReason": "no AI endpoints in this change"
+                }
+              ]
+            },
+            {
+              "title": "Dependency Audit",
+              "items": [
+                {
+                  "id": "security.deps.npm-audit",
+                  "label": "No HIGH/CRITICAL audit findings",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/pnpm-lock.yaml",
+                      "message": "pnpm audit --prod reports highs: lodash/lodash-es via @pixelflow-org/plugin-features>formik (bundled in the shipped script), and vite/postcss/nanoid/source-map-js via @tailwindcss/vite (build-time only). None are introduced by this change (it only moves react/react-dom 19 -> 18 and their types).",
+                      "fix": "Track in a dependency-refresh follow-up; not a blocker for this change."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Dependency Audit (Python)",
+              "items": [
+                {
+                  "id": "security.deps.python-audit",
+                  "label": "No HIGH/CRITICAL pip-audit/safety findings",
+                  "status": "not-applicable",
+                  "naReason": "no Python in this stack"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "focus": "business",
+          "skill": "business-acceptance-check",
+          "verdict": "approved",
+          "summary": "4/4 scenarios covered and verified; no blockers. 1 WARNING: the WordPress 6.5 smoke is manual and not in CI. 1 INFO: sign-in is not exercised end-to-end by the admin E2E.",
+          "groups": [
+            {
+              "title": "Assumptions",
+              "items": [
+                {
+                  "id": "business.assumptions.valid",
+                  "label": "All ## Assumptions still valid given the code",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Acceptance Criteria",
+              "items": [
+                {
+                  "id": "business.scenario.1",
+                  "label": "admin-settings-app/The settings app uses the React that WordPress ships/The packaged admin script carries no React copy",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.2",
+                  "label": "admin-settings-app/The settings app uses the React that WordPress ships/The settings page renders on WordPress's React",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "e2e/tests/admin-react-runtime.spec.ts",
+                      "message": "The scenario names sign-in; the E2E covers sign-in-free tabs, onboarding and activation, but sign-in itself is not driven on WordPress's React (same app code, vitest covers it).",
+                      "fix": "Optional: add a sign-in step to a future E2E."
+                    }
+                  ]
+                },
+                {
+                  "id": "business.scenario.3",
+                  "label": "admin-settings-app/The settings page works on the oldest WordPress the plugin supports/WordPress without the JSX runtime script",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "WARNING",
+                      "file": "e2e/compat/run.sh",
+                      "message": "The WordPress 6.5 smoke passed (1/1) but is manual and not in CI, so a regression on 6.5 is only caught at release time. Recorded as an Intentional Gap in test-plan.md; no requirement demands CI.",
+                      "fix": "Consider a CI job running e2e/compat/run.sh before releases."
+                    }
+                  ]
+                },
+                {
+                  "id": "business.scenario.4",
+                  "label": "admin-settings-app/The settings page works on the oldest WordPress the plugin supports/The declared minimum is unchanged",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Reachability",
+              "items": [
+                {
+                  "id": "business.reachability.ui",
+                  "label": "UI route returns 200",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.reachability.api",
+                  "label": "API route returns 200/401 (not 404/500)",
+                  "status": "not-applicable",
+                  "naReason": "no new API; admin AJAX handlers unchanged"
+                },
+                {
+                  "id": "business.reachability.flag-on-off",
+                  "label": "Feature reachable with flag ON and OFF",
+                  "status": "not-applicable",
+                  "naReason": "feature_flag: false"
+                }
+              ]
+            },
+            {
+              "title": "Story Closure",
+              "items": [
+                {
+                  "id": "business.closure.acs-met",
+                  "label": "All acceptance criteria met",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.closure.assumptions-reviewed",
+                  "label": "Assumptions reviewed and valid",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Change Closure",
+              "items": [
+                {
+                  "id": "business.closure.no-blockers",
+                  "label": "No open blockers[] in handoff.json",
+                  "status": "pass"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

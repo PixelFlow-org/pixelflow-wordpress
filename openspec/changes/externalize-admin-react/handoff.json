@@ -1,11 +1,11 @@
 {
   "change": "externalize-admin-react",
   "branch": "feat/onboarding-kit",
-  "phase": "implementation",
-  "status": "IN_PROGRESS",
+  "phase": "pr",
+  "status": "PR_REVIEW",
   "current_agent": "coordinator",
-  "previous_agent": "engineer",
-  "next_agent": "qa-lead",
+  "previous_agent": "tech-lead",
+  "next_agent": "human",
   "flags": {
     "modifies_existing": [],
     "new_public_api": false,
@@ -71,14 +71,14 @@
       "by": "user"
     }
   ],
-  "notes_for_next": "Scopes: frontend (Vite IIFE build with react/react-dom external to WP globals, own JSX runtime shim over React.createElement, deps pinned to React 18.3), backend (pixelflow-admin classic script depending on react and react-dom, no react-jsx-runtime; PHP enqueue test), qa (admin E2E runtime spec, WordPress 6.5 Docker smoke, ADM-07..10 rows). Must render on WP 6.5, which has no react-jsx-runtime.",
+  "notes_for_next": "All three tech-lead focuses approved (INFO notes plus one WARNING: the WordPress 6.5 smoke is manual). Ships in PR #31; after merge set status DONE and archive.",
   "quality_gates": {
     "backend": "pass",
     "frontend": "pass"
   },
   "review": {
-    "architecture": null,
-    "security": null,
-    "business": null
+    "architecture": "approved",
+    "security": "approved",
+    "business": "approved"
   }
 }
