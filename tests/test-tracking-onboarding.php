@@ -47,12 +47,6 @@ function wp_register_style(...$args)
 function wp_enqueue_style(...$args)
 {
 }
-function wp_enqueue_script_module(...$args)
-{
-}
-function wp_script_add_data(...$args)
-{
-}
 function wp_register_script(...$args)
 {
 }

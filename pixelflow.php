@@ -157,13 +157,11 @@ class PixelFlow
             wp_register_style($script_key, $css_url, array(), $css_version);
             wp_enqueue_style($script_key);
 
-            // Register and enqueue script as ES module
-            wp_enqueue_script_module($script_key, $js_url, array(), $js_version);
-            // Mark as module (WP >= 6.3 supports 'type' data)
-            wp_script_add_data($script_key, 'type', 'module');
+            // Classic footer script on the React that WordPress ships. The footer keeps it after
+            // the #pixelflowroot markup; no react-jsx-runtime dependency, WordPress 6.5 lacks it.
+            wp_register_script($script_key, $js_url, array('react', 'react-dom'), $js_version, array('in_footer' => true));
 
             // Provide settings before the script executes
-            wp_register_script($script_key, '', array(), PIXELFLOW_VERSION, array('in_footer' => false));
             $inline = 'window.pixelflowSettings = ' . wp_json_encode($settings) . ';';
             wp_add_inline_script($script_key, $inline, 'before');
             wp_enqueue_script($script_key);
