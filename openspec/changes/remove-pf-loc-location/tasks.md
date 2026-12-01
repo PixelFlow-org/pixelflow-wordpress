@@ -9,4 +9,4 @@
 
 - [x] 2.1 [qa] Delete the five `test.fixme` `pf_loc` tests and their helpers from `e2e/live/tests/user-location.spec.ts` and `e2e/live/tests/forms-send.spec.ts`; keep "location survives the pf_loc cookie being removed" — covers: live-event-verification/User location data is populated
 - [x] 2.2 [qa] Update rows `LOC-01`..`LOC-03` and `FRM-39` of `docs/test-scenarios.html` per test-plan.md § Scenario Report Rows — covers: live-event-verification/User location data is populated, form-events/A form event carries hashed identifiers, the form title and nothing else from the form
-- [ ] 2.3 [qa] Full run (PHP, vitest, admin E2E, live storefront matrix); update the title, header line, "Last full run" line and counts of `docs/test-scenarios.html`, then publish it with `e2e/live/scripts/publish-report.sh` — covers: live-event-verification/User location data is populated
+- [x] 2.3 [qa] Full run (PHP, vitest, admin E2E, live storefront matrix); update the title, header line, "Last full run" line and counts of `docs/test-scenarios.html`, then publish it with `e2e/live/scripts/publish-report.sh` — covers: live-event-verification/User location data is populated
