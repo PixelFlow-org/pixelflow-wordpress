@@ -347,6 +347,16 @@ function wc_get_order($order_id)
     return $GLOBALS['__pf_test_orders'][(int) $order_id] ?? false;
 }
 
+$GLOBALS['__pf_test_order_lookups'] = 0;
+
+/** Counts the lookups the consent recorder makes. No stored order answers a query here. */
+function wc_get_orders($args = [])
+{
+    $GLOBALS['__pf_test_order_lookups']++;
+
+    return [];
+}
+
 /** Registers an order with one reportable line, ready for `pf_purchase_hook`. */
 function pf_purchasable_order(int $id): WC_Order
 {
@@ -580,6 +590,17 @@ function pf_consent_cookie(string $state): string
         's'   => $state,
         't'   => $GLOBALS['__pf_test_now'],
         'src' => 'complianz',
+        'v'   => 1,
+    ]));
+}
+
+/** The `_pf_consent` value the storefront script writes while Consent mode is disabled. */
+function pf_consent_mode_disabled_cookie(): string
+{
+    return base64_encode((string) json_encode([
+        's'   => 'not-required',
+        't'   => $GLOBALS['__pf_test_now'],
+        'src' => 'consent_mode_disabled',
         'v'   => 1,
     ]));
 }
@@ -1125,6 +1146,76 @@ pf_run_once_case(
         }
 
         return true;
+    },
+    $failures,
+    $passes
+);
+
+pf_run_once_case(
+    "Consent mode disabled: the buyer's thank-you request replaces a declined order's decision and sends",
+    /** @return bool|string */
+    function () {
+        // Declined at checkout while the Site still honored consent; the merchant has since
+        // switched Consent mode off and the buyer is back on their order-received page.
+        $order = pf_purchasable_order(310);
+        $order->update_meta_data('_pf_cookie__pf_consent', pf_consent_cookie('denied'));
+
+        pf_become_owner($order, 'denied');
+        $_COOKIE['_pf_consent'] = pf_consent_mode_disabled_cookie();
+        try {
+            pf_hooks()->pf_purchase_hook(310);
+        } finally {
+            pf_forget_visitor();
+        }
+
+        $events = pf_posted_events();
+        if (count($events) !== 1 || ($events[0]['payload']['eventData']['eventName'] ?? '') !== 'Purchase') {
+            return 'expected exactly one purchase, got ' . count($events);
+        }
+        if (pf_posted_blocked_rows() !== []) {
+            return 'the purchase was also reported as blocked: ' . json_encode(pf_posted_blocked_rows());
+        }
+
+        $consent = $events[0]['payload']['eventData']['consent'] ?? [];
+        if (($consent['state'] ?? '') !== 'not-required' || ($consent['source'] ?? '') !== 'consent_mode_disabled') {
+            return 'the payload consent block was ' . json_encode($consent);
+        }
+
+        // What a later background hook reads, once the buyer's cookies are gone.
+        $recorded = pixelflow_decode_consent_cookie((string) $order->get_meta('_pf_cookie__pf_consent', true));
+
+        return ($recorded['state'] ?? '') === 'not-required'
+            ? true
+            : 'the order still carries ' . json_encode($recorded);
+    },
+    $failures,
+    $passes
+);
+
+pf_run_once_case(
+    'Consent mode disabled: a page view looks up no orders',
+    /** @return bool|string */
+    function () {
+        // Every visitor of a Consent mode disabled Site carries the marker, so a lookup here
+        // would run on each of their requests. A real decision still triggers one.
+        $_COOKIE['_pf_uid']     = 'visitor-1';
+        $_COOKIE['_pf_consent'] = pf_consent_cookie('granted');
+        $GLOBALS['__pf_test_order_lookups'] = 0;
+        pf_hooks()->record_consent_decision_on_open_orders();
+        $after_grant = $GLOBALS['__pf_test_order_lookups'];
+
+        $_COOKIE['_pf_consent'] = pf_consent_mode_disabled_cookie();
+        $GLOBALS['__pf_test_order_lookups'] = 0;
+        pf_hooks()->record_consent_decision_on_open_orders();
+        $after_marker = $GLOBALS['__pf_test_order_lookups'];
+
+        pf_forget_visitor();
+
+        if ($after_grant < 1) {
+            return "a grant should have looked up the buyer's open orders";
+        }
+
+        return $after_marker === 0 ? true : "the marker ran {$after_marker} order lookup(s)";
     },
     $failures,
     $passes

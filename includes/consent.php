@@ -434,7 +434,8 @@ function pixelflow_append_consent_to_payload(array &$payload, ?string $cookie_ra
 
 /**
  * Whether the hold cookie (live or persisted on the order) is the literal true value.
- * A live grant on this request wins so thank-you can send after a held checkout.
+ * A live grant on this request wins so thank-you can send after a held checkout. A live
+ * not-required wins too: a Site with Consent mode disabled never waits on consent.
  *
  * @param string|null $raw_override Saved `_pf_no_consent_decision` from order meta
  * @param bool        $allow_live   False for an order-scoped event in a request that is not the buyer's
