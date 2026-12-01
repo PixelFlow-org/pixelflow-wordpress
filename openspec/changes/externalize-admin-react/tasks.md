@@ -1,6 +1,6 @@
 ## 1. Verification first
 
-- [ ] 1.1 [qa] Write `e2e/tests/admin-react-runtime.spec.ts` and the WordPress 6.5 smoke under `e2e/compat/` per test-plan.md — covers: admin-settings-app/The settings app uses the React that WordPress ships, admin-settings-app/The settings page works on the oldest WordPress the plugin supports
+- [x] 1.1 [qa] Write `e2e/tests/admin-react-runtime.spec.ts` and the WordPress 6.5 smoke under `e2e/compat/` per test-plan.md — covers: admin-settings-app/The settings app uses the React that WordPress ships, admin-settings-app/The settings page works on the oldest WordPress the plugin supports
 
 ## 2. Frontend
 
@@ -14,5 +14,5 @@
 
 ## 4. Release verification
 
-- [ ] 4.1 [qa] Add rows `ADM-07`..`ADM-10` to `docs/test-scenarios.html` per test-plan.md § Scenario Report Rows — covers: admin-settings-app/The settings app uses the React that WordPress ships, admin-settings-app/The settings page works on the oldest WordPress the plugin supports
+- [x] 4.1 [qa] Add rows `ADM-07`..`ADM-10` to `docs/test-scenarios.html` per test-plan.md § Scenario Report Rows — covers: admin-settings-app/The settings app uses the React that WordPress ships, admin-settings-app/The settings page works on the oldest WordPress the plugin supports
 - [ ] 4.2 [qa] Full run (PHP, vitest, admin E2E, WordPress 6.5 smoke, live storefront matrix); confirm the CI Plugin Check step passes; update the title, header line, "Last full run" line and counts of `docs/test-scenarios.html` and publish it with `e2e/live/scripts/publish-report.sh` — covers: admin-settings-app/The settings app uses the React that WordPress ships, admin-settings-app/The settings page works on the oldest WordPress the plugin supports

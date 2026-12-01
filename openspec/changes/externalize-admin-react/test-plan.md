@@ -10,9 +10,9 @@ script registration contract.
 
 | Capability | Requirement | Scenario | Layer | Test files | Status |
 |---|---|---|---|---|---|
-| admin-settings-app | The settings app uses the React that WordPress ships | The packaged admin script carries no React copy | e2e | `e2e/tests/admin-react-runtime.spec.ts`, CI Plugin Check | TODO |
-| admin-settings-app | The settings app uses the React that WordPress ships | The settings page renders on WordPress's React | e2e | `e2e/tests/admin-react-runtime.spec.ts`, `tests/test-admin-enqueue.php` | TODO |
-| admin-settings-app | The settings page works on the oldest WordPress the plugin supports | WordPress without the JSX runtime script | e2e | `e2e/compat/` WordPress 6.5 smoke (qa-lead names the files) | TODO |
+| admin-settings-app | The settings app uses the React that WordPress ships | The packaged admin script carries no React copy | e2e | `e2e/tests/admin-react-runtime.spec.ts`, CI Plugin Check | COVERED |
+| admin-settings-app | The settings app uses the React that WordPress ships | The settings page renders on WordPress's React | e2e | `e2e/tests/admin-react-runtime.spec.ts`, `tests/test-admin-enqueue.php` | COVERED |
+| admin-settings-app | The settings page works on the oldest WordPress the plugin supports | WordPress without the JSX runtime script | e2e | `e2e/compat/run.sh`, `e2e/compat/wp65-settings.spec.ts` | COVERED |
 | admin-settings-app | The settings page works on the oldest WordPress the plugin supports | The declared minimum is unchanged | unit | `tests/test-admin-enqueue.php` | TODO |
 
 ## Layers

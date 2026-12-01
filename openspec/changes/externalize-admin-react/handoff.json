@@ -1,10 +1,10 @@
 {
   "change": "externalize-admin-react",
   "branch": "feat/onboarding-kit",
-  "phase": "design",
-  "status": "DESIGNED",
-  "current_agent": "tech-designer",
-  "previous_agent": "planner",
+  "phase": "implementation",
+  "status": "IN_PROGRESS",
+  "current_agent": "engineer",
+  "previous_agent": "qa-lead",
   "next_agent": "qa-lead",
   "flags": {
     "modifies_existing": [],
@@ -19,8 +19,17 @@
     "new_public_user_flow": false,
     "feature_flag": false
   },
-  "files_created": [],
-  "files_modified": [],
+  "files_created": [
+    "e2e/tests/admin-react-runtime.spec.ts",
+    "e2e/compat/run.sh",
+    "e2e/compat/playwright.config.ts",
+    "e2e/compat/wp65-settings.spec.ts",
+    "e2e/compat/README.md"
+  ],
+  "files_modified": [
+    "docs/test-scenarios.html",
+    "openspec/changes/externalize-admin-react/test-plan.md"
+  ],
   "blockers": [],
   "decisions": [
     {
