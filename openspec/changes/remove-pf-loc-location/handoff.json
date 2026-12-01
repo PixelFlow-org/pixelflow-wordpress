@@ -1,9 +1,9 @@
 {
   "change": "remove-pf-loc-location",
   "branch": "feat/onboarding-kit",
-  "phase": "design",
-  "status": "DESIGNED",
-  "current_agent": "tech-designer",
+  "phase": "implementation",
+  "status": "IN_PROGRESS",
+  "current_agent": "qa-lead",
   "previous_agent": "planner",
   "next_agent": "engineer",
   "flags": {
@@ -22,8 +22,21 @@
     "new_public_user_flow": false,
     "feature_flag": false
   },
-  "files_created": [],
-  "files_modified": [],
+  "files_created": [
+    "e2e/live/tests/user-location.spec.ts",
+    "e2e/live/tests/forms-send.spec.ts",
+    "docs/test-scenarios.html"
+  ],
+  "files_modified": [
+    "includes/helpers.php",
+    "includes/forms/dispatcher.php",
+    "includes/woo/hooks/class-woocommerce-hooks.php",
+    "readme.txt",
+    "README.md",
+    "tests/test-form-location.php",
+    "tests/test-current-user-customer-data.php",
+    "tests/test-purchase-customer-data.php"
+  ],
   "blockers": [],
   "decisions": [
     {
@@ -72,7 +85,10 @@
     }
   ],
   "notes_for_next": "Backend only (wp-plugin): delete the pf_loc helper and its calls, the order cookie copy and Purchase restore, and the debug-log snapshot entry; PHP tests assert the cookie is ignored. qa: delete the five fixme live tests, update LOC/FRM-39 rows, then a full run and report. Details are the engineers' call (user's wish).",
-  "quality_gates": {},
+  "quality_gates": {
+    "backend_lint": "pass",
+    "backend_tests": "pass"
+  },
   "review": {
     "architecture": null,
     "security": null,

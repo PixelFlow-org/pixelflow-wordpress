@@ -10,13 +10,13 @@ their existing PHP tests.
 
 | Capability | Requirement | Scenario | Layer | Test files | Status |
 |---|---|---|---|---|---|
-| form-events | A form event carries hashed identifiers, the form title and nothing else from the form | Browser and click identifiers come from the request's cookies | unit | `tests/test-form-payload.php` | TODO |
-| form-events | A form event carries hashed identifiers, the form title and nothing else from the form | Contact form submission payload | unit | `tests/test-form-payload.php` | TODO |
-| form-events | A form event carries hashed identifiers, the form title and nothing else from the form | A form without location fields sends no location | unit | `tests/test-form-location.php` | TODO |
-| form-events | A form event carries hashed identifiers, the form title and nothing else from the form | A location field of the form is sent | unit | `tests/test-form-location.php` | TODO |
-| form-events | A form event carries hashed identifiers, the form title and nothing else from the form | Visitor identity matches WooCommerce events | unit | `tests/test-form-payload.php` | TODO |
-| form-events | A form event carries hashed identifiers, the form title and nothing else from the form | Visitor identifier cannot be resolved | unit | `tests/test-form-payload.php` | TODO |
-| form-events | A form event carries hashed identifiers, the form title and nothing else from the form | Credentials are missing | unit | `tests/test-form-payload.php` | TODO |
+| form-events | A form event carries hashed identifiers, the form title and nothing else from the form | Browser and click identifiers come from the request's cookies | unit | `tests/test-form-payload.php` | COVERED |
+| form-events | A form event carries hashed identifiers, the form title and nothing else from the form | Contact form submission payload | unit | `tests/test-form-payload.php` | COVERED |
+| form-events | A form event carries hashed identifiers, the form title and nothing else from the form | A form without location fields sends no location | unit | `tests/test-form-location.php` | COVERED |
+| form-events | A form event carries hashed identifiers, the form title and nothing else from the form | A location field of the form is sent | unit | `tests/test-form-location.php` | COVERED |
+| form-events | A form event carries hashed identifiers, the form title and nothing else from the form | Visitor identity matches WooCommerce events | unit | `tests/test-form-payload.php` | COVERED |
+| form-events | A form event carries hashed identifiers, the form title and nothing else from the form | Visitor identifier cannot be resolved | unit | `tests/test-form-payload.php` | COVERED |
+| form-events | A form event carries hashed identifiers, the form title and nothing else from the form | Credentials are missing | unit | `tests/test-form-payload.php` | COVERED |
 | live-event-verification | User location data is populated | A signed-in customer's own address is sent | e2e | `e2e/live/tests/user-location.spec.ts` | TODO |
 
 ## Layers

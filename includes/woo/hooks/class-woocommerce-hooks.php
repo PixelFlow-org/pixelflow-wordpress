@@ -745,7 +745,7 @@ class PixelFlow_WooCommerce_Cart_Hooks
             return;
         }
 
-        $cookie_keys = ['_fbp', '_fbc', '_ttp', '_pf_click_ids', 'pf_loc', '_pf_utm', '_pf_attribution', '_pf_consent', '_pf_no_consent_decision', '_pf_consent_source', '_pf_uid'];
+        $cookie_keys = ['_fbp', '_fbc', '_ttp', '_pf_click_ids', '_pf_utm', '_pf_attribution', '_pf_consent', '_pf_no_consent_decision', '_pf_consent_source', '_pf_uid'];
 
         foreach ($cookie_keys as $key) {
             if (isset($_COOKIE[$key]) && is_string($_COOKIE[$key]) && $_COOKIE[$key] !== '') {
@@ -1633,26 +1633,6 @@ class PixelFlow_WooCommerce_Cart_Hooks
             $out['client_user_agent'] = $ua;
         }
 
-        // Restore location data from saved pf_loc cookie if not already set
-        $saved_loc = (string)$order->get_meta('_pf_cookie_pf_loc', true);
-        if ($saved_loc !== '' && empty($out['st'])) {
-            $decoded = json_decode($saved_loc, true);
-            if (is_array($decoded)) {
-                if (isset($decoded['st']) && $decoded['st'] !== '') {
-                    $out['st'] = sanitize_text_field($decoded['st']);
-                }
-                if (isset($decoded['zp']) && $decoded['zp'] !== '') {
-                    $out['zp'] = sanitize_text_field($decoded['zp']);
-                }
-                if (isset($decoded['ct']) && $decoded['ct'] !== '') {
-                    $out['ct'] = sanitize_text_field($decoded['ct']);
-                }
-                if (isset($decoded['country']) && $decoded['country'] !== '') {
-                    $out['country'] = sanitize_text_field($decoded['country']);
-                }
-            }
-        }
-
         foreach ($out as $k => $v) {
             if ($v === '' || $v === null) {
                 unset($out[$k]);
@@ -1995,7 +1975,7 @@ class PixelFlow_WooCommerce_Cart_Hooks
             $response_summary = $response;
         }
 
-        $cookie_keys = ['_pf_utm', '_fbp', '_fbc', '_ttp', '_pf_click_ids', 'pf_loc'];
+        $cookie_keys = ['_pf_utm', '_fbp', '_fbc', '_ttp', '_pf_click_ids'];
         $cookies     = array_intersect_key($_COOKIE, array_flip($cookie_keys));
 
         $server_keys = ['REQUEST_URI', 'HTTP_ORIGIN', 'HTTP_REFERER', 'SERVER_NAME', 'SERVER_ADDR', 'QUERY_STRING', 'REQUEST_TIME'];
@@ -2365,8 +2345,6 @@ class PixelFlow_WooCommerce_Cart_Hooks
             $payload['eventData']['customerData'] = [];
         }
         $cd = &$payload['eventData']['customerData'];
-
-        pixelflow_append_location_from_cookie($cd);
 
         if ( ! isset($cd['client_user_agent']) && $ua !== '') {
             $cd['client_user_agent'] = $ua;

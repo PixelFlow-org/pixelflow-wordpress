@@ -470,7 +470,7 @@ Documentation, video tutorials and email support on all plans. Ask a question in
 ## Changelog
 
 ### 1.3.0
-PixelFlow now turns itself on when a site is first connected, warns on the settings page when the site is not sending, and offers WooCommerce and form tracking in a one-time onboarding window.
+PixelFlow now turns itself on when a site is first connected, warns on the settings page when the site is not sending, and offers WooCommerce and form tracking in a one-time onboarding window; location is no longer read from the pf_loc cookie, as PixelFlow now resolves it from the visitor's IP.
 
 ### 1.2.3
 Excluded user roles now also stop WooCommerce AddToCart, InitiateCheckout and Purchase events from their own signed-in requests, so sites that exclude roles may see lower event counts
