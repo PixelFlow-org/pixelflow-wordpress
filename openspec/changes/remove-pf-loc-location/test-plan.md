@@ -17,7 +17,7 @@ their existing PHP tests.
 | form-events | A form event carries hashed identifiers, the form title and nothing else from the form | Visitor identity matches WooCommerce events | unit | `tests/test-form-payload.php` | COVERED |
 | form-events | A form event carries hashed identifiers, the form title and nothing else from the form | Visitor identifier cannot be resolved | unit | `tests/test-form-payload.php` | COVERED |
 | form-events | A form event carries hashed identifiers, the form title and nothing else from the form | Credentials are missing | unit | `tests/test-form-payload.php` | COVERED |
-| live-event-verification | User location data is populated | A signed-in customer's own address is sent | e2e | `e2e/live/tests/user-location.spec.ts` | TODO |
+| live-event-verification | User location data is populated | A signed-in customer's own address is sent | e2e | `e2e/live/tests/user-location.spec.ts` | COVERED |
 
 ## Layers
 
