@@ -1,11 +1,11 @@
 {
   "change": "remove-pf-loc-location",
-  "branch": "feat/remove-pf-loc-location",
-  "phase": "planning",
-  "status": "PROPOSED",
-  "current_agent": "planner",
-  "previous_agent": null,
-  "next_agent": "tech-designer",
+  "branch": "feat/onboarding-kit",
+  "phase": "design",
+  "status": "DESIGNED",
+  "current_agent": "tech-designer",
+  "previous_agent": "planner",
+  "next_agent": "engineer",
   "flags": {
     "modifies_existing": [
       "form-events",
@@ -31,6 +31,13 @@
       "at": "2026-12-01",
       "decision": "Collision check: 1 collision found and resolved (live-event-verification main spec existed only as another session's uncommitted archive of add-live-woo-event-test-skill; committed here as 8c59c9f). Q3 What should the live tests check after removal?: remove the five disabled pf_loc tests, keep the signed-in customer address test; the ignore-the-cookie rule is checked by PHP tests only (not the recommended rewrite).",
       "confidence": 0.9,
+      "reversibility": "high"
+    },
+    {
+      "from": "tech-designer",
+      "at": "2026-12-01",
+      "decision": "Collision check: CLEAR. No technical interview: the user asked that technical details be settled by the implementing agents; design.md Decisions is their starting position (delete helper and calls, no order-meta migration, PHP tests assert the cookie is ignored, live: delete five fixme tests).",
+      "confidence": 0.85,
       "reversibility": "high"
     }
   ],
@@ -64,7 +71,7 @@
       "by": "user"
     }
   ],
-  "notes_for_next": "Remove reading of pf_loc from forms, cart events, order cookie copy, Purchase restore and the debug-log cookie snapshot; entered addresses unchanged. Live: delete the five fixme pf_loc tests, keep the customer address test. Ships in 1.3.0 (amend changelog line). User wants technical details decided by the implementing agents.",
+  "notes_for_next": "Backend only (wp-plugin): delete the pf_loc helper and its calls, the order cookie copy and Purchase restore, and the debug-log snapshot entry; PHP tests assert the cookie is ignored. qa: delete the five fixme live tests, update LOC/FRM-39 rows, then a full run and report. Details are the engineers' call (user's wish).",
   "quality_gates": {},
   "review": {
     "architecture": null,
