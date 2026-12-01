@@ -2,10 +2,10 @@
   "change": "refresh-wporg-listing",
   "branch": "feat/onboarding-kit",
   "phase": "pr",
-  "status": "IN_PROGRESS",
+  "status": "PR_REVIEW",
   "current_agent": "tech-lead",
   "previous_agent": "engineer",
-  "next_agent": "engineer",
+  "next_agent": "human",
   "flags": {
     "modifies_existing": [
       "wordpress-org-listing"
@@ -68,13 +68,13 @@
       "by": "user"
     }
   ],
-  "notes_for_next": "Backend only, docs and images: readme.txt and README.md from the listing brief (path given in the dispatch, outside the repo) keeping Stable tag 1.3.0, the changelog and a 1.3.0 Installation step 4; pixelflow.php header; eleven screenshots and two banners into .wordpress-org/. Run after remove-pf-loc-location task 1.4 (shared changelog line).",
+  "notes_for_next": "Reviews approved. Known: Installation step 5 and the feature list say WooCommerce events send automatically, while woo_enabled is off by default (text carried over from the existing listing and the brief).",
   "quality_gates": {
     "backend_lint": "pass"
   },
   "review": {
-    "architecture": null,
-    "security": null,
-    "business": null
+    "architecture": "approved",
+    "security": "approved",
+    "business": "approved"
   }
 }
