@@ -1,10 +1,10 @@
 {
   "change": "refresh-wporg-listing",
   "branch": "feat/onboarding-kit",
-  "phase": "implementation",
+  "phase": "pr",
   "status": "IN_PROGRESS",
-  "current_agent": "engineer",
-  "previous_agent": "planner",
+  "current_agent": "tech-lead",
+  "previous_agent": "engineer",
   "next_agent": "engineer",
   "flags": {
     "modifies_existing": [
