@@ -130,7 +130,9 @@ test('the settings page loads WordPress React and the app renders without consol
   expect(adminAt, 'the admin script is loaded').toBeGreaterThanOrEqual(0);
   expect(reactAt).toBeLessThan(adminAt);
   expect(reactDomAt).toBeLessThan(adminAt);
-  expect(sources.some((src) => /react-jsx-runtime/.test(src)), 'no react-jsx-runtime script').toBe(false);
+  // Not asserted: absence of react-jsx-runtime. Other active plugins enqueue it on every admin
+  // page; that our script does not depend on it is pinned by tests/test-admin-enqueue.php and
+  // proven on a clean WordPress 6.5 site by e2e/compat/.
   await expect(page.locator('script[type="module"][src*="app/dist/index.js"]')).toHaveCount(0);
 
   // The page runs the React that core registered.

@@ -36,7 +36,6 @@ trap cleanup EXIT
 
 wpcli() {
   docker run --rm --network "$NETWORK" --volumes-from "$WP" --user 33:33 \
-    -v "$ZIP:/tmp/pixelflow.zip:ro" \
     -e WORDPRESS_DB_HOST="$DB" -e WORDPRESS_DB_USER=wp -e WORDPRESS_DB_PASSWORD="$DB_PASS" -e WORDPRESS_DB_NAME=wp \
     "$CLI_IMAGE" wp --path=/var/www/html "$@"
 }
@@ -52,7 +51,10 @@ docker run -d --name "$WP" --network "$NETWORK" -p "127.0.0.1:$PORT:80" \
 
 echo "== waiting for WordPress files and the database"
 for _ in $(seq 1 60); do
-  if docker exec "$WP" test -f /var/www/html/wp-config.php 2>/dev/null && wpcli db check >/dev/null 2>&1; then
+  # No `wp db` subcommands (they use the mysql client, which refuses the server's missing TLS) and
+  # no wp eval (it stops on a site that is not installed yet).
+  if docker exec "$WP" test -f /var/www/html/wp-config.php 2>/dev/null \
+    && docker exec "$DB" healthcheck.sh --connect --innodb_initialized >/dev/null 2>&1; then
     ready=1
     break
   fi
@@ -68,7 +70,11 @@ case "$WP_VERSION" in
   6.5*) ;;
   *) echo "expected WordPress 6.5, got $WP_VERSION" >&2; exit 1 ;;
 esac
-wpcli plugin install /tmp/pixelflow.zip --activate >/dev/null
+# The Docker daemon may not see host paths, so the zip is copied in rather than bind-mounted.
+docker cp "$ZIP" "$WP:/var/www/html/pixelflow.zip"
+docker exec "$WP" chown 33:33 /var/www/html/pixelflow.zip
+wpcli plugin install /var/www/html/pixelflow.zip --activate >/dev/null
+docker exec "$WP" rm -f /var/www/html/pixelflow.zip
 # A decided, configured site, so the settings panel with its tabs renders.
 wpcli option update pixelflow_general_options '{"enabled":0,"enabled_decided":1}' --format=json >/dev/null
 echo "WordPress $WP_VERSION, plugin active"
