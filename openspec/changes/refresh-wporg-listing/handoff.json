@@ -1,0 +1,59 @@
+{
+  "change": "refresh-wporg-listing",
+  "branch": "feat/onboarding-kit",
+  "phase": "design",
+  "status": "DESIGNED",
+  "current_agent": "tech-designer",
+  "previous_agent": "planner",
+  "next_agent": "engineer",
+  "flags": {
+    "modifies_existing": [
+      "wordpress-org-listing"
+    ],
+    "new_public_api": false,
+    "new_domain": false,
+    "architectural_risk": false,
+    "frontend_layer": false,
+    "mobile_layer": false,
+    "integration_tests": false,
+    "infra_changes": false,
+    "security_sensitive": false,
+    "new_public_user_flow": false,
+    "feature_flag": false
+  },
+  "files_created": [],
+  "files_modified": [],
+  "blockers": [],
+  "decisions": [
+    {
+      "from": "planner",
+      "at": "2026-12-01",
+      "decision": "Collision check: 1 collision found and resolved (wordpress-org-listing requirements lived in the unarchived update-wporg-listing; archived as fe35528). Tech design written without a technical interview at the user request; design.md Decisions is the starting position.",
+      "confidence": 0.9,
+      "reversibility": "high"
+    }
+  ],
+  "interview": [
+    {
+      "agent": "planner",
+      "question": "[product] Archive update-wporg-listing so the new change builds on its requirements?",
+      "answer": "Yes, archive it in a separate commit; its open tasks were the shipped 1.2.1 release steps",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] What do we do with Installation step 4, which names the 1.2.3 Save Changes & Insert Script button?",
+      "answer": "Rewrite it for 1.3.0; take the rest of the brief verbatim",
+      "recommended": true,
+      "by": "user"
+    }
+  ],
+  "notes_for_next": "Backend only, docs and images: readme.txt and README.md from the listing brief (path given in the dispatch, outside the repo) keeping Stable tag 1.3.0, the changelog and a 1.3.0 Installation step 4; pixelflow.php header; eleven screenshots and two banners into .wordpress-org/. Run after remove-pf-loc-location task 1.4 (shared changelog line).",
+  "quality_gates": {},
+  "review": {
+    "architecture": null,
+    "security": null,
+    "business": null
+  }
+}
