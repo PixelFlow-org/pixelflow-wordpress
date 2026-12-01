@@ -61,7 +61,7 @@ full run.
 | Mock / Fixture | Used by | Maintained in |
 |---|---|---|
 | `$_COOKIE['pf_loc']` set on the request | PHP unit tests | the test files |
-| `pfcustomer` account with a billing address | live E2E | rift test site fixtures |
+| `pfcustomer` account with a billing address | live E2E | the live test site fixtures |
 
 ## Risk Areas
 
