@@ -1,11 +1,11 @@
 {
   "change": "externalize-admin-react",
   "branch": "feat/onboarding-kit",
-  "phase": "planning",
-  "status": "PROPOSED",
-  "current_agent": "planner",
-  "previous_agent": null,
-  "next_agent": "tech-designer",
+  "phase": "design",
+  "status": "DESIGNED",
+  "current_agent": "tech-designer",
+  "previous_agent": "planner",
+  "next_agent": "qa-lead",
   "flags": {
     "modifies_existing": [],
     "new_public_api": false,
@@ -28,6 +28,12 @@
       "decision": "Collision check: CLEAR (separate-dev-and-prod-builds overlaps build code only; ci-pipeline plugin-error rule is satisfied, not changed). Q2 Minimum WordPress version: keep Requires at least 6.5; the settings page must render where core registers no react-jsx-runtime script (not the recommended raise to 6.6).",
       "confidence": "high",
       "reversibility": "easy"
+    },
+    {
+      "agent": "tech-designer",
+      "decision": "Collision check: CLEAR. No technical questions put to the user (standing instruction); starting position in design.md: IIFE classic script with react/react-dom external to WordPress globals, own JSX runtime over React.createElement instead of react-jsx-runtime (React 19 jsx-runtime uses the react.transitional.element symbol React 18 rejects; WP 6.5 lacks the handle), dev deps pinned to React 18.3, WordPress 6.5 checked by a manual Docker smoke.",
+      "confidence": "medium",
+      "reversibility": "easy"
     }
   ],
   "interview": [
@@ -46,7 +52,7 @@
       "by": "user"
     }
   ],
-  "notes_for_next": "Frontend build change: the admin app must stop bundling react/react-dom and use WordPress's react and react-dom scripts (React 18.3.1 on WP 7.1), while rendering on WP 6.5, which has no react-jsx-runtime. App is currently an ES module via wp_enqueue_script_module (pixelflow.php:161). CI Plugin Check fails on inlined_react_dom.",
+  "notes_for_next": "Scopes: frontend (Vite IIFE build with react/react-dom external to WP globals, own JSX runtime shim over React.createElement, deps pinned to React 18.3), backend (pixelflow-admin classic script depending on react and react-dom, no react-jsx-runtime; PHP enqueue test), qa (admin E2E runtime spec, WordPress 6.5 Docker smoke, ADM-07..10 rows). Must render on WP 6.5, which has no react-jsx-runtime.",
   "quality_gates": {},
   "review": {
     "architecture": null,
