@@ -1,9 +1,9 @@
 {
   "change": "refresh-wporg-listing",
   "branch": "feat/onboarding-kit",
-  "phase": "design",
-  "status": "DESIGNED",
-  "current_agent": "tech-designer",
+  "phase": "implementation",
+  "status": "IN_PROGRESS",
+  "current_agent": "engineer",
   "previous_agent": "planner",
   "next_agent": "engineer",
   "flags": {
@@ -21,8 +21,27 @@
     "new_public_user_flow": false,
     "feature_flag": false
   },
-  "files_created": [],
-  "files_modified": [],
+  "files_created": [
+    ".wordpress-org/screenshot-11.png"
+  ],
+  "files_modified": [
+    "readme.txt",
+    "README.md",
+    "pixelflow.php",
+    ".wordpress-org/screenshot-1.png",
+    ".wordpress-org/screenshot-2.png",
+    ".wordpress-org/screenshot-3.png",
+    ".wordpress-org/screenshot-4.png",
+    ".wordpress-org/screenshot-5.png",
+    ".wordpress-org/screenshot-6.png",
+    ".wordpress-org/screenshot-7.png",
+    ".wordpress-org/screenshot-8.png",
+    ".wordpress-org/screenshot-9.png",
+    ".wordpress-org/screenshot-10.png",
+    ".wordpress-org/banner-772x250.png",
+    ".wordpress-org/banner-1544x500.png",
+    "openspec/changes/refresh-wporg-listing/test-plan.md"
+  ],
   "blockers": [],
   "decisions": [
     {
@@ -50,7 +69,9 @@
     }
   ],
   "notes_for_next": "Backend only, docs and images: readme.txt and README.md from the listing brief (path given in the dispatch, outside the repo) keeping Stable tag 1.3.0, the changelog and a 1.3.0 Installation step 4; pixelflow.php header; eleven screenshots and two banners into .wordpress-org/. Run after remove-pf-loc-location task 1.4 (shared changelog line).",
-  "quality_gates": {},
+  "quality_gates": {
+    "backend_lint": "pass"
+  },
   "review": {
     "architecture": null,
     "security": null,

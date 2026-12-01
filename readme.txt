@@ -1,6 +1,6 @@
-=== PixelFlow – Meta & TikTok Pixel + Conversions API for WooCommerce ===
+=== PixelFlow: Server Side Ad Tracking for WooCommerce ===
 Contributors: pixelflow
-Tags: facebook pixel, conversions api, tiktok pixel, meta pixel, server-side tracking
+Tags: server-side tracking, conversions api, facebook pixel, tiktok pixel, google ads
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -8,43 +8,56 @@ Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Facebook Pixel & TikTok Pixel with server-side Conversions API (CAPI) for WooCommerce & WordPress. Auto-tracks sales & forms. No code, no GTM.
+Server-side ad tracking for WooCommerce. Send sales to Meta, Google Ads, TikTok, Reddit, Snapchat, ChatGPT Ads, Pinterest and more. No code, no GTM.
 
 == Description ==
 
-**Your ads are only as good as the data you send them.** iOS privacy rules, ad blockers and cookie limits stop the browser pixel from firing, so Meta and TikTok miss a big share of your sales and leads, and their algorithms optimise on half the picture.
+**Your ads are only as good as the data you send them.** iOS privacy rules, ad blockers and cookie limits stop browser pixels from firing, so your ad platforms miss sales and leads and optimise on half the picture.
 
-PixelFlow fixes that. It sends your WooCommerce and WordPress events **server-side** through the **Meta Conversions API** (Facebook & Instagram) and the **TikTok Events API**, alongside your browser pixels, with automatic deduplication so every sale is counted once.
+PixelFlow fixes that. It sends your WooCommerce and WordPress conversions **server-side** to every ad platform you connect. Multi ad platform support includes **Meta (Facebook & Instagram), Google Ads, TikTok, Reddit, Snapchat, ChatGPT Ads, Pinterest and more**.
 
-Built for store owners and marketers, not developers. Install the plugin, connect your pixels, and events start flowing. No code, no Google Tag Manager, no server to manage.
+Built for store owners and marketers, not developers. Install the plugin, connect your ad platforms, and events start flowing. No code, no Google Tag Manager, no server to manage.
 
 **Free 7-day trial, no credit card required.** [Start at pixelflow.so](https://pixelflow.so)
 
 = Why store owners choose PixelFlow =
 
-- **Meta and TikTok in one plugin.** Send the same clean, enriched events to Facebook, Instagram and TikTok ads.
-- **WooCommerce tracked automatically.** Add to Cart, Initiate Checkout and Purchase fire on their own, with full order data.
+- **One plugin for all your ad platforms.** The same event is sent to each platform you connect, so you don't need a separate plugin for each one.
+- **WooCommerce tracked automatically.** Add to Cart, Initiate Checkout and Purchase are sent from your server, with full order data.
 - **Forms tracked automatically.** Contact Form 7, Elementor Pro, Fluent Forms, Gravity Forms, Ninja Forms and WPForms.
 - **Point & click setup.** Tag any button or page from your dashboard. No GTM, no developer.
-- **More than better data.** Attribution, conversion journeys and a full event log show what's actually driving your results.
+- **Set up with your AI.** Connect Claude, Claude Code, ChatGPT, Codex or Cursor and let it guide you through setup.
+- **See what's working.** Attribution, conversion journeys and a full event log show what's driving your results.
+
+= Supported ad platforms =
+
+- **Meta (Facebook & Instagram):** Conversions API
+- **Google Ads:** server-side conversions, sent to your conversion actions
+- **TikTok:** Events API
+- **Reddit:** Conversions API
+- **Snapchat:** Conversions API
+- **ChatGPT Ads:** server-side conversions
+- **Pinterest:** Conversions API
+
+Connect one platform or several. Ad platforms differ in the events they accept, so if one doesn't support an event type, PixelFlow skips it there and still sends it to the others.
 
 = Automatic WooCommerce event tracking =
 
-PixelFlow tracks the events that matter for ecommerce as soon as WooCommerce is active:
+PixelFlow tracks the events that matter for ecommerce:
 
 - **Add to Cart** with product, price and quantity
 - **Initiate Checkout** with cart totals
 - **Purchase** with full order data and revenue
 
-Every event is enriched with the data Meta and TikTok use to match the buyer to their ad click: hashed email, phone, name and address, click IDs (fbclid / ttclid), browser IDs, IP address and user agent. Better matching means higher Event Match Quality, more attributed sales and lower CPAs.
+Events are enriched with the data ad platforms use to match a buyer to an ad: hashed email, phone, name and address where available, plus browser identifiers, IP address and user agent. Better matching means more attributed sales and better data for your ads to optimise on.
 
 **Store controls:**
 
-- **Product IDs for catalog ads.** Send product IDs with your events in the format your Meta catalog uses, for dynamic product ads and catalog reporting.
+- **Pick your events.** Turn Add to Cart, Initiate Checkout or Purchase on or off individually.
+- **First purchase only.** Send Purchase only for a customer's first order, so subscription renewals and repeat orders don't count as new sales.
 - **Exclude SKUs.** Stop specific products (gift cards, samples, wholesale items) from triggering events.
 - **Free products.** Choose whether free products trigger Add to Cart, Checkout and Purchase events.
-- **Pick your events.** Turn Add to Cart, Initiate Checkout or Purchase on or off individually.
-- **Subscriptions.** Send Purchase only for a customer’s first order, not renewals or repeat orders.
+- **Product IDs for catalog ads.** Send product IDs in the format your Meta catalog uses, for dynamic product ads and catalog reporting.
 
 = Automatic form tracking =
 
@@ -66,46 +79,55 @@ For anything else, use the PixelFlow dashboard:
 - **Visual Tagger:** open your live site, click any button, link or form, and choose the event it should fire.
 - **Page URL triggers:** fire an event when someone lands on a page, like /thank-you = Lead, with an optional value.
 
+= Set up with your AI =
+
+Prefer to ask? Connect PixelFlow to Claude, Claude Code, ChatGPT, Codex or Cursor. Your AI walks you through installing the plugin, connecting your ad platforms with a secure link and checking that tracking works, then suggests conversions to track. Nothing is created until you approve it.
+
 = Clean data your ads can trust =
 
-- **Bot blocking:** bots, crawlers and automation tools are filtered out before they reach your pixels.
-- **Deduplication:** browser and server events share an event ID, so Meta and TikTok count each conversion once.
-- **Blocking rules:** decide when an event should not fire: once per session, only with a click ID, or not again within a set window.
+- **Bot blocking:** known bots, crawlers and automation tools are filtered out before they reach your ad platforms.
+- **Deduplication:** when PixelFlow sends an event from both the browser and the server, the copies share an event ID so it is counted once. WooCommerce Add to Cart, Initiate Checkout and Purchase are sent from the server only.
+- **Blocking rules:** decide when a browser event should not fire, such as a repeat from the same visitor or a page you want to leave out. WooCommerce events have their own controls in the plugin.
 - **Exclude user roles:** keep administrators, shop managers and your own team out of your tracking.
-- **Consent aware:** works with your cookie banner, honours Global Privacy Control and Do Not Track, and can hold events until consent is given (GDPR and CCPA friendly).
+- **Consent aware:** follows your cookie banner and the WP Consent API, holds events until consent is given where that is required, and honours Global Privacy Control in the US states that require it.
 
 = See what's driving results =
 
-PixelFlow doesn't just send better data, it shows you what's working:
-
-- **Attribution:** visitors, leads, purchases and revenue by traffic source, from Facebook and TikTok to Google, organic and direct.
-- **Conversion journeys:** the full path behind every purchase and lead, from the ad they clicked to every page they visited.
-- **Event log:** every event in real time, with the exact payload sent to Meta and TikTok and its delivery status.
+- **Attribution:** visitors, leads, purchases and revenue by traffic source, including paid, organic and direct.
+- **Conversion journeys:** the path behind your purchases and leads, from the first visit to the pages they viewed.
+- **Event log:** your events, the data sent with them and which ad platforms received them.
 
 = Also included =
 
-- Unlimited pixels across ad accounts
 - Unlimited events on every plan, with no per-event fees
 - Stripe and Calendly integrations
-- Works alongside your existing pixel. No need to remove anything
-- Zero impact on page speed: events are sent from your server
 - Debug logs for WooCommerce and form events
+- Free setup help
 
 = Not using WooCommerce? =
 
-PixelFlow works on any WordPress site. Track leads from your forms, or tag buttons and pages with point & click triggers. PixelFlow also works on Webflow, Framer, Squarespace and more at [pixelflow.so](https://pixelflow.so).
+PixelFlow works on any WordPress site. Track leads from your forms, or tag buttons and pages with point & click triggers. PixelFlow also works on Webflow, Framer, Squarespace, HubSpot, Next.js, Lovable and more at [pixelflow.so](https://pixelflow.so).
 
-= Privacy =
+= External services and privacy =
 
-PixelFlow sends conversion events to the Meta Conversions API and the TikTok Events API on your behalf (when configured). This may include page views, product interactions, purchase events and form submissions.
+This plugin connects your site to PixelFlow, a third-party service that needs an account. It loads the PixelFlow tracking script from pixelflow.so, opens the PixelFlow dashboard (dashboard.pixelflow.so) to log in and set up, and sends events to the PixelFlow API (api.pixelflow.so).
+
+When PixelFlow is active, it processes page views, product and cart interactions, purchases and, if you turn it on, form submissions. Event data can include order details, hashed contact details, browser and click identifiers, IP address, user agent and traffic source. PixelFlow then passes your conversions on to the ad platforms you connect. A platform you haven't connected receives nothing from PixelFlow.
 
 Form submissions are sent only when form tracking is turned on in the Form Settings. A form event carries the event name, the form title, and the visitor's contact details (email, phone, name, city, state, postcode, country), normalised and SHA-256 hashed before they leave the server. Message bodies and other free-text fields are never sent, stored or logged.
 
-All data is processed according to Meta's and TikTok's policies and your local privacy regulations. Please make sure you have appropriate consent mechanisms in place where required by law (e.g. GDPR, CCPA).
+Your data is handled under the terms and policies of PixelFlow and of each ad platform you connect:
 
-- [PixelFlow Privacy Policy](https://pixelflow.so/privacy)
-- [Meta Business Tools Terms](https://www.facebook.com/legal/businesstech)
-- [TikTok Business Products (Data) Terms](https://ads.tiktok.com/i18n/official/policy/business-products-terms)
+- PixelFlow: [Terms](https://pixelflow.so/terms), [Privacy Policy](https://pixelflow.so/privacy)
+- Meta: [Business Tools Terms](https://www.facebook.com/legal/businesstech), [Privacy Policy](https://www.facebook.com/privacy/policy)
+- Google Ads: [Data Processing Terms](https://business.safety.google/adsprocessorterms/), [Privacy Policy](https://policies.google.com/privacy)
+- TikTok: [Business Products (Data) Terms](https://ads.tiktok.com/i18n/official/policy/business-products-terms)
+- Reddit: [Privacy Policy](https://www.reddit.com/policies/privacy-policy)
+- Snapchat: [Business Tools Terms](https://www.snap.com/terms/snap-business-tools), [Privacy Policy](https://values.snap.com/privacy/privacy-policy)
+- ChatGPT Ads (OpenAI): [Advertising Terms](https://openai.com/policies/advertising-terms/), [Privacy Policy](https://openai.com/policies/privacy-policy/)
+- Pinterest: [Ad Data Terms](https://policy.pinterest.com/en/ad-data-terms), [Privacy Policy](https://policy.pinterest.com/en/privacy-policy)
+
+Please make sure you have appropriate consent mechanisms in place where required by law (e.g. GDPR, CCPA).
 
 = Links =
 
@@ -114,41 +136,55 @@ All data is processed according to Meta's and TikTok's policies and your local p
 - [Support](https://pixelflow.so/contact)
 - [Source code on GitHub](https://github.com/PixelFlow-org/pixelflow-wordpress)
 
-*PixelFlow is an independent product and is not affiliated with, endorsed by or sponsored by Meta Platforms, Inc., TikTok, Automattic or WooCommerce.*
+*PixelFlow is an independent product and is not affiliated with, endorsed by or sponsored by Meta Platforms, Google, TikTok, Reddit, Snap, OpenAI, Pinterest, Anthropic, Cursor, Automattic or WooCommerce.*
 
 == Installation ==
 
 1. Install PixelFlow from **Plugins → Add New** (search for "PixelFlow") and click **Activate**.
-2. Go to **Settings → PixelFlow Settings** and click **Go to Dashboard** to create your free account. No credit card needed.
-3. Add your Meta pixel, your TikTok pixel, or both.
-4. Switch on **Activate PixelFlow**. WooCommerce events start sending automatically.
-5. Optional: turn on **Form Settings** to track your contact forms, and set up exclusions under **WooCommerce Settings** and **Advanced Settings**.
+2. Go to **Settings → PixelFlow Settings** and click **Start Free Trial** (or **Log In**). No credit card needed.
+3. In the PixelFlow dashboard, connect the ad platforms you use: Meta, Google Ads, TikTok, Reddit, Snapchat, ChatGPT Ads or Pinterest.
+4. Back in WordPress, reopen **Settings → PixelFlow Settings**. PixelFlow inserts its script and switches itself on; if it says it is not active, click **Activate PixelFlow**.
+5. Clear any WordPress, hosting or CDN cache. WooCommerce events start sending automatically.
+6. Optional: turn on **Form Settings** to track your forms, and set up exclusions under **WooCommerce Settings** and **Advanced Settings**.
+7. If another plugin or code snippet already loads the same ad platform's pixel, turn it off so conversions aren't counted twice.
 
 == Frequently Asked Questions ==
 
 = What is PixelFlow? =
 
-PixelFlow is a server-side tracking plugin for WordPress and WooCommerce. It sends your sales, leads and other events to Meta (Facebook & Instagram) through the Conversions API and to TikTok through the Events API, so your ad platforms get the data the browser pixel misses.
+PixelFlow is a server-side ad tracking plugin for WordPress and WooCommerce. It sends your sales, leads and other events from the server to the ad platforms you connect, so they get the data the browser pixel misses.
 
-= Does it work with TikTok as well as Facebook? =
+= Which ad platforms does PixelFlow support? =
 
-Yes. Connect a Meta pixel, a TikTok pixel or both, and PixelFlow sends your events to each one server-side.
+Meta (Facebook & Instagram), Google Ads, TikTok, Reddit, Snapchat, ChatGPT Ads and Pinterest.
 
-= How is this different from the standard Meta Pixel or TikTok Pixel? =
+= Can I send events to more than one ad platform? =
 
-The browser pixel runs in your visitor's browser, where iOS privacy settings, ad blockers and cookie restrictions block it. PixelFlow also sends each event from your server, so Meta and TikTok receive it regardless of what happens in the browser. Both run together and are deduplicated automatically.
+Yes. Each event is sent to every ad platform you connect that accepts it, with no separate setup per platform. The number of platforms included depends on your plan, and you can add more. See [pricing](https://pixelflow.so/pricing).
+
+= How does Google Ads tracking work? =
+
+Connect your Google Ads account in the PixelFlow dashboard and create a conversion action for each event you want to send. PixelFlow sends those conversions to Google Ads server-side. Google Ads starts receiving them about 6 hours after you create the action, and reports can take up to 72 hours.
+
+= How is this different from a standard browser pixel? =
+
+A browser pixel runs in your visitor's browser, where iOS privacy settings, ad blockers and cookie restrictions can block it. PixelFlow sends your events from the server too, so your ad platforms don't have to rely on the browser alone.
 
 = Do I need to remove my existing pixel? =
 
-No. PixelFlow works alongside your existing pixel and handles deduplication, so each event is only counted once.
+We recommend it. PixelFlow manages tracking for the ad platforms you connect, so another plugin, theme setting or code snippet sending the same events to the same platform can count conversions twice. Our [documentation](https://docs.pixelflow.so) has removal guides for WooCommerce.
 
 = Do I need Google Tag Manager or a developer? =
 
-No. WooCommerce and form events are tracked automatically, and anything else can be set up with point & click triggers in the PixelFlow dashboard.
+No. WooCommerce events are tracked automatically, form tracking can be switched on in the plugin, and anything else can be set up with point & click triggers in the PixelFlow dashboard.
+
+= Can I set PixelFlow up with AI? =
+
+Yes. Connect PixelFlow to Claude, Claude Code, ChatGPT, Codex or Cursor and it will guide you through setup. You still install the plugin and connect your ad accounts yourself, and you approve changes before they are made.
 
 = Which WooCommerce events are tracked? =
 
-Add to Cart, Initiate Checkout and Purchase, with product details, cart totals and full order data including revenue. You can turn each event on or off, include or exclude free products, and exclude specific SKUs.
+Add to Cart, Initiate Checkout and Purchase, with product details, cart totals and full order data including revenue. You can turn each event on or off, include or exclude free products, exclude specific SKUs, and send Purchase only for a customer's first order.
 
 = Which form plugins are supported? =
 
@@ -162,17 +198,17 @@ Yes. Turn on product IDs in WooCommerce Settings and choose the format that matc
 
 Yes. Under Advanced Settings, choose any user roles (Administrator, Editor, Shop manager and more) that should not be tracked. The tracking script is not loaded for them, and their form and WooCommerce events are not sent while they are signed in. A Purchase can still be sent when a payment gateway, automation or another staff member changes the order's status, and a tracking script added to the site by hand is not affected.
 
-= Is PixelFlow GDPR compliant? =
+= Does PixelFlow help with GDPR and cookie consent? =
 
-PixelFlow acts as a data processor that sends conversion data to Meta and TikTok on your behalf. It works with popular consent plugins, honours Global Privacy Control and Do Not Track, and can hold events until consent is given. You remain responsible for collecting consent where the law requires it.
+Yes. PixelFlow follows the choice made in supported cookie banners and the WP Consent API, and holds events until consent is given in regions that require it. It does not show a cookie banner of its own. You remain responsible for collecting consent where the law requires it.
 
 = Will PixelFlow slow down my website? =
 
-No. Events are sent from your server after the page has loaded, so there's no impact on your storefront speed.
+PixelFlow loads one tracking script, and WooCommerce and form events are sent from your server, so you don't need a separate tracking plugin for every ad platform.
 
 = How do I know events are tracking correctly? =
 
-The PixelFlow dashboard has a real-time event log showing every event, the exact data sent to Meta and TikTok, and its delivery status. You can also check in Meta Events Manager or TikTok Events Manager.
+The PixelFlow dashboard has an event log showing your events, the data sent with them and which ad platforms received them. You can also check in each ad platform's own events or conversions manager.
 
 = Can I try PixelFlow for free? =
 
@@ -180,20 +216,21 @@ Yes. Every plan starts with a free 7-day trial, with no credit card required.
 
 = What support is available? =
 
-Documentation, video tutorials and email support on all plans. Ask a question in the support forum, or contact us at [pixelflow.so](https://pixelflow.so).
+Documentation and email support on all plans, plus free setup help. Ask a question in the support forum, or contact us at [pixelflow.so](https://pixelflow.so/contact).
 
 == Screenshots ==
 
-1. Server-side tracking for Facebook & TikTok ads: WooCommerce events sent automatically.
-2. WooCommerce settings: Add to Cart, Initiate Checkout and Purchase tracked with full, enriched order data.
+1. Server-side ad tracking for WooCommerce: purchases sent to Meta, Google Ads, TikTok, ChatGPT Ads, Snapchat, Reddit and Pinterest.
+2. WooCommerce settings: Add to Cart, Initiate Checkout and Purchase tracked with full order data.
 3. Form tracking for Contact Form 7, Elementor Pro, Fluent Forms, Gravity Forms, Ninja Forms and WPForms.
 4. Point & click Visual Tagger and page URL triggers. No code, no Google Tag Manager.
-5. Event log: see every event and the exact data sent to Meta and TikTok.
-6. Conversion journeys: the full path behind every purchase and lead.
-7. Attribution: visitors, leads and revenue by traffic source.
-8. Clean data: bot blocking, deduplication, consent mode and blocking rules.
-9. Product IDs for catalog ads, plus excluded SKUs.
-10. Exclude admins, shop managers and any user role from tracking.
+5. Set up with your AI: Claude, Claude Code, ChatGPT, Codex or Cursor.
+6. Event log: see your events and the data sent to each ad platform.
+7. Conversion journeys: the path behind your purchases and leads.
+8. Attribution: visitors, leads and revenue by traffic source.
+9. Clean data: bot blocking, deduplication, consent mode and blocking rules.
+10. Product IDs for catalog ads, plus excluded SKUs.
+11. Exclude admins, shop managers and any user role from tracking.
 
 == Changelog ==
 

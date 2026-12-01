@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name: PixelFlow – Meta & TikTok Pixel + Conversions API for WooCommerce
- * Description: Facebook Pixel & TikTok Pixel with server-side Conversions API (CAPI) for WooCommerce & WordPress. Auto-tracks sales & forms. No code, no GTM.
+ * Plugin Name: PixelFlow: Server Side Ad Tracking for WooCommerce
+ * Description: Server-side ad tracking for WooCommerce. Send sales to Meta, Google Ads, TikTok, Reddit, Snapchat, ChatGPT Ads, Pinterest and more. No code, no GTM.
  * Version: 1.3.0
  * Requires at least: 6.5
  * Requires PHP: 7.4
