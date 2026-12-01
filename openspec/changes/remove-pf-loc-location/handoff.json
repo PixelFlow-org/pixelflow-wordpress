@@ -1,10 +1,10 @@
 {
   "change": "remove-pf-loc-location",
   "branch": "feat/onboarding-kit",
-  "phase": "implementation",
+  "phase": "pr",
   "status": "IN_PROGRESS",
-  "current_agent": "qa-lead",
-  "previous_agent": "planner",
+  "current_agent": "tech-lead",
+  "previous_agent": "engineer",
   "next_agent": "engineer",
   "flags": {
     "modifies_existing": [
@@ -22,11 +22,7 @@
     "new_public_user_flow": false,
     "feature_flag": false
   },
-  "files_created": [
-    "e2e/live/tests/user-location.spec.ts",
-    "e2e/live/tests/forms-send.spec.ts",
-    "docs/test-scenarios.html"
-  ],
+  "files_created": [],
   "files_modified": [
     "includes/helpers.php",
     "includes/forms/dispatcher.php",
@@ -35,7 +31,10 @@
     "README.md",
     "tests/test-form-location.php",
     "tests/test-current-user-customer-data.php",
-    "tests/test-purchase-customer-data.php"
+    "tests/test-purchase-customer-data.php",
+    "e2e/live/tests/user-location.spec.ts",
+    "e2e/live/tests/forms-send.spec.ts",
+    "docs/test-scenarios.html"
   ],
   "blockers": [],
   "decisions": [
@@ -90,8 +89,8 @@
     "backend_tests": "pass"
   },
   "review": {
-    "architecture": null,
-    "security": null,
-    "business": null
+    "architecture": "approved",
+    "security": "approved",
+    "business": "approved"
   }
 }
