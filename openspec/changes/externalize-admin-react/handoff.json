@@ -1,0 +1,56 @@
+{
+  "change": "externalize-admin-react",
+  "branch": "feat/onboarding-kit",
+  "phase": "planning",
+  "status": "PROPOSED",
+  "current_agent": "planner",
+  "previous_agent": null,
+  "next_agent": "tech-designer",
+  "flags": {
+    "modifies_existing": [],
+    "new_public_api": false,
+    "new_domain": false,
+    "architectural_risk": false,
+    "frontend_layer": true,
+    "mobile_layer": false,
+    "integration_tests": true,
+    "infra_changes": false,
+    "security_sensitive": false,
+    "new_public_user_flow": false,
+    "feature_flag": false
+  },
+  "files_created": [],
+  "files_modified": [],
+  "blockers": [],
+  "decisions": [
+    {
+      "agent": "planner",
+      "decision": "Collision check: CLEAR (separate-dev-and-prod-builds overlaps build code only; ci-pipeline plugin-error rule is satisfied, not changed). Q2 Minimum WordPress version: keep Requires at least 6.5; the settings page must render where core registers no react-jsx-runtime script (not the recommended raise to 6.6).",
+      "confidence": "high",
+      "reversibility": "easy"
+    }
+  ],
+  "interview": [
+    {
+      "agent": "planner",
+      "question": "[product] When is the inlined React fixed?",
+      "answer": "In 1.3.0, as its own change on feat/onboarding-kit, inside PR #31",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] Which minimum WordPress version does the plugin support once React comes from WordPress (react-jsx-runtime exists only since 6.6)?",
+      "answer": "Keep 6.5; engineers provide a fallback for the missing react-jsx-runtime script",
+      "recommended": false,
+      "by": "user"
+    }
+  ],
+  "notes_for_next": "Frontend build change: the admin app must stop bundling react/react-dom and use WordPress's react and react-dom scripts (React 18.3.1 on WP 7.1), while rendering on WP 6.5, which has no react-jsx-runtime. App is currently an ES module via wp_enqueue_script_module (pixelflow.php:161). CI Plugin Check fails on inlined_react_dom.",
+  "quality_gates": {},
+  "review": {
+    "architecture": null,
+    "security": null,
+    "business": null
+  }
+}
