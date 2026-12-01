@@ -2,10 +2,10 @@
   "change": "add-onboarding-tracking-window",
   "branch": "feat/onboarding-kit",
   "phase": "pr",
-  "status": "IN_PROGRESS",
+  "status": "PR_REVIEW",
   "current_agent": "coordinator",
-  "previous_agent": "tech-lead",
-  "next_agent": "qa-lead",
+  "previous_agent": "qa-lead",
+  "next_agent": "human",
   "flags": {
     "modifies_existing": [
       "add-auto-activation"
@@ -236,7 +236,7 @@
       "by": "user"
     }
   ],
-  "notes_for_next": "Scopes backend (wp-plugin) and frontend (react-spa); depends on add-auto-activation (sanitizer sticky rule, maybe_upgrade 1.3.0 step, which this change extends). Admin E2E has no PixelFlow account, so the window is tested in vitest. Carries the 1.3.0 release: version bump, changelog line, full test run and the scenario report, after all three changes are in.",
+  "notes_for_next": "All tasks done. Release 1.3.0 report published: PHP 566/566, vitest 122/122, admin E2E 12/12, live 135 passed with 5 pf_loc tests disabled (PixelFlow's script stopped writing pf_loc on 2026-11-25; follow-up planned). Next: one PR for feat/onboarding-kit covering all three changes.",
   "quality_gates": {
     "backend_lint": "pass",
     "backend_tests": "pass",

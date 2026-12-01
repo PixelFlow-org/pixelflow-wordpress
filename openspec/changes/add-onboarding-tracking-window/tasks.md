@@ -20,4 +20,4 @@
 ## 4. Release 1.3.0
 
 - [x] 4.1 [backend] Version 1.3.0 in the five places of the project CLAUDE.md, with the changelog line from design.md § Migration Plan in `readme.txt` and `README.md` — covers: tracking-onboarding/The owner chooses WooCommerce and form tracking in an onboarding window
-- [ ] 4.2 [qa] Full run of the PHP suite, vitest, admin E2E and the live storefront matrix after all three changes are in; update the title, header line, "Last full run" line and counts of `docs/test-scenarios.html`, then publish it with `e2e/live/scripts/publish-report.sh` — covers: tracking-onboarding/The owner chooses WooCommerce and form tracking in an onboarding window
+- [x] 4.2 [qa] Full run of the PHP suite, vitest, admin E2E and the live storefront matrix after all three changes are in; update the title, header line, "Last full run" line and counts of `docs/test-scenarios.html`, then publish it with `e2e/live/scripts/publish-report.sh` — covers: tracking-onboarding/The owner chooses WooCommerce and form tracking in an onboarding window
