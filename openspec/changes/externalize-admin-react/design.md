@@ -72,6 +72,12 @@ that technical details be settled during implementation):
   `app/source/package.json` so vitest and `tsc` exercise the API WordPress serves. Rejected:
   keeping 19 in development, where tests pass on APIs the page does not get at runtime. If the
   `@types` downgrade surfaces type errors, the engineer fixes them in the code, not with casts.
+- **CommonJS `require('react')` resolves to the global (added by the frontend engineer).**
+  `react-redux` pulls in `use-sync-external-store`, which is CommonJS; `rollupOptions.external`
+  alone left a bare `require('react')` in the IIFE (`require is not defined` at load). A
+  build-only Vite plugin in `vite.config.ts` keeps ES imports of React external and rewrites those
+  `require` calls to `window.React`. Rejected: aliasing `use-sync-external-store` away (React
+  18's own `useSyncExternalStore` would do, but the shim is reached through a transitive path).
 - **Changelog:** the existing 1.3.0 line in `readme.txt` and `README.md` gains a short clause,
   for example "the settings page loads React from WordPress". No version change.
 

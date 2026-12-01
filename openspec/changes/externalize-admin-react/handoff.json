@@ -3,8 +3,8 @@
   "branch": "feat/onboarding-kit",
   "phase": "implementation",
   "status": "IN_PROGRESS",
-  "current_agent": "engineer",
-  "previous_agent": "qa-lead",
+  "current_agent": "coordinator",
+  "previous_agent": "engineer",
   "next_agent": "qa-lead",
   "flags": {
     "modifies_existing": [],
@@ -24,11 +24,21 @@
     "e2e/compat/run.sh",
     "e2e/compat/playwright.config.ts",
     "e2e/compat/wp65-settings.spec.ts",
-    "e2e/compat/README.md"
+    "e2e/compat/README.md",
+    "tests/test-admin-enqueue.php",
+    "app/source/src/jsx-runtime.ts",
+    "app/source/src/jsx-runtime.test.tsx"
   ],
   "files_modified": [
     "docs/test-scenarios.html",
-    "openspec/changes/externalize-admin-react/test-plan.md"
+    "openspec/changes/externalize-admin-react/test-plan.md",
+    "pixelflow.php",
+    "tests/test-tracking-onboarding.php",
+    "readme.txt",
+    "README.md",
+    "app/source/package.json",
+    "app/source/pnpm-lock.yaml",
+    "app/source/vite.config.ts"
   ],
   "blockers": [],
   "decisions": [
@@ -62,7 +72,10 @@
     }
   ],
   "notes_for_next": "Scopes: frontend (Vite IIFE build with react/react-dom external to WP globals, own JSX runtime shim over React.createElement, deps pinned to React 18.3), backend (pixelflow-admin classic script depending on react and react-dom, no react-jsx-runtime; PHP enqueue test), qa (admin E2E runtime spec, WordPress 6.5 Docker smoke, ADM-07..10 rows). Must render on WP 6.5, which has no react-jsx-runtime.",
-  "quality_gates": {},
+  "quality_gates": {
+    "backend": "pass",
+    "frontend": "pass"
+  },
   "review": {
     "architecture": null,
     "security": null,
