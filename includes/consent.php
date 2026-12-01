@@ -22,6 +22,12 @@ const PIXELFLOW_CONSENT_SOURCE_COOKIE_NAME = '_pf_consent_source';
 /** Literal value that means "do not send server events yet". Any other value is ignored. */
 const PIXELFLOW_NO_CONSENT_DECISION_COOKIE_VALUE = 'true';
 
+/** Cookie state the script writes while the Site's Consent mode is disabled. */
+const PIXELFLOW_CONSENT_STATE_NOT_REQUIRED = 'not-required';
+
+/** The only source a not-required state may carry. */
+const PIXELFLOW_CONSENT_SOURCE_MODE_DISABLED = 'consent_mode_disabled';
+
 /** Consent sources accepted by the PixelFlow API ingest contract. */
 const PIXELFLOW_CONSENT_SOURCES = [
     'gcm',
@@ -154,13 +160,9 @@ function pixelflow_get_live_consent_cookie_decision(): ?array
  */
 function pixelflow_encode_consent_cookie(array $decision): string
 {
-    $state = isset($decision['state']) ? (string) $decision['state'] : '';
-    if ($state !== 'granted' && $state !== 'denied') {
-        return '';
-    }
-
+    $state  = isset($decision['state']) ? (string) $decision['state'] : '';
     $source = isset($decision['source']) ? (string) $decision['source'] : '';
-    if ( ! pixelflow_is_valid_consent_source($source)) {
+    if ( ! pixelflow_is_recordable_consent_state($state, $source)) {
         return '';
     }
 
@@ -204,6 +206,11 @@ function pixelflow_get_consent_from_wp_api(): ?array
         return null;
     }
 
+    // A Site with Consent mode disabled ignores every CMP answer, this one included.
+    if (pixelflow_is_consent_not_required($live)) {
+        return null;
+    }
+
     $granted = wp_has_consent('marketing');
 
     return [
@@ -222,6 +229,39 @@ function pixelflow_get_consent_from_wp_api(): ?array
 function pixelflow_is_valid_consent_source(string $source): bool
 {
     return in_array($source, PIXELFLOW_CONSENT_SOURCES, true);
+}
+
+/**
+ * Whether a state/source pair may live in the consent cookie or the order meta.
+ *
+ * A not-required state is accepted only from the Consent mode switch, so a
+ * hand-made cookie cannot claim it under a CMP's name.
+ *
+ * @param string $state  Decision state
+ * @param string $source Decision source
+ * @return bool
+ */
+function pixelflow_is_recordable_consent_state(string $state, string $source): bool
+{
+    if ( ! pixelflow_is_valid_consent_source($source)) {
+        return false;
+    }
+    if ($state === PIXELFLOW_CONSENT_STATE_NOT_REQUIRED) {
+        return $source === PIXELFLOW_CONSENT_SOURCE_MODE_DISABLED;
+    }
+
+    return $state === 'granted' || $state === 'denied';
+}
+
+/**
+ * Whether a decision says the Site has Consent mode disabled, so nothing waits on consent.
+ *
+ * @param array|null $decision Decoded decision, or null
+ * @return bool
+ */
+function pixelflow_is_consent_not_required(?array $decision): bool
+{
+    return $decision !== null && ($decision['state'] ?? '') === PIXELFLOW_CONSENT_STATE_NOT_REQUIRED;
 }
 
 /**
@@ -259,13 +299,10 @@ function pixelflow_decode_consent_cookie(string $value): ?array
     $source          = $parsed['src'] ?? $parsed['source'] ?? null;
     $policy_version  = $parsed['v'] ?? $parsed['policyVersion'] ?? null;
 
-    if ($state !== 'granted' && $state !== 'denied') {
+    if ( ! is_string($state) || ! is_string($source) || ! pixelflow_is_recordable_consent_state($state, $source)) {
         return null;
     }
     if ( ! is_numeric($timestamp) || ! is_finite((float) $timestamp)) {
-        return null;
-    }
-    if ( ! is_string($source) || $source === '' || ! pixelflow_is_valid_consent_source($source)) {
         return null;
     }
     if ( ! is_numeric($policy_version) || ! is_finite((float) $policy_version)) {
@@ -407,7 +444,7 @@ function pixelflow_has_no_consent_decision_hold(?string $raw_override = null, bo
 {
     if ($allow_live) {
         $live = pixelflow_live_consent_decision();
-        if ($live !== null && ($live['state'] ?? '') === 'granted') {
+        if ($live !== null && (($live['state'] ?? '') === 'granted' || pixelflow_is_consent_not_required($live))) {
             return false;
         }
     }

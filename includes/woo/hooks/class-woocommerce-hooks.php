@@ -1122,7 +1122,7 @@ class PixelFlow_WooCommerce_Cart_Hooks
 
         $decision = pixelflow_live_consent_decision();
         $state    = $decision === null ? '' : (string) ($decision['state'] ?? '');
-        if ($state !== 'granted' && $state !== 'denied') {
+        if ($state !== 'granted' && $state !== 'denied' && ! pixelflow_is_consent_not_required($decision)) {
             return;
         }
 
@@ -1250,7 +1250,7 @@ class PixelFlow_WooCommerce_Cart_Hooks
     {
         $consent = pixelflow_live_consent_decision();
         $state   = $consent === null ? '' : (string) ($consent['state'] ?? '');
-        if ($state !== 'granted' && $state !== 'denied') {
+        if ($state !== 'granted' && $state !== 'denied' && ! pixelflow_is_consent_not_required($consent)) {
             return;
         }
 

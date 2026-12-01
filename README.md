@@ -469,6 +469,9 @@ Documentation, video tutorials and email support on all plans. Ask a question in
 
 ## Changelog
 
+### 1.2.4
+With Consent mode disabled in PixelFlow, WooCommerce and form server events now send for every visitor, including visitors who declined a banner earlier and sites with a WP Consent API banner
+
 ### 1.2.3
 Excluded user roles now also stop WooCommerce AddToCart, InitiateCheckout and Purchase events from their own signed-in requests, so sites that exclude roles may see lower event counts
 
