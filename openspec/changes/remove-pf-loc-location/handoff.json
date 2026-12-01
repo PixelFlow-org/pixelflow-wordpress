@@ -1,0 +1,74 @@
+{
+  "change": "remove-pf-loc-location",
+  "branch": "feat/remove-pf-loc-location",
+  "phase": "planning",
+  "status": "PROPOSED",
+  "current_agent": "planner",
+  "previous_agent": null,
+  "next_agent": "tech-designer",
+  "flags": {
+    "modifies_existing": [
+      "form-events",
+      "live-event-verification"
+    ],
+    "new_public_api": true,
+    "new_domain": false,
+    "architectural_risk": false,
+    "frontend_layer": false,
+    "mobile_layer": false,
+    "integration_tests": true,
+    "infra_changes": false,
+    "security_sensitive": false,
+    "new_public_user_flow": false,
+    "feature_flag": false
+  },
+  "files_created": [],
+  "files_modified": [],
+  "blockers": [],
+  "decisions": [
+    {
+      "from": "planner",
+      "at": "2026-12-01",
+      "decision": "Collision check: 1 collision found and resolved (live-event-verification main spec existed only as another session's uncommitted archive of add-live-woo-event-test-skill; committed here as 8c59c9f). Q3 What should the live tests check after removal?: remove the five disabled pf_loc tests, keep the signed-in customer address test; the ignore-the-cookie rule is checked by PHP tests only (not the recommended rewrite).",
+      "confidence": 0.9,
+      "reversibility": "high"
+    }
+  ],
+  "interview": [
+    {
+      "agent": "planner",
+      "question": "[product] How do we handle the uncommitted archive of add-live-woo-event-test-skill?",
+      "answer": "Commit it on feat/onboarding-kit as a separate commit",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] Which version ships the pf_loc removal?",
+      "answer": "1.3.0, extending its changelog line",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] What should the live tests check after removal?",
+      "answer": "Remove the five disabled pf_loc tests; keep the signed-in customer address test",
+      "recommended": false,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] Spec behaviour: form-events takes location only from form fields (two scenarios); live-event-verification location requirement keeps only the signed-in customer's address",
+      "answer": "Confirmed",
+      "recommended": true,
+      "by": "user"
+    }
+  ],
+  "notes_for_next": "Remove reading of pf_loc from forms, cart events, order cookie copy, Purchase restore and the debug-log cookie snapshot; entered addresses unchanged. Live: delete the five fixme pf_loc tests, keep the customer address test. Ships in 1.3.0 (amend changelog line). User wants technical details decided by the implementing agents.",
+  "quality_gates": {},
+  "review": {
+    "architecture": null,
+    "security": null,
+    "business": null
+  }
+}
