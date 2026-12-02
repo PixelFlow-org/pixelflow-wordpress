@@ -188,6 +188,14 @@ cd "$SVN_DIR/trunk"
 svn add --force * --auto-props --parents --depth infinity -q 2>/dev/null || true
 
 echo "✅ New files added"
+
+# Files the new build no longer has show as missing ("!"); without svn rm they would stay in
+# trunk and ship in every later release.
+cd "$SVN_DIR"
+svn status trunk assets | awk '/^!/ { print $2 }' | while read -r MISSING; do
+  svn rm -q "$MISSING"
+  echo "➖ Removed $MISSING"
+done
 echo ""
 
 # Step 7: Commit to trunk and assets
