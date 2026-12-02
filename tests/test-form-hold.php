@@ -52,7 +52,7 @@ pf_forms_case('A hold stores hashed keys only and sends no event', function () {
     }
     // Markers that cannot occur in the random hex tokens and hashes the store holds.
     $raw = (string) json_encode($GLOBALS['__pf_transients']);
-    foreach (['lovelace', 'example.test', 'secret-message', '1234 5678', '442012345678'] as $marker) {
+    foreach (['lovelace', 'example.test', 'secret-message', '1234 5678', '4402012345678'] as $marker) {
         if (stripos($raw, $marker) !== false) {
             return 'a raw value was stored: ' . $raw;
         }

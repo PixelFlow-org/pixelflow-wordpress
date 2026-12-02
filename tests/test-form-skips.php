@@ -237,7 +237,7 @@ pf_forms_case('The log masks the client IP and holds no raw value', function () 
     if (strpos($log, PF_TEST_IP) !== false || strpos($log, '93.184.21****') === false) {
         return 'the client IP is not masked';
     }
-    if (stripos($log, 'ada@example.test') !== false || strpos($log, 'SECRET-MESSAGE') !== false || strpos($log, '1234 5678') !== false || strpos($log, '442012345678') !== false) {
+    if (stripos($log, 'ada@example.test') !== false || strpos($log, 'SECRET-MESSAGE') !== false || strpos($log, '1234 5678') !== false || strpos($log, '4402012345678') !== false) {
         return 'a raw value reached the log';
     }
 
