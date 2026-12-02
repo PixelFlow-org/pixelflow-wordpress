@@ -56,9 +56,9 @@ file in one format.
 
 #### Scenario: Captions and files match
 
-- **WHEN** the readme lists ten screenshot captions
-- **THEN** the listing-image directory contains `screenshot-1` to `screenshot-10`,
-  one file each, and no `screenshot-11`
+- **WHEN** the readme lists eleven screenshot captions
+- **THEN** the listing-image directory contains `screenshot-1` to `screenshot-11`,
+  one file each, and no `screenshot-12`
 
 ### Requirement: The readme links to the plugin's source code
 
@@ -90,5 +90,17 @@ the same name.
 #### Scenario: Names agree
 
 - **WHEN** the readme title and the plugin header are compared
-- **THEN** both read "PixelFlow – Meta & TikTok Pixel + Conversions API for WooCommerce"
+- **THEN** both read "PixelFlow: Server Side Ad Tracking for WooCommerce"
+
+### Requirement: Installation steps name only controls the shipped settings page has
+
+Every button, switch and menu item the readme's Installation section tells the owner to use
+SHALL exist under that name in the settings page of the version the readme ships with.
+
+#### Scenario: No step names a removed button
+
+- **WHEN** the 1.3.0 readme's Installation section is compared with the 1.3.0 settings page
+- **THEN** no step names "Save Changes & Insert Script", and the step after connecting the ad
+  platforms says PixelFlow inserts its script and switches itself on, with "Activate
+  PixelFlow" as the action when the page reports it is not active
 

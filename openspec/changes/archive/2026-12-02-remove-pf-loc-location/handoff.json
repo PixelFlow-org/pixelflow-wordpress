@@ -2,7 +2,7 @@
   "change": "remove-pf-loc-location",
   "branch": "feat/onboarding-kit",
   "phase": "pr",
-  "status": "PR_REVIEW",
+  "status": "DONE",
   "current_agent": "tech-lead",
   "previous_agent": "qa-lead",
   "next_agent": "human",

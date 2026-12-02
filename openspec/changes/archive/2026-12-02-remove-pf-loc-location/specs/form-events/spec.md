@@ -1,6 +1,14 @@
-## MODIFIED Requirements
+## REMOVED Requirements
 
 ### Requirement: A form event carries hashed identifiers, the form title and nothing else from the form
+
+**Reason**: Replaced in full by "A form event carries hashed identifiers and the form title, with location only from the form": its four scenarios about the `pf_loc` cookie no longer apply, because the plugin no longer reads that cookie.
+
+**Migration**: None; location the visitor entered in the form is still sent.
+
+## ADDED Requirements
+
+### Requirement: A form event carries hashed identifiers and the form title, with location only from the form
 
 A form event SHALL be sent to the existing event endpoint in the same payload shape
 WooCommerce events use, carrying the event name, a server-generated event id, the time

@@ -1,16 +1,16 @@
 {
-  "change": "add-not-active-warning",
+  "change": "add-onboarding-tracking-window",
   "branch": "feat/onboarding-kit",
   "phase": "pr",
-  "status": "PR_REVIEW",
+  "status": "DONE",
   "current_agent": "coordinator",
-  "previous_agent": "tech-lead",
+  "previous_agent": "qa-lead",
   "next_agent": "human",
   "flags": {
     "modifies_existing": [
       "add-auto-activation"
     ],
-    "new_public_api": false,
+    "new_public_api": true,
     "new_domain": false,
     "architectural_risk": false,
     "frontend_layer": true,
@@ -22,16 +22,20 @@
     "feature_flag": false
   },
   "files_created": [
-    "e2e/tests/not-active-warning.spec.ts",
-    "app/source/src/features/home/not-active-warning.test.tsx",
-    "app/source/src/test/home-page.tsx"
+    "e2e/tests/tracking-onboarding.spec.ts",
+    "tests/test-tracking-onboarding.php",
+    "app/source/src/features/home/components/tracking-onboarding-modal.tsx",
+    "app/source/src/features/home/utils/onboarding-steps.ts",
+    "app/source/src/features/home/tracking-onboarding.test.tsx"
   ],
   "files_modified": [
+    "pixelflow.php",
+    "readme.txt",
+    "README.md",
     "app/source/src/features/home/index.tsx",
-    "app/source/src/features/home/auto-activation.test.tsx",
-    "app/source/src/features/settings/api/index.ts",
-    "app/source/src/features/settings/components/ActivatePixelflow.tsx",
-    "app/source/src/features/settings/components/ActivatePixelflow.test.tsx",
+    "app/source/src/features/settings/hooks/useSettings.ts",
+    "app/source/src/features/settings/types/settings.types.ts",
+    "app/source/src/features/settings/components/AdvancedSettings.test.tsx",
     [
       "docs/test-scenarios.html"
     ]
@@ -48,16 +52,10 @@
     },
     {
       "from": "tech-designer",
-      "at": "2026-11-29T10:43:05Z",
-      "decision": "Collision check: CLEAR. Technical choices proposed by the designer at the operator's request and confirmed as one summary. Proposal Impact amended with the operator's approval: admin E2E cannot log in to a PixelFlow account, so the warning and Regenerate are covered by vitest and admin E2E covers only the not-connected page. Regenerate drops the credential delete; only the removeScriptCode mutation is removed, because PlatformAdapter requires removeScript(). Operator asked that every change add its cases to docs/test-scenarios.html (rows ACT-14..ACT-22, ADM-05 update).",
-      "reason": "Technical design of add-not-active-warning",
+      "at": "2026-11-29T11:05:31Z",
+      "decision": "Collision check: CLEAR. Product question answered: a step whose tracking is already on counts as answered and is not shown; spec amended (requirement sentence; folded into scenario Only WooCommerce applies to stay at 8 scenarios). Technical choices proposed by the designer and confirmed as one summary: answers as sticky keys in pixelflow_general_options, set by the sanitizer when the tracking key is stored as 1; pre-1.3.0 sites marked by a line in the 1.3.0 upgrade step; proposal Impact amended because admin E2E has no PixelFlow account.",
+      "reason": "Technical design of add-onboarding-tracking-window",
       "confidence": "high",
-      "reversibility": "high"
-    },
-    {
-      "from": "coordinator",
-      "decision": "PR review approved by all three focuses. Architecture warning fixed in 76c9928 (logout handler log texts and comment matched to the corrected behaviour). Business INFO: test-plan Unit bullet aligned with ACT-22 Partial (secondary style not asserted). getSiteId failure path not changed: pixels load by siteExternalId, so the warning's pixel condition makes the path unreachable.",
-      "confidence": 0.85,
       "reversibility": "high"
     }
   ],
@@ -183,56 +181,65 @@
     },
     {
       "agent": "tech-designer",
-      "question": "[technical] When has the first automatic attempt ended?",
-      "answer": "Page state firstAutoSaveEnded in features/home/index.tsx, set after a stored (after the activated copy), failed, no-API-key or site-not-found attempt",
+      "question": "[product] What happens to a step whose tracking is already on before the window is shown?",
+      "answer": "It counts as answered and is not shown",
       "recommended": true,
       "by": "user"
     },
     {
       "agent": "tech-designer",
-      "question": "[technical] Where and how is the warning rendered?",
-      "answer": "In ActivatePixelflow.tsx above the toggle row, on the shared Notification with type warning; Home passes showNotActiveWarning",
+      "question": "[technical] How does the page learn the active form plugins?",
+      "answer": "pixelflowSettings.active_form_plugins ({id,label}) from pixelflow_active_form_adapters()",
       "recommended": true,
       "by": "user"
     },
     {
       "agent": "tech-designer",
-      "question": "[technical] What does the warning button call?",
-      "answer": "The toggle handler handleToggle(true), storing enabled=1 and enabled_decided=1",
+      "question": "[technical] Where are the step answers stored?",
+      "answer": "onboarding_woo_answered and onboarding_forms_answered in pixelflow_general_options, kept at 1 by the sanitizer",
       "recommended": true,
       "by": "user"
     },
     {
       "agent": "tech-designer",
-      "question": "[technical] How does Regenerate stop wiping the credentials?",
-      "answer": "Drop the removeScriptCode() call (the save overwrites); remove the orphaned mutation; keep WordpressAdapter.removeScript() and the PHP handler",
+      "question": "[technical] How does tracking already on count as answered?",
+      "answer": "The sanitizer sets the answer when woo_enabled or forms_enabled is stored as 1",
       "recommended": true,
       "by": "user"
     },
     {
       "agent": "tech-designer",
-      "question": "[technical] Regenerate button label and style?",
-      "answer": "Regenerate script / Regenerating..., variant neutral mode stroke",
+      "question": "[technical] How are sites connected before 1.3.0 excluded?",
+      "answer": "A line in the 1.3.0 upgrade step sets both answers when credentials are stored",
       "recommended": true,
       "by": "user"
     },
     {
       "agent": "tech-designer",
-      "question": "[technical] How are the connected states tested when admin E2E has no PixelFlow account?",
-      "answer": "Vitest with Home's hooks mocked; admin E2E covers the not-connected page and header screenshots; proposal Impact amended",
+      "question": "[technical] Window component and visibility",
+      "answer": "tracking-onboarding-modal.tsx built like start-setup-modal.tsx; shown with a pixel, enabled on, no Start Setup, not closed this load, a pending step",
       "recommended": true,
       "by": "user"
     },
     {
       "agent": "tech-designer",
-      "question": "[technical] Test scenario matrix",
-      "answer": "Each change adds its cases to docs/test-scenarios.html; this change adds ACT-14..ACT-22 and updates ADM-05",
-      "recommended": false,
+      "question": "[technical] Window copy and changelog line",
+      "answer": "As written in design.md Decisions and Migration Plan",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "tech-designer",
+      "question": "[technical] Testing without a PixelFlow account in admin E2E",
+      "answer": "Vitest for the window; admin E2E for the upgrade step and active_form_plugins; proposal Impact amended",
+      "recommended": true,
       "by": "user"
     }
   ],
-  "notes_for_next": "Reviews approved; architecture warning fixed in 76c9928. One PR for the branch after add-onboarding-tracking-window and the 1.3.0 release task.",
+  "notes_for_next": "All tasks done. Release 1.3.0 report published: PHP 566/566, vitest 122/122, admin E2E 12/12, live 135 passed with 5 pf_loc tests disabled (PixelFlow's script stopped writing pf_loc on 2026-11-25; follow-up planned). Next: one PR for feat/onboarding-kit covering all three changes.",
   "quality_gates": {
+    "backend_lint": "pass",
+    "backend_tests": "pass",
     "frontend_lint": "pass",
     "frontend_type_check": "pass",
     "frontend_build": "pass",

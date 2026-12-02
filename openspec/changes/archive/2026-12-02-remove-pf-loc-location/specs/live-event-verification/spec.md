@@ -1,6 +1,14 @@
-## MODIFIED Requirements
+## REMOVED Requirements
 
 ### Requirement: User location data is populated
+
+**Reason**: Replaced in full by "A signed-in customer's stored address is sent as location": its scenarios about the `pf_loc` cookie no longer apply, because the plugin no longer reads that cookie.
+
+**Migration**: None; the signed-in customer's stored address is still sent.
+
+## ADDED Requirements
+
+### Requirement: A signed-in customer's stored address is sent as location
 
 Events SHALL carry the location the shopper entered — city, state, postcode and country.
 For a signed-in customer it is the address stored on the account, sent whether or not the

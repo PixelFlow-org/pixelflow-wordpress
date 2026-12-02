@@ -189,38 +189,6 @@ normally, reporting the whole cart.
 - **AND** the cart-level events fire and report both products, because the cart is not
   entirely excluded
 
-### Requirement: User location data is populated
-
-Events SHALL carry the shopper's location — city, state, postcode and country. For an
-anonymous visitor it comes from the `pf_loc` cookie; for a signed-in customer the address
-stored on the account takes precedence over the cookie, and remains available when the
-cookie is absent. In the logged payload these fields are the `ct`, `st`, `zp` and
-`country` keys of `eventData.customerData`, and a signed-in customer's values are hashed.
-
-#### Scenario: Location cookie is set on the storefront
-
-- **WHEN** the storefront is visited
-- **THEN** a `pf_loc` cookie is set
-
-#### Scenario: Anonymous visitor takes location from the cookie
-
-- **WHEN** an anonymous visitor with a `pf_loc` cookie adds a product to the cart
-- **THEN** the record's `customerData` carries city, state, postcode and country
-  consistent with the cookie
-
-#### Scenario: A signed-in customer's own address wins over the cookie
-
-- **WHEN** a signed-in customer with a filled billing address and a `pf_loc` cookie adds a
-  product to the cart
-- **THEN** the record's `customerData` carries the account's address rather than the
-  cookie's values
-
-#### Scenario: Location resolved without the cookie
-
-- **WHEN** a signed-in customer with a filled billing address has the `pf_loc` cookie
-  removed and then adds a product to the cart
-- **THEN** the record's `customerData` location fields are still populated and non-empty
-
 ### Requirement: Reported value matches the sum of item prices
 
 The `value` of an event's custom data SHALL equal the sum of the `item_price` values of
@@ -283,4 +251,20 @@ starting state, so a failure does not invalidate the scenarios after it.
   location outside the repository and their path is reported
 - **AND** the site's settings, plugin states and test orders are left exactly as the run
   left them
+
+### Requirement: A signed-in customer's stored address is sent as location
+
+Events SHALL carry the location the shopper entered — city, state, postcode and country.
+For a signed-in customer it is the address stored on the account, sent whether or not the
+browser carries a `pf_loc` cookie, which the plugin does not read. An anonymous visitor's
+location is resolved by PixelFlow from the IP address and is not part of the plugin's
+payload. In the logged payload these fields are the `ct`, `st`, `zp` and `country` keys of
+`eventData.customerData`, and a signed-in customer's values are hashed.
+
+#### Scenario: A signed-in customer's own address is sent
+
+- **WHEN** a signed-in customer with a filled billing address and no `pf_loc` cookie adds a
+  product to the cart
+- **THEN** the record's `customerData` carries the account's city, postcode and country,
+  hashed
 

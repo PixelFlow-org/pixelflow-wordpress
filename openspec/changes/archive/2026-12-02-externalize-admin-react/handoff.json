@@ -2,7 +2,7 @@
   "change": "externalize-admin-react",
   "branch": "feat/onboarding-kit",
   "phase": "pr",
-  "status": "PR_REVIEW",
+  "status": "DONE",
   "current_agent": "coordinator",
   "previous_agent": "tech-lead",
   "next_agent": "human",
