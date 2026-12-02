@@ -41,6 +41,14 @@ None.
   `#pixelflowroot` with no console error; the built `app/dist/index.js` contains none of
   React DOM's signature strings (for example `rendererPackageName` with `react-dom`,
   `__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE`).
+- The page-wide assertion that `react-jsx-runtime` is absent from the page was replaced: other
+  active plugins enqueue `react-jsx-runtime` on every admin page, so the assertion depended on
+  the plugin mix of the site. It is replaced by three checks that do not: a second test in
+  `e2e/tests/admin-react-runtime.spec.ts` that aborts every `**/react-jsx-runtime*.js` request
+  with `page.route`, then asserts the app renders inside `#pixelflowroot` and a tab switch works
+  (errors are filtered to the PixelFlow bundle or React/jsx messages); the dependency check in
+  `tests/test-admin-enqueue.php` (dependencies exactly `react` and `react-dom`); and the
+  WordPress 6.5 smoke below.
 - Existing admin E2E (auto-activation, not-active warning, tracking onboarding, forms and
   first-purchase settings, debug log) passes unchanged: it covers sign-in-free tabs, the
   onboarding window and activation on WordPress's React.

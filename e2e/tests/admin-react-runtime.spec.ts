@@ -149,3 +149,41 @@ test('the settings page loads WordPress React and the app renders without consol
 
   expect(errors, 'no console or page errors').toEqual([]);
 });
+
+test('the settings page renders and its tabs work when react-jsx-runtime is not loaded', async ({ page }) => {
+  // Arrange: a decided, configured site; every request for the JSX runtime script is aborted,
+  // whoever enqueues it (core or another active plugin).
+  setOption('pixelflow_general_options', { enabled: 0, enabled_decided: 1 });
+  deleteOption('pixelflow_db_version');
+  await page.route('**/react-jsx-runtime*.js', (route) => route.abort());
+
+  // Only errors that come from our bundle or mention React/jsx count: other plugins may break
+  // on the aborted script, and that is not this plugin's failure.
+  const errors: string[] = [];
+  const ours = (text: string, stack = '') =>
+    text.includes('app/dist/index.js') ||
+    stack.includes('app/dist/index.js') ||
+    /react|jsx/i.test(text);
+  page.on('pageerror', (error) => {
+    if (ours(error.message, error.stack ?? '')) errors.push(`pageerror: ${error.message}`);
+  });
+  page.on('console', (message) => {
+    if (message.type() !== 'error') return;
+    const text = message.text();
+    // A failed network request, including the one aborted above, is not a script error.
+    if (text.startsWith('Failed to load resource')) return;
+    if (ours(text, message.location().url)) errors.push(`console: ${text}`);
+  });
+  await login(page);
+
+  // Act
+  await page.goto(SETTINGS_URL);
+  await page.waitForLoadState('networkidle');
+
+  // Assert: the app rendered inside its root and a tab switch works.
+  await expect(page.locator('#pixelflowroot *').first()).toBeAttached();
+  await expect(page.locator('#enablePixelflow')).toBeVisible();
+  await page.locator('text=Form Settings').first().click();
+  await expect(page.locator('#forms-enabled')).toBeVisible();
+  expect(errors, 'no errors from the PixelFlow bundle or about React/jsx').toEqual([]);
+});
