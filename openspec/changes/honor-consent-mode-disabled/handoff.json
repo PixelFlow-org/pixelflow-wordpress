@@ -1,0 +1,67 @@
+{
+  "change": "honor-consent-mode-disabled",
+  "branch": "feat/onboarding-kit",
+  "phase": "planning",
+  "status": "PROPOSED",
+  "current_agent": "planner",
+  "previous_agent": null,
+  "next_agent": "tech-designer",
+  "flags": {
+    "modifies_existing": [
+      "consent-resolution",
+      "form-events"
+    ],
+    "new_public_api": false,
+    "new_domain": false,
+    "architectural_risk": false,
+    "frontend_layer": false,
+    "mobile_layer": false,
+    "integration_tests": true,
+    "infra_changes": false,
+    "security_sensitive": true,
+    "new_public_user_flow": false,
+    "feature_flag": false
+  },
+  "files_created": [],
+  "files_modified": [],
+  "blockers": [],
+  "decisions": [
+    {
+      "from": "planner",
+      "at": "2026-12-02",
+      "decision": "Collision check: 1 overlap found and resolved (older active changes fix-consent-gating-review, fix-store-api-consent-gate, fix-held-event-double-flush MODIFY the consent-resolution gating requirements; this change only ADDs requirements that take precedence while Consent mode is disabled). Q1 Where does the plugin learn the Site's Consent mode: both the not-required cookie from PR #32 and honorConsent from GET /site/config/<siteExternalId>, cached (not the recommended cookie-only option). Endpoint verified on the test site: HTTP 200 with api-key header, honorConsent boolean; 401 without the key.",
+      "confidence": 0.8,
+      "reversibility": "medium"
+    }
+  ],
+  "interview": [
+    {
+      "agent": "planner",
+      "question": "[product] Cookie path only (PR #32) or also the server-side honorConsent check?",
+      "answer": "Both: the not-required cookie and honorConsent from the site configuration, cached",
+      "recommended": false,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] When the site configuration cannot be read and nothing is cached, what happens to an event consent would block?",
+      "answer": "Honour consent as before (the not-required cookie still applies)",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] Summary and draft requirements (cache at most 5 minutes; consent block not-required / consent_mode_disabled; bots and excluded roles still filtered)",
+      "answer": "Confirm",
+      "recommended": true,
+      "by": "user"
+    }
+  ],
+  "notes_for_next": "",
+  "quality_gates": {},
+  "review": {
+    "architecture": null,
+    "security": null,
+    "business": null
+  }
+}
