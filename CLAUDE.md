@@ -59,6 +59,16 @@ A fix increments the third segment (1.2.0 → 1.2.1); a feature addition increme
 the second and resets the third (1.1.20 → 1.2.0). The changelog entry is a single
 line, in English.
 
+## When to run the full matrix
+
+The live storefront matrix (`e2e/live`, about an hour) is the release gate, not the check
+after every fix. While a change is being fixed or reviewed, run only what the edit touches:
+the PHP suite (seconds), the frontend suite when `app/source` changed, the admin E2E when
+the settings page changed, and from the live matrix only the spec files that exercise the
+changed code (`e2e/live/scripts/run.sh tests/<file>.spec.ts ...`). Run the full matrix
+once, on the final code, before the PR is marked ready or a release is published; a
+change to plugin code after that run needs another full run before release.
+
 ## Test Scenario Report
 
 `docs/test-scenarios.html` is the test scenario matrix. After every full test run — the PHP
