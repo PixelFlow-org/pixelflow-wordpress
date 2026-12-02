@@ -50,9 +50,17 @@ pf_forms_case('A hold stores hashed keys only and sends no event', function () {
     if (pf_sent_events() !== [] || pf_blocked_rows() !== []) {
         return 'something was POSTed while holding';
     }
+    // Markers that cannot occur in the random hex tokens and hashes the store holds.
     $raw = (string) json_encode($GLOBALS['__pf_transients']);
-    if (stripos($raw, 'ada') !== false || strpos($raw, 'SECRET-MESSAGE') !== false || strpos($raw, '5678') !== false) {
-        return 'a raw value was stored: ' . $raw;
+    foreach (['lovelace', 'example.test', 'secret-message', '1234 5678', '442012345678'] as $marker) {
+        if (stripos($raw, $marker) !== false) {
+            return 'a raw value was stored: ' . $raw;
+        }
+    }
+    foreach ($queue[0]['customerData'] as $key => $value) {
+        if (!is_string($value) || preg_match('/^[a-f0-9]{64}$/', $value) !== 1) {
+            return "{$key} is not a SHA-256 hash: " . json_encode($value);
+        }
     }
     $keys = array_keys($queue[0]['customerData']);
     sort($keys);
