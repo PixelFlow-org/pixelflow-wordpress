@@ -46,6 +46,9 @@ class PixelFlow_WooCommerce_Cart_Hooks
     private const CONSENT_SYNC_ORDER_SCAN = 5;
     private int $timeout;
     private bool $flushing_held = false;
+
+    /** While a held queue flushes: cookie|server when it goes out only because Consent mode is disabled. */
+    private ?string $held_bypass_source = null;
     private bool $consent_synced_this_request = false;
 
     /** Reason the last post_event() refused the send, or null when it did not refuse. */
@@ -2189,8 +2192,21 @@ class PixelFlow_WooCommerce_Cart_Hooks
             pixelflow_resolve_bot_detail($ua, $is_prefetch, $event_name),
             $source_cookie_raw,
             $allow_live,
-            $bot_rule
+            $bot_rule,
+            $bypass_source
         );
+
+        // A queue sent only because Consent mode is disabled may find no hold or denial left to
+        // lift at replay time (an abandoned banner), so the flush carries the reason itself.
+        if ($bypass_source === null && $this->flushing_held) {
+            $bypass_source = $this->held_bypass_source;
+        }
+        // A hold or a denial lifted because the Site's Consent mode is disabled: the event goes
+        // out carrying that as its consent block instead of the denied or unknown one.
+        if ($blocked === null && $bypass_source !== null) {
+            pixelflow_stamp_consent_mode_disabled($payload);
+            $this->debug_log($event_name, $payload, 'CONSENT MODE DISABLED (' . $bypass_source . '): EVENT SENT WITHOUT CONSENT GATING');
+        }
 
         // Recorded for the producers: dedupe and guard state is committed before the send, so
         // they need to know what refused it. See last_send_was_refused_as_automated().

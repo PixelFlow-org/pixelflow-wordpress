@@ -915,6 +915,13 @@ class PixelFlow
             && $sanitized_params['siteExternalId'] !== ''
             && $sanitized_params['apiKey'] !== '';
 
+        // The kept Consent mode answer belongs to the credentials it was read with.
+        $stored_params = get_option('pixelflow_script_params', array());
+        if (is_array($stored_params) && isset($stored_params['siteExternalId'])) {
+            pixelflow_forget_site_config((string) $stored_params['siteExternalId']);
+        }
+        pixelflow_forget_site_config($sanitized_params['siteExternalId']);
+
         // Save parameters to database option
         update_option('pixelflow_script_params', $sanitized_params);
 

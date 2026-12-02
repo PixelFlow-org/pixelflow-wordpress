@@ -74,6 +74,14 @@ function update_option($option, $value, $autoload = null)
     return true;
 }
 
+/** Records the transients a credentials save drops (the kept Consent mode answers). */
+function delete_transient($name)
+{
+    $GLOBALS['__pf_deleted_transients'][] = $name;
+
+    return true;
+}
+
 function add_option($option, $value = '', $deprecated = '', $autoload = 'yes')
 {
     $GLOBALS['__pf_options'][$option] = $value;
@@ -128,12 +136,13 @@ const PF_ACT_KEY  = 'e2e-key';
 /** Resets every store and the request to a known state: administrator, nothing stored. */
 function pf_act_reset(): void
 {
-    $GLOBALS['__pf_options']      = [];
-    $GLOBALS['__pf_writes']       = [];
-    $GLOBALS['__pf_capabilities'] = ['manage_options'];
-    $GLOBALS['__pf_nonce_checks'] = [];
-    $GLOBALS['__pf_json']         = null;
-    $_POST                        = [];
+    $GLOBALS['__pf_options']            = [];
+    $GLOBALS['__pf_writes']             = [];
+    $GLOBALS['__pf_deleted_transients'] = [];
+    $GLOBALS['__pf_capabilities']       = ['manage_options'];
+    $GLOBALS['__pf_nonce_checks']       = [];
+    $GLOBALS['__pf_json']               = null;
+    $_POST                              = [];
 }
 
 function pf_act_plugin(): PixelFlow

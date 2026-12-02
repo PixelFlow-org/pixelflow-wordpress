@@ -10,6 +10,8 @@ if ( ! defined('ABSPATH')) {
     exit;
 }
 
+require_once __DIR__ . '/site-config.php';
+
 /** First-party consent-state cookie name (matches script CONSENT_COOKIE_NAME). */
 const PIXELFLOW_CONSENT_COOKIE_NAME = '_pf_consent';
 

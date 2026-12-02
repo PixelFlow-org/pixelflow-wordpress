@@ -100,12 +100,12 @@ trait PixelFlow_Held_Woo_Events_Trait
             return;
         }
 
-        $disposition = pixelflow_held_events_disposition();
+        $disposition = pixelflow_held_events_disposition(null, null, $bypass_source);
         if ($disposition === 'keep') {
             return;
         }
         if ($disposition === 'send') {
-            $this->flush_held_events($queue);
+            $this->flush_held_events($queue, $bypass_source);
             return;
         }
 
@@ -116,12 +116,14 @@ trait PixelFlow_Held_Woo_Events_Trait
     /**
      * Rebuilds queued recipes and POSTs them as /event with grant-time cookies.
      *
-     * @param array<int, array<string, mixed>> $queue Held recipes
+     * @param array<int, array<string, mixed>> $queue         Held recipes
+     * @param string|null                      $bypass_source cookie|server when sent only because Consent mode is disabled
      * @return void
      */
-    private function flush_held_events(array $queue): void
+    private function flush_held_events(array $queue, ?string $bypass_source = null): void
     {
-        $this->flushing_held = true;
+        $this->flushing_held      = true;
+        $this->held_bypass_source = $bypass_source;
         pixelflow_clear_held_woo_events();
         foreach ($queue as $recipe) {
             $payload = $this->rebuild_held_event_payload($recipe);
@@ -139,7 +141,8 @@ trait PixelFlow_Held_Woo_Events_Trait
                 ]
             );
         }
-        $this->flushing_held = false;
+        $this->flushing_held      = false;
+        $this->held_bypass_source = null;
     }
 
     /**

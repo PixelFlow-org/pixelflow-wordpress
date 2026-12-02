@@ -161,3 +161,33 @@ if ( ! function_exists('wp_remote_get')) {
         return $scripted ?? ['response' => ['code' => 404, 'message' => 'Not Found'], 'body' => ''];
     }
 }
+
+/**
+ * Companions of wp_remote_get() for the site configuration client, which every consent gate reaches
+ * once a hold or a denial would block an event. Declared only when the test file has not, because
+ * the form and site-consent-mode suites declare their own.
+ */
+if ( ! function_exists('wp_remote_retrieve_response_code')) {
+    function wp_remote_retrieve_response_code($response)
+    {
+        return is_array($response) ? ($response['response']['code'] ?? '') : '';
+    }
+}
+
+if ( ! function_exists('wp_remote_retrieve_body')) {
+    function wp_remote_retrieve_body($response)
+    {
+        return is_array($response) ? ($response['body'] ?? '') : '';
+    }
+}
+
+/**
+ * get_option() over $GLOBALS['__pf_options'] for the suites that run a gate without an options
+ * store of their own: with no stored credentials the site configuration client asks nothing.
+ */
+if ( ! function_exists('get_option')) {
+    function get_option($option, $default = false)
+    {
+        return array_key_exists($option, $GLOBALS['__pf_options'] ?? []) ? $GLOBALS['__pf_options'][$option] : $default;
+    }
+}

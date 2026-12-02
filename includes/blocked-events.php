@@ -154,10 +154,14 @@ function pixelflow_resolve_bot_detail(string $user_agent, bool $is_prefetch = fa
  * @param string|null $inferred_bot_rule  Rule the calling path inferred from an absence — ranked
  *                                        below a consent hold or a decline, because a pending or
  *                                        declined banner explains that absence innocently
+ * @param string|null $bypass_source      Out: cookie|server when a hold or a denial was lifted because
+ *                                        the Site's Consent mode is disabled, else null
  * @return array{reason: string, detail?: string, consentSource?: string}|null
  */
-function pixelflow_resolve_blocked_event_reason(?string $consent_cookie_raw = null, ?string $no_decision_raw = null, ?string $bot_detail = null, ?string $source_cookie_raw = null, bool $allow_live = true, ?string $inferred_bot_rule = null): ?array
+function pixelflow_resolve_blocked_event_reason(?string $consent_cookie_raw = null, ?string $no_decision_raw = null, ?string $bot_detail = null, ?string $source_cookie_raw = null, bool $allow_live = true, ?string $inferred_bot_rule = null, ?string &$bypass_source = null): ?array
 {
+    $bypass_source = null;
+
     if ($bot_detail !== null && $bot_detail !== '') {
         return [
             'reason' => 'bot',
@@ -165,21 +169,30 @@ function pixelflow_resolve_blocked_event_reason(?string $consent_cookie_raw = nu
         ];
     }
 
-    if (pixelflow_has_no_consent_decision_hold($no_decision_raw, $allow_live)) {
-        return pixelflow_blocked_event_row_with_source('no_decision', $consent_cookie_raw, $source_cookie_raw);
-    }
-
+    // What consent would block, as a row; the Site's Consent mode is asked only when there is one,
+    // so events consent does not block never cost a configuration read.
     $consent = pixelflow_resolve_event_consent_block($consent_cookie_raw, $allow_live);
-    if ($consent !== null && $consent['state'] === 'denied') {
-        $row = [ 'reason' => 'denied' ];
+    $row     = null;
+    if (pixelflow_has_no_consent_decision_hold($no_decision_raw, $allow_live)) {
+        $row = pixelflow_blocked_event_row_with_source('no_decision', $consent_cookie_raw, $source_cookie_raw);
+    } elseif ($consent !== null && $consent['state'] === 'denied') {
+        $row    = [ 'reason' => 'denied' ];
         $source = pixelflow_sanitize_blocked_consent_source(
             isset($consent['source']) && is_string($consent['source']) ? $consent['source'] : ''
         );
         if ($source !== null) {
             $row['consentSource'] = $source;
         }
+    }
 
-        return $row;
+    if ($row !== null) {
+        $consent_mode_disabled = pixelflow_consent_mode_disabled_source($consent);
+        if ($consent_mode_disabled === null) {
+            return $row;
+        }
+        // Consent mode is disabled: neither the hold nor the denial stops the event. The rules
+        // below still apply, and the caller records why the event goes out.
+        $bypass_source = $consent_mode_disabled;
     }
 
     // Last: a rule the caller inferred from an absence. A crawler running no JavaScript carries

@@ -244,25 +244,32 @@ function pixelflow_held_recipe_additional_data(array $recipe): array
 /**
  * What to do with a non-empty hold queue given the current cookies.
  *
+ * Where the cookies say keep, deny or abandon, a Site whose Consent mode is disabled sends.
+ *
  * @param string|null $consent_cookie_raw Saved `_pf_consent` when resolving off-request
  * @param string|null $no_decision_raw    Saved hold cookie when resolving off-request
+ * @param string|null $bypass_source      Out: cookie|server when the queue is sent only because the
+ *                                        Site's Consent mode is disabled, else null
  * @return string keep|send|deny|abandon
  */
-function pixelflow_held_events_disposition(?string $consent_cookie_raw = null, ?string $no_decision_raw = null): string
+function pixelflow_held_events_disposition(?string $consent_cookie_raw = null, ?string $no_decision_raw = null, ?string &$bypass_source = null): string
 {
+    $bypass_source = null;
+    $consent       = pixelflow_resolve_event_consent_block($consent_cookie_raw);
+
     if (pixelflow_has_no_consent_decision_hold($no_decision_raw)) {
-        return 'keep';
-    }
-
-    $consent = pixelflow_resolve_event_consent_block($consent_cookie_raw);
-    if ($consent !== null && ($consent['state'] ?? '') === 'denied') {
-        return 'deny';
-    }
-    if ($consent !== null && (($consent['state'] ?? '') === 'granted' || pixelflow_is_consent_not_required($consent))) {
+        $disposition = 'keep';
+    } elseif ($consent !== null && ($consent['state'] ?? '') === 'denied') {
+        $disposition = 'deny';
+    } elseif ($consent !== null && (($consent['state'] ?? '') === 'granted' || pixelflow_is_consent_not_required($consent))) {
         return 'send';
+    } else {
+        $disposition = 'abandon';
     }
 
-    return 'abandon';
+    $bypass_source = pixelflow_consent_mode_disabled_source($consent);
+
+    return $bypass_source !== null ? 'send' : $disposition;
 }
 
 /**

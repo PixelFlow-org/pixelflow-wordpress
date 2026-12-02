@@ -100,8 +100,15 @@ class PixelFlow_Form_Dispatcher
         $blocked = pixelflow_resolve_blocked_event_reason(
             null,
             null,
-            pixelflow_resolve_bot_detail($ua, pixelflow_request_is_speculative_prefetch(), $config['event'])
+            pixelflow_resolve_bot_detail($ua, pixelflow_request_is_speculative_prefetch(), $config['event']),
+            null,
+            true,
+            null,
+            $bypass_source
         );
+        if ($blocked === null && $bypass_source !== null) {
+            pixelflow_stamp_consent_mode_disabled($payload);
+        }
 
         $dedupe_key = self::claim_dedupe($form_key);
         if ($dedupe_key === null) {
@@ -415,7 +422,7 @@ class PixelFlow_Form_Dispatcher
             return;
         }
 
-        $disposition = pixelflow_held_events_disposition();
+        $disposition = pixelflow_held_events_disposition(null, null, $bypass_source);
         if ($disposition === 'keep') {
             return;
         }
@@ -426,8 +433,12 @@ class PixelFlow_Form_Dispatcher
         foreach ($queue as $recipe) {
             $event_name = (string) $recipe['eventName'];
             if ($disposition === 'send') {
+                $payload = self::rebuild_held_payload($credentials['site_id'], $recipe);
+                if ($bypass_source !== null) {
+                    pixelflow_stamp_consent_mode_disabled($payload);
+                }
                 self::post_event(
-                    self::rebuild_held_payload($credentials['site_id'], $recipe),
+                    $payload,
                     $credentials,
                     pixelflow_get_client_user_agent(),
                     $log + ['event' => $event_name, 'client_ip' => self::mask_ip(pixelflow_get_client_ip_address())]
