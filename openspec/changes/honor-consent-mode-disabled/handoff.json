@@ -1,11 +1,11 @@
 {
   "change": "honor-consent-mode-disabled",
   "branch": "feat/onboarding-kit",
-  "phase": "planning",
-  "status": "PROPOSED",
-  "current_agent": "planner",
-  "previous_agent": null,
-  "next_agent": "tech-designer",
+  "phase": "design",
+  "status": "DESIGNED",
+  "current_agent": "tech-designer",
+  "previous_agent": "planner",
+  "next_agent": "qa-lead",
   "flags": {
     "modifies_existing": [
       "consent-resolution",
@@ -32,6 +32,13 @@
       "decision": "Collision check: 1 overlap found and resolved (older active changes fix-consent-gating-review, fix-store-api-consent-gate, fix-held-event-double-flush MODIFY the consent-resolution gating requirements; this change only ADDs requirements that take precedence while Consent mode is disabled). Q1 Where does the plugin learn the Site's Consent mode: both the not-required cookie from PR #32 and honorConsent from GET /site/config/<siteExternalId>, cached (not the recommended cookie-only option). Endpoint verified on the test site: HTTP 200 with api-key header, honorConsent boolean; 401 without the key.",
       "confidence": 0.8,
       "reversibility": "medium"
+    },
+    {
+      "from": "tech-designer",
+      "at": "2026-12-02",
+      "decision": "Collision check: CLEAR (PR #32 merges with conflicts only in version files and test-form-hold.php). Lazy server check: honorConsent is requested only when a hold or deny would block; transient 300 s after an answer, 60 s after a failure; 3 s timeout cap; bypassed events carry consent not-required/consent_mode_disabled, unblocked events keep their resolved block.",
+      "confidence": 0.75,
+      "reversibility": "high"
     }
   ],
   "interview": [
@@ -57,7 +64,7 @@
       "by": "user"
     }
   ],
-  "notes_for_next": "",
+  "notes_for_next": "Backend only (wp-plugin). Merge PR #32 head first (drop CI ignore and 1.2.4), then add includes/site-config.php and gate bypass that fetches honorConsent only when hold or deny would block. qa-lead writes tests/test-site-consent-mode.php before the engineer.",
   "quality_gates": {},
   "review": {
     "architecture": null,
