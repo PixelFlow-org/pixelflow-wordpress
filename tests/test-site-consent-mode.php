@@ -5,7 +5,9 @@
  *
  * Covers the server path of openspec/changes/honor-consent-mode-disabled: the configuration is
  * read with GET {api_url}/site/config/{siteExternalId} (header api-key), kept for 5 minutes
- * (60 seconds after a failure), and read only when consent would block the event.
+ * (60 seconds after a failure), and read only on an event path: when consent would block the
+ * event, or when the visitor carries a not-required cookie (a known honorConsent true outranks
+ * it). A page view never makes the request.
  *
  * The cases drive the real entry points: the WooCommerce hooks (purchase, AddToCart,
  * InitiateCheckout, the held queue), the form dispatcher and its held flush. wp_remote_get()
@@ -1268,6 +1270,161 @@ pf_site_case('An unusable configuration is written to the Woo and form debug log
     }
 
     return strpos($form_log . $log, PF_API_KEY) === false ? true : 'the key reached the log';
+}, $failures, $passes);
+
+// ---------------------------------------------------------------------
+// Page views never fetch the configuration; a decision keeps its own source
+// ---------------------------------------------------------------------
+
+/** Order lookups the `wp` hook made, and the open orders it may find through the Woo session. */
+$GLOBALS['__pf_test_order_lookups'] = 0;
+function wc_get_orders($args = [])
+{
+    $GLOBALS['__pf_test_order_lookups']++;
+
+    return [];
+}
+
+/**
+ * The buyer's open order, as a storefront page view finds it, and the request's cookies: the
+ * visitor id that ties the request to the order and a stale not-required `_pf_consent`.
+ */
+function pf_open_order_for_page_view(int $id, string $persisted_consent_cookie, string $request_cookie): WC_Order
+{
+    $order = pf_order($id, $persisted_consent_cookie);
+    $GLOBALS['__pf_test_wc']->session->set('order_awaiting_payment', $id);
+    $GLOBALS['__pf_test_order_lookups'] = 0;
+    $_COOKIE['_pf_uid']                 = 'buyer-visitor';
+    $_COOKIE['_pf_consent']             = $request_cookie;
+
+    return $order;
+}
+
+/** One storefront page view: a fresh request running the `wp` hook. */
+function pf_page_view(): void
+{
+    pf_new_request();
+    $GLOBALS['__pf_http_get'] = [];
+    pf_woo()->record_consent_decision_on_open_orders();
+}
+
+/** Keeps an answer of the configuration, as an earlier request would have, and starts a new request. */
+function pf_keep_config_answer(bool $honor_consent): void
+{
+    pf_config_says($honor_consent);
+    pixelflow_get_site_honor_consent();
+    $GLOBALS['__pf_http_get'] = [];
+    pf_new_request();
+}
+
+/** The state and source recorded on an order's `_pf_cookie__pf_consent`, as "state/source". */
+function pf_recorded_decision(WC_Order $order): string
+{
+    $recorded = pixelflow_decode_consent_cookie((string) $order->get_meta('_pf_cookie__pf_consent', true));
+
+    return $recorded === null ? 'none' : $recorded['state'] . '/' . $recorded['source'];
+}
+
+pf_site_case('A page view with a not-required cookie and a cold cache makes no configuration request and records nothing on the open order', function () {
+    pf_config_says(true);
+    $order = pf_open_order_for_page_view(601, pf_consent_cookie_from('denied', 'cookieyes'), pf_consent_cookie_from('not-required', 'consent_mode_disabled'));
+
+    pf_page_view();
+
+    if (count(pf_config_requests()) !== 0) {
+        return 'the page view made ' . count(pf_config_requests()) . ' configuration request(s)';
+    }
+
+    return pf_recorded_decision($order) === 'denied/cookieyes'
+        ? true
+        : 'the open order now records ' . pf_recorded_decision($order);
+}, $failures, $passes);
+
+pf_site_case('A page view with a not-required cookie, a WP Consent API refusal and a cold cache makes no configuration request', function () {
+    pf_config_says(true);
+    $GLOBALS['__pf_test_consent_type']      = 'optin';
+    $GLOBALS['__pf_test_marketing_consent'] = false;
+    $order = pf_open_order_for_page_view(602, pf_consent_cookie_from('granted', 'cookieyes'), pf_consent_cookie_from('not-required', 'consent_mode_disabled'));
+
+    pf_page_view();
+
+    if (count(pf_config_requests()) !== 0) {
+        return 'the page view made ' . count(pf_config_requests()) . ' configuration request(s)';
+    }
+
+    // With no kept answer the not-required cookie stands, so there is no decision to record.
+    return pf_recorded_decision($order) === 'granted/cookieyes'
+        ? true
+        : 'the open order now records ' . pf_recorded_decision($order);
+}, $failures, $passes);
+
+pf_site_case('A page view with a not-required cookie and a kept answer false makes no request and leaves the order to the purchase hook', function () {
+    $order = pf_open_order_for_page_view(603, pf_consent_cookie_from('denied', 'cookieyes'), pf_consent_cookie_from('not-required', 'consent_mode_disabled'));
+    pf_keep_config_answer(false);
+    $GLOBALS['__pf_test_order_lookups'] = 0;
+
+    pf_page_view();
+
+    if (count(pf_config_requests()) !== 0) {
+        return 'the page view made ' . count(pf_config_requests()) . ' configuration request(s)';
+    }
+    if ($GLOBALS['__pf_test_order_lookups'] !== 0) {
+        return 'the page view looked up orders ' . $GLOBALS['__pf_test_order_lookups'] . ' time(s)';
+    }
+
+    return pf_recorded_decision($order) === 'denied/cookieyes'
+        ? true
+        : 'the open order now records ' . pf_recorded_decision($order);
+}, $failures, $passes);
+
+pf_site_case('A page view with a granted cookie and a cold cache still records the grant on the open order, without a configuration request', function () {
+    pf_config_says(true);
+    $order = pf_open_order_for_page_view(604, pf_consent_cookie_from('denied', 'cookieyes'), pf_consent_cookie_from('granted', 'cookieyes'));
+
+    pf_page_view();
+
+    if (count(pf_config_requests()) !== 0) {
+        return 'the page view made ' . count(pf_config_requests()) . ' configuration request(s)';
+    }
+
+    return pf_recorded_decision($order) === 'granted/cookieyes'
+        ? true
+        : 'the open order now records ' . pf_recorded_decision($order);
+}, $failures, $passes);
+
+pf_site_case('A page view with a stale not-required cookie, a kept answer true and a WP Consent API refusal records the refusal under the API source', function () {
+    $GLOBALS['__pf_test_consent_type']      = 'optin';
+    $GLOBALS['__pf_test_marketing_consent'] = false;
+    $order = pf_open_order_for_page_view(605, pf_consent_cookie_from('granted', 'cookieyes'), pf_consent_cookie_from('not-required', 'consent_mode_disabled'));
+    pf_keep_config_answer(true);
+
+    pf_page_view();
+
+    if (count(pf_config_requests()) !== 0) {
+        return 'the page view made ' . count(pf_config_requests()) . ' configuration request(s)';
+    }
+
+    return pf_recorded_decision($order) === 'denied/api'
+        ? true
+        : 'the open order now records ' . pf_recorded_decision($order);
+}, $failures, $passes);
+
+pf_site_case('A purchase request with a stale not-required cookie, honorConsent true and a WP Consent API refusal records the refusal under the API source', function () {
+    pf_config_says(true);
+    $GLOBALS['__pf_test_consent_type']      = 'optin';
+    $GLOBALS['__pf_test_marketing_consent'] = false;
+    $order = pf_open_order_for_page_view(606, pf_consent_cookie_from('granted', 'cookieyes'), pf_consent_cookie_from('not-required', 'consent_mode_disabled'));
+
+    pf_new_request();
+    pf_woo()->pf_purchase_hook(606);
+
+    if (pf_event_names() !== []) {
+        return 'a Purchase was sent for a buyer the WP Consent API reports as refusing: ' . json_encode(pf_event_names());
+    }
+
+    return pf_recorded_decision($order) === 'denied/api'
+        ? true
+        : 'the order now records ' . pf_recorded_decision($order);
 }, $failures, $passes);
 
 pf_forms_finish($failures, $passes);

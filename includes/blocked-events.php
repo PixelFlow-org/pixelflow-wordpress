@@ -169,8 +169,9 @@ function pixelflow_resolve_blocked_event_reason(?string $consent_cookie_raw = nu
         ];
     }
 
-    // What consent would block, as a row; the Site's Consent mode is asked only when there is one,
-    // so events consent does not block never cost a configuration read.
+    // What consent would block, as a row; the Site's Consent mode is asked only when there is one.
+    // Resolving the decision already reads the configuration when the visitor carries a
+    // not-required cookie (a known honorConsent true outranks it), cached either way.
     $consent = pixelflow_resolve_event_consent_block($consent_cookie_raw, $allow_live);
     $row     = null;
     if (pixelflow_has_no_consent_decision_hold($no_decision_raw, $allow_live)) {

@@ -191,9 +191,10 @@ function pixelflow_is_wp_consent_api_active(): bool
 /**
  * Maps WP Consent API marketing category to the ingest consent block.
  *
+ * @param bool $fetch False to consult only a site configuration answer already kept (page views)
  * @return array{state: string, source: string, timestamp: int}|null
  */
-function pixelflow_get_consent_from_wp_api(): ?array
+function pixelflow_get_consent_from_wp_api(bool $fetch = true): ?array
 {
     if ( ! function_exists('wp_has_consent') || ! pixelflow_is_wp_consent_api_active()) {
         return null;
@@ -210,7 +211,7 @@ function pixelflow_get_consent_from_wp_api(): ?array
 
     // A Site with Consent mode disabled ignores every CMP answer, this one included. A not-required
     // cookie the configuration contradicts (honorConsent true) is only a leftover: the CMP speaks.
-    if (pixelflow_not_required_decision_applies($live)) {
+    if (pixelflow_not_required_decision_applies($live, $fetch)) {
         return null;
     }
 
@@ -323,12 +324,16 @@ function pixelflow_decode_consent_cookie(string $value): ?array
  * A decision as the gates see it: a not-required one the site configuration contradicts
  * (honorConsent true) supplies no decision, and the visitor's other signals apply as before.
  *
+ * Only a not-required decision asks the site configuration (cached; see site-config.php), so
+ * it is the one decision that costs a read on a cold cache.
+ *
  * @param array|null $decision Decoded decision, or null
+ * @param bool       $fetch    False to consult only a configuration answer already kept (page views)
  * @return array|null
  */
-function pixelflow_decision_in_force(?array $decision): ?array
+function pixelflow_decision_in_force(?array $decision, bool $fetch = true): ?array
 {
-    if (pixelflow_is_consent_not_required($decision) && ! pixelflow_not_required_decision_applies($decision)) {
+    if (pixelflow_is_consent_not_required($decision) && ! pixelflow_not_required_decision_applies($decision, $fetch)) {
         return null;
     }
 
@@ -338,16 +343,21 @@ function pixelflow_decision_in_force(?array $decision): ?array
 /**
  * Live marketing decision on this request (WP Consent API, then the consent cookie).
  *
+ * A not-required cookie makes this ask the site configuration, which can mean a request on a cold
+ * cache. Page views pass `$fetch` false: they read only an answer already kept, and with none
+ * kept the cookie stands.
+ *
+ * @param bool $fetch False to consult only a configuration answer already kept (page views)
  * @return array{state: string, source: string, timestamp: int}|null
  */
-function pixelflow_live_consent_decision(): ?array
+function pixelflow_live_consent_decision(bool $fetch = true): ?array
 {
-    $from_wp = pixelflow_get_consent_from_wp_api();
+    $from_wp = pixelflow_get_consent_from_wp_api($fetch);
     if ($from_wp !== null) {
         return $from_wp;
     }
 
-    return pixelflow_decision_in_force(pixelflow_get_live_consent_cookie_decision());
+    return pixelflow_decision_in_force(pixelflow_get_live_consent_cookie_decision(), $fetch);
 }
 
 /**

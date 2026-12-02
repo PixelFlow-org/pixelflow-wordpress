@@ -50,6 +50,11 @@
     "includes/site-config.php",
     "includes/forms/dispatcher.php",
     "includes/woo/hooks/class-woocommerce-hooks.php",
+    "tests/test-site-consent-mode.php",
+    "includes/site-config.php",
+    "includes/consent.php",
+    "includes/blocked-events.php",
+    "includes/woo/hooks/class-woocommerce-hooks.php",
     "tests/test-site-consent-mode.php"
   ],
   "blockers": [],

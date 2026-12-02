@@ -116,10 +116,16 @@ function pixelflow_site_config_credentials(): ?array
 /**
  * Whether the Site honours consent, per its PixelFlow configuration.
  *
- * @return bool|null False when Consent mode is disabled; null when unknown (no credentials, or
- *                   no usable answer), which callers treat as "honour consent"
+ * With `$fetch` false it only reads an answer already kept (this request's copy, then the
+ * transient) and never makes the request; with none kept it answers null. Page views ask this
+ * way, so a remote read never stalls one.
+ *
+ * @param bool $fetch False to read only what is already kept
+ * @return bool|null False when Consent mode is disabled; null when unknown (no credentials, no
+ *                   usable answer, or, without `$fetch`, none kept), which callers treat as
+ *                   "honour consent"
  */
-function pixelflow_get_site_honor_consent(): ?bool
+function pixelflow_get_site_honor_consent(bool $fetch = true): ?bool
 {
     $credentials = pixelflow_site_config_credentials();
     if ($credentials === null) {
@@ -139,6 +145,10 @@ function pixelflow_get_site_honor_consent(): ?bool
         $memo[$site_id] = $kept['honor'];
 
         return $memo[$site_id];
+    }
+
+    if ( ! $fetch) {
+        return null;
     }
 
     $api_url = pixelflow_config()['api_url'] ?? '';
@@ -185,11 +195,12 @@ function pixelflow_site_config_was_unavailable(): bool
  * leaves the cookie standing.
  *
  * @param array|null $decision Resolved consent decision of the event
+ * @param bool       $fetch    False to consult only a configuration answer already kept (page views)
  * @return bool
  */
-function pixelflow_not_required_decision_applies(?array $decision): bool
+function pixelflow_not_required_decision_applies(?array $decision, bool $fetch = true): bool
 {
-    return pixelflow_is_consent_not_required($decision) && pixelflow_get_site_honor_consent() !== true;
+    return pixelflow_is_consent_not_required($decision) && pixelflow_get_site_honor_consent($fetch) !== true;
 }
 
 /**
@@ -197,7 +208,9 @@ function pixelflow_not_required_decision_applies(?array $decision): bool
  *
  * Consent mode is disabled when the configuration reports honorConsent false, or when the
  * decision is not-required and the configuration does not report honorConsent true. Callers ask
- * only when a hold or a denial would block, so events consent does not block never cost a request.
+ * only when a hold or a denial would block, so an event consent does not block costs no
+ * configuration read of its own. (A not-required cookie makes the decision resolver read it
+ * already; see pixelflow_decision_in_force().)
  *
  * @param array|null $decision Resolved consent decision of the event
  * @return string|null cookie|server

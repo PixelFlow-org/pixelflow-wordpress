@@ -1125,14 +1125,16 @@ class PixelFlow_WooCommerce_Cart_Hooks
 
         // The Consent mode disabled state is left to the purchase hook: every visitor of such
         // a Site carries it, so looking up open orders here would run on each of their requests.
-        $decision = pixelflow_live_consent_decision();
+        // Nor does a page view fetch the site configuration: it reads only an answer already
+        // kept, and with none kept the not-required cookie stands (and records nothing here).
+        $decision = pixelflow_live_consent_decision(false);
         $state    = $decision === null ? '' : (string) ($decision['state'] ?? '');
         if ($state !== 'granted' && $state !== 'denied') {
             return;
         }
 
         foreach ($this->orders_awaiting_this_buyers_decision() as $order) {
-            $this->sync_live_consent_onto_order($order);
+            $this->sync_live_consent_onto_order($order, false);
         }
     }
 
@@ -1249,11 +1251,12 @@ class PixelFlow_WooCommerce_Cart_Hooks
      * fill a missing identifier, never overwrite the attribution the buyer arrived with.
      *
      * @param WC_Order $order Order the current request belongs to
+     * @param bool     $fetch False on a page view, which reads only a site configuration answer already kept
      * @return void
      */
-    private function sync_live_consent_onto_order(WC_Order $order): void
+    private function sync_live_consent_onto_order(WC_Order $order, bool $fetch = true): void
     {
-        $consent = pixelflow_live_consent_decision();
+        $consent = pixelflow_live_consent_decision($fetch);
         $state   = $consent === null ? '' : (string) ($consent['state'] ?? '');
         if ($state !== 'granted' && $state !== 'denied' && ! pixelflow_is_consent_not_required($consent)) {
             return;
@@ -1321,12 +1324,18 @@ class PixelFlow_WooCommerce_Cart_Hooks
             return $raw;
         }
 
-        if ($cookie !== null && isset($cookie['source'])) {
-            $decision['source'] = $cookie['source'];
-        } else {
-            $source = pixelflow_get_consent_source_from_cookie();
-            if ($source !== null) {
-                $decision['source'] = $source;
+        // A decision keeps its own source. The one borrowed from the cookie (or the CMP source
+        // cookie) is only the CMP's name for a granted/denied answer, never the Consent mode
+        // switch's: a not-required cookie the configuration outranked says nothing about who
+        // refused now, and consent_mode_disabled belongs to a not-required state alone.
+        if (($decision['state'] ?? '') !== PIXELFLOW_CONSENT_STATE_NOT_REQUIRED) {
+            if ($cookie !== null && isset($cookie['source']) && $cookie['source'] !== PIXELFLOW_CONSENT_SOURCE_MODE_DISABLED) {
+                $decision['source'] = $cookie['source'];
+            } elseif ($cookie === null) {
+                $source = pixelflow_get_consent_source_from_cookie();
+                if ($source !== null && $source !== PIXELFLOW_CONSENT_SOURCE_MODE_DISABLED) {
+                    $decision['source'] = $source;
+                }
             }
         }
 
