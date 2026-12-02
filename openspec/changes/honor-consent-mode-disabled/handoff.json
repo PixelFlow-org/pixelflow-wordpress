@@ -27,7 +27,9 @@
     "tests/bootstrap-wp-stubs.php",
     "tests/bootstrap-forms.php",
     "includes/site-config.php",
-    "tests/test-site-config-invalidation.php"
+    "tests/test-site-config-invalidation.php",
+    "e2e/live/tests/consent-mode-disabled.spec.ts",
+    "e2e/live/README.md"
   ],
   "files_modified": [
     "includes/consent.php",

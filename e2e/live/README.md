@@ -62,6 +62,27 @@ tests) so it can never run by accident.
 The run stops at the first failing scenario. Artifacts land in a temp directory
 whose path is printed at the start and end of the run.
 
+### Consent mode disabled (opt-in spec)
+
+`tests/consent-mode-disabled.spec.ts` checks that a shopper who declined the banner still has
+events sent while the Site's Consent mode is off. It skips unless `PF_CONSENT_MODE_DISABLED=1`,
+so the regular matrix never runs it. Switch Consent mode **off** for the Site in the PixelFlow
+dashboard first (the plugin caches the setting for up to five minutes, so allow for that), run
+the spec alone, then switch Consent mode back **on**:
+
+`run.sh` always rebuilds and redeploys the plugin. To run only this spec against the plugin
+already on the site, open the EU tunnel yourself (`ssh -N -D 127.0.0.1:1089 "$PF_SSH_HOST"`,
+see EU egress below) and call Playwright directly:
+
+```sh
+set -a; . ./.env; set +a
+PF_CONSENT_MODE_DISABLED=1 PF_BROWSER_PROXY=socks5://127.0.0.1:1089 \
+  npx playwright test --config=playwright.config.ts --project=live tests/consent-mode-disabled.spec.ts
+```
+
+Or, to let `run.sh` do build, deploy and tunnel: `PF_CONSENT_MODE_DISABLED=1 ./scripts/run.sh tests/consent-mode-disabled.spec.ts`
+(it passes the file to the live project).
+
 ### EU egress
 
 PixelFlow picks the consent regime from the visitor's IP address, not from the site's
