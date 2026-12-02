@@ -141,3 +141,23 @@ function wc_get_product($id)
     // hook past the product lookup registers its own product under this key instead.
     return $GLOBALS['__pf_test_products'][$id] ?? null;
 }
+
+/**
+ * wp_remote_get() stub for a test of an outbound GET (the PixelFlow site configuration): records
+ * the request into $GLOBALS['__pf_http_get'] and returns $GLOBALS['__pf_get_response'] — an
+ * array response, a WP_Error, or a Closure receiving ($url, $args). With nothing scripted it is
+ * an unreachable service (404), never a real network call.
+ */
+if ( ! function_exists('wp_remote_get')) {
+    function wp_remote_get($url, $args = [])
+    {
+        $GLOBALS['__pf_http_get'][] = ['url' => $url, 'args' => $args];
+
+        $scripted = $GLOBALS['__pf_get_response'] ?? null;
+        if ($scripted instanceof Closure) {
+            return $scripted($url, $args);
+        }
+
+        return $scripted ?? ['response' => ['code' => 404, 'message' => 'Not Found'], 'body' => ''];
+    }
+}

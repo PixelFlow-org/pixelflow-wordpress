@@ -13,12 +13,12 @@ including a Purchase sent from a background status change after a banner decline
 | Capability | Requirement | Scenario | Layer | Test files | Status |
 |---|---|---|---|---|---|
 | consent-resolution | A Site with Consent mode disabled sends server events without consent gating | Purchase from the payment webhook after the buyer declined | integration | `tests/test-site-consent-mode.php` | TODO |
-| consent-resolution | A Site with Consent mode disabled sends server events without consent gating | Purchase for an order checked out with Consent mode disabled | integration | `tests/test-consent-mode-disabled.php`, `tests/test-purchase-once.php` | TODO |
-| consent-resolution | A Site with Consent mode disabled sends server events without consent gating | Storefront event after a banner decline | integration | `tests/test-consent-mode-disabled.php`, `tests/test-site-consent-mode.php` | TODO |
-| consent-resolution | A Site with Consent mode disabled sends server events without consent gating | Held events once Consent mode is disabled | integration | `tests/test-consent-mode-disabled.php`, `tests/test-form-hold.php`, `tests/test-site-consent-mode.php` | TODO |
-| consent-resolution | A Site with Consent mode disabled sends server events without consent gating | Consent management platform refusal | integration | `tests/test-consent-mode-disabled.php`, `tests/test-site-consent-mode.php` | TODO |
+| consent-resolution | A Site with Consent mode disabled sends server events without consent gating | Purchase for an order checked out with Consent mode disabled | integration | `tests/test-site-consent-mode.php` | TODO |
+| consent-resolution | A Site with Consent mode disabled sends server events without consent gating | Storefront event after a banner decline | integration | `tests/test-site-consent-mode.php` | TODO |
+| consent-resolution | A Site with Consent mode disabled sends server events without consent gating | Held events once Consent mode is disabled | integration | `tests/test-site-consent-mode.php` | TODO |
+| consent-resolution | A Site with Consent mode disabled sends server events without consent gating | Consent management platform refusal | integration | `tests/test-site-consent-mode.php` | TODO |
 | consent-resolution | A Site with Consent mode disabled sends server events without consent gating | Automated traffic is still filtered | integration | `tests/test-site-consent-mode.php` | TODO |
-| consent-resolution | A Site with Consent mode disabled sends server events without consent gating | Consent mode enabled | integration | `tests/test-site-consent-mode.php`, existing consent suites | TODO |
+| consent-resolution | A Site with Consent mode disabled sends server events without consent gating | Consent mode enabled | integration | `tests/test-site-consent-mode.php` | TODO |
 | consent-resolution | A Site with Consent mode disabled sends server events without consent gating | not-required claimed under a banner's name | unit | `tests/test-consent-mode-disabled.php` | TODO |
 | consent-resolution | The plugin learns the Site's Consent mode from PixelFlow | The switch is turned off in the dashboard | integration | `tests/test-site-consent-mode.php` | TODO |
 | consent-resolution | The plugin learns the Site's Consent mode from PixelFlow | PixelFlow cannot be reached | integration | `tests/test-site-consent-mode.php` | TODO |

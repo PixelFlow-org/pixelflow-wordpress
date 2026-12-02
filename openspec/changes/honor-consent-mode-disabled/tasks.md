@@ -1,6 +1,6 @@
 ## 1. Verification first
 
-- [ ] 1.1 [qa] Write `tests/test-site-consent-mode.php` (and any `wp_remote_get` / transient stubs it needs) per test-plan.md § Integration, failing against the current code — covers: consent-resolution/A Site with Consent mode disabled sends server events without consent gating, consent-resolution/The plugin learns the Site's Consent mode from PixelFlow
+- [x] 1.1 [qa] Write `tests/test-site-consent-mode.php` (and any `wp_remote_get` / transient stubs it needs) per test-plan.md § Integration, failing against the current code — covers: consent-resolution/A Site with Consent mode disabled sends server events without consent gating, consent-resolution/The plugin learns the Site's Consent mode from PixelFlow
 
 ## 2. Backend
 

@@ -80,7 +80,8 @@ that technical details be settled during implementation):
   - Cache: transient `pixelflow_site_consent_mode_<md5(siteExternalId)>` holding
     `['honor' => bool|null]`; 300 s after a usable answer, 60 s after a failure (so an outage
     is not hammered and a recovered API is seen within a minute). A static per-request copy
-    avoids repeated transient reads.
+    avoids repeated transient reads; `pixelflow_reset_site_config_cache(): void` clears that
+    copy (tests simulate several requests in one process; credentials save calls it too).
   - Request: `wp_remote_get`, header `api-key`, `timeout` from the existing
     `pixelflow_request_timeout` filter (default 5) capped at 3 s, `redirection` 0,
     `sslverify` true.

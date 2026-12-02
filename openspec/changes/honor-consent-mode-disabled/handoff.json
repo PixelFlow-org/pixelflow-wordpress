@@ -1,10 +1,10 @@
 {
   "change": "honor-consent-mode-disabled",
   "branch": "feat/onboarding-kit",
-  "phase": "design",
-  "status": "DESIGNED",
-  "current_agent": "tech-designer",
-  "previous_agent": "planner",
+  "phase": "implementation",
+  "status": "IN_PROGRESS",
+  "current_agent": "engineer",
+  "previous_agent": "qa-lead",
   "next_agent": "qa-lead",
   "flags": {
     "modifies_existing": [
@@ -22,7 +22,11 @@
     "new_public_user_flow": false,
     "feature_flag": false
   },
-  "files_created": [],
+  "files_created": [
+    "tests/test-site-consent-mode.php",
+    "tests/bootstrap-wp-stubs.php",
+    "tests/bootstrap-forms.php"
+  ],
   "files_modified": [],
   "blockers": [],
   "decisions": [
