@@ -23,18 +23,12 @@
     "feature_flag": false
   },
   "files_created": [
-    "e2e/live/scripts/demo.sh",
     "e2e/live/scripts/eu-tunnel.sh",
     "e2e/live/tests/consent-mode-disabled.spec.ts",
     "includes/site-config.php",
-    "tests/bootstrap-activation.php",
-    "tests/test-admin-enqueue.php",
-    "tests/test-auto-activation.php",
     "tests/test-consent-mode-disabled.php",
     "tests/test-site-config-invalidation.php",
-    "tests/test-site-consent-mode.php",
-    "tests/test-tracking-onboarding.php",
-    "tests/test-upgrade-routine.php"
+    "tests/test-site-consent-mode.php"
   ],
   "files_modified": [
     "README.md",
@@ -45,19 +39,17 @@
     "includes/consent.php",
     "includes/forms/dispatcher.php",
     "includes/held-events.php",
-    "includes/helpers.php",
     "includes/woo/hooks/class-woocommerce-hooks.php",
     "includes/woo/hooks/trait-held-woo-events.php",
+    "openspec/changes/honor-consent-mode-disabled/test-plan.md",
     "pixelflow.php",
     "readme.txt",
+    "tests/bootstrap-activation.php",
     "tests/bootstrap-forms.php",
     "tests/bootstrap-wp-stubs.php",
-    "tests/test-current-user-customer-data.php",
     "tests/test-form-events-gate.php",
     "tests/test-form-hold.php",
-    "tests/test-form-location.php",
     "tests/test-form-skips.php",
-    "tests/test-purchase-customer-data.php",
     "tests/test-purchase-once.php"
   ],
   "blockers": [],
