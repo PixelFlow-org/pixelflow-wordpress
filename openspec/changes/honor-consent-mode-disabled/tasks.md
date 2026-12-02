@@ -12,6 +12,8 @@
 
 - [x] 2.4 [backend] Review fixes: a known `honorConsent: true` outranks the `not-required` cookie (predicate and the WP Consent API skip); debug-log lines for a failed configuration read and for a bypassed form event; one predicate the gates call (remove the unused wrapper or route through it); move the bypass and stamp block out of `post_event()` — covers: consent-resolution/A Site with Consent mode disabled sends server events without consent gating, consent-resolution/The plugin learns the Site's Consent mode from PixelFlow
 
+- [ ] 2.5 [backend] Re-review fixes: the page-view hook reads only a kept configuration answer (no request) and records no `not-required` decision without one; the order records a refusal with its own source, not `consent_mode_disabled`; comments about when the configuration is read match the code; tests for both — covers: consent-resolution/A Site with Consent mode disabled sends server events without consent gating, consent-resolution/The plugin learns the Site's Consent mode from PixelFlow
+
 ## 3. Release verification
 
 - [x] 3.1 [qa] Add rows GATE-11..GATE-15, CON-12, HELD-11, FRM-40, CFG-07, CFG-08 to `docs/test-scenarios.html` per test-plan.md § Scenario Report Rows — covers: consent-resolution/A Site with Consent mode disabled sends server events without consent gating, consent-resolution/The plugin learns the Site's Consent mode from PixelFlow

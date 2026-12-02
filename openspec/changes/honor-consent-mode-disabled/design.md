@@ -70,6 +70,17 @@ that technical details be settled during implementation):
   `keep`, `deny` or `abandon` outcome becomes `send` when the predicate is true. Because: events
   that consent does not block (most traffic) never trigger a request or a transient read.
   Rejected: fetching on every event; fetching on `init` (adds latency to every page).
+- **Page views never fetch the configuration.** A `not-required` cookie makes event paths ask
+  the configuration (cached 300 s / 60 s), because a known `true` must outrank it before an event
+  is gated. The page-view hook that records the visitor's decision on their open orders
+  (`record_consent_decision_on_open_orders`, `wp` hook) only reads an answer already kept (no
+  request): with none kept it does not record a `not-required` decision on the order, and
+  granted/denied decisions are recorded as before. Because: on a Site with Consent mode off every
+  visitor carries the cookie, and a remote read on page views would stall a page up to 3 s every
+  cache period (re-review, architecture). Rejected: reading on every page view.
+- **A decision's source is its own.** When a stale `not-required` cookie is outranked and the
+  WP Consent API refuses, the order records `denied` with the API's source, never
+  `consent_mode_disabled` (re-review, architecture).
 - **Consent block on a bypassed event.** When the gate lets an event through because Consent
   mode is disabled, the payload's consent block is `{state: not-required, source:
   consent_mode_disabled, timestamp: now}` (the resolver's record of why it was sent), replacing
@@ -125,8 +136,9 @@ Consent cookie `_pf_consent`: state `not-required` accepted only with source
 
 ## Risks / Trade-offs
 
-- [The config request adds latency to a request whose event consent would block.] → at most
-  once per 5 minutes per site (60 s after a failure), 3 s cap; only on blocked-by-consent paths.
+- [The config request adds latency to an event request.] → at most once per 5 minutes per site
+  (60 s after a failure), 3 s cap; only on event paths that consent would block or that carry a
+  `not-required` cookie; never on a plain page view.
 - [The API changes the field name or shape.] → parsed strictly; anything unexpected is unknown,
   so behaviour falls back to today's.
 - [A stale `not-required` cookie after the owner re-enables Consent mode.] → the script rewrites

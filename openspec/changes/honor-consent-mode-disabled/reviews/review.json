@@ -1,0 +1,873 @@
+{
+  "schemaVersion": 1,
+  "change": "honor-consent-mode-disabled",
+  "branch": "feat/onboarding-kit",
+  "runs": [
+    {
+      "reviewedAt": "2026-12-02T12:00:25Z",
+      "commit": "a006a73",
+      "pr": "31",
+      "phase": "pr",
+      "verdict": "approved",
+      "focuses": [
+        {
+          "focus": "architecture",
+          "skill": "architecture-review",
+          "verdict": "approved",
+          "summary": "No BLOCKER. The gate design matches design.md: one lazy Consent mode check placed after hold/deny is computed, a transient-backed site-config client with 300/60 s TTL and a 3 s timeout cap, stamping of bypassed payloads, and invalidation on credentials save. 4 WARNINGs: an unused bool predicate whose docblock says every gate calls it; debug-log lines from design.md missing; post_event growing to 139 lines; handoff file lists out of step with the diff. Reviewed at a006a73; PHP lint clean; the related PHP suites pass (141 cases); strict tsc on the new live spec reports 0 errors.",
+          "groups": [
+            {
+              "title": "Design Fidelity",
+              "items": [
+                {
+                  "id": "architecture.fidelity.data-model",
+                  "label": "Schema matches design.md Data Model",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/site-config.php",
+                      "line": 133,
+                      "message": "Storage matches design.md (no DB schema): transient pixelflow_site_consent_mode_<md5(siteExternalId)> holding ['honor' => bool|null], 300 s after a usable answer and 60 s after a failure, plus a per-request static memo that pixelflow_reset_site_config_cache() clears."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.fidelity.api-contracts",
+                  "label": "API endpoints/shapes match design.md API Contracts",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/site-config.php",
+                      "line": 78,
+                      "message": "Outbound GET {api_url}/site/config/{rawurlencode(siteExternalId)} with header api-key, timeout from pixelflow_request_timeout capped at 3 s, redirection 0, sslverify true, and strict parsing of honorConsent (HTTP 200 with a boolean, anything else null) all match the API & Contracts section. The eventData.consent shape {state: not-required, source: consent_mode_disabled, timestamp} matches as well."
+                    },
+                    {
+                      "severity": "WARNING",
+                      "file": "includes/site-config.php",
+                      "line": 88,
+                      "message": "design.md (Site configuration client) says the debug log records 'site config unavailable' when the request fails and 'consent mode disabled (server|cookie)' on every bypassed event. The failed-request branch logs nothing. The form path (includes/forms/dispatcher.php:110 and :438) stamps the payload but logs no bypass. Only the WooCommerce post_event logs one. handoff.json decisions[] records no reason for the deviation.",
+                      "fix": "Log 'site config unavailable' (without the key) in the failure branch, and log the bypass reason in the form dispatcher's send and held-send paths. Alternatively, record in handoff decisions[] that these lines were dropped on purpose."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.fidelity.ai-contracts",
+                  "label": "FastAPI/Pydantic match design.md",
+                  "status": "not-applicable",
+                  "naReason": "No AI service in this change (wp-plugin only)."
+                },
+                {
+                  "id": "architecture.fidelity.frontend-components",
+                  "label": "Component names/locations match design.md Frontend Components",
+                  "status": "not-applicable",
+                  "naReason": "frontend_layer false; app/source untouched by this change."
+                },
+                {
+                  "id": "architecture.fidelity.infra",
+                  "label": "Docker/Terraform match design.md",
+                  "status": "not-applicable",
+                  "naReason": "infra_changes false; no Docker or Terraform."
+                },
+                {
+                  "id": "architecture.reuse.annotations",
+                  "label": "Reuses named in design.md honored \u2014 no silent reimplementation",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/site-config.php",
+                      "line": 153,
+                      "message": "The reuses named in design.md are honoured: PR #32's pixelflow_is_consent_not_required(), the pixelflow_request_timeout filter, pixelflow_config()['api_url'], the api-key header convention, and the existing pixelflow_resolve_blocked_event_reason / pixelflow_held_events_disposition gates, which were extended with an out-param and not forked. PR #32 was merged (66b37c8) and not reimplemented."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Cross-Feature Collisions",
+              "items": [
+                {
+                  "id": "architecture.collision.routes",
+                  "label": "No duplicate route paths",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "message": "The change adds no REST route, AJAX action or admin page. It only consumes the existing PixelFlow endpoint."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.collision.data-model",
+                  "label": "No duplicate Prisma models",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "message": "No Prisma in this stack. Checked the WordPress storage equivalents instead: the new transient prefix pixelflow_site_consent_mode_ appears nowhere else in includes/ or pixelflow.php, and no new options or order meta keys were added."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.collision.terraform",
+                  "label": "No duplicate Terraform resources",
+                  "status": "not-applicable",
+                  "naReason": "No Terraform in this repository or change."
+                },
+                {
+                  "id": "architecture.collision.types",
+                  "label": "No duplicate type/interface definitions",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "message": "PHP equivalent checked: no function name or constant is defined twice across includes/ and pixelflow.php. PIXELFLOW_CONSENT_STATE_NOT_REQUIRED and PIXELFLOW_CONSENT_SOURCE_MODE_DISABLED are defined only in includes/consent.php."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.collision.blast-radius",
+                  "label": "No undocumented blast-radius file touches",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "WARNING",
+                      "file": "openspec/changes/honor-consent-mode-disabled/handoff.json",
+                      "message": "handoff files_created/files_modified are out of step with the change's diff. Missing: tests/test-consent-mode-disabled.php (created by PR #32), tests/test-form-events-gate.php, tests/test-purchase-once.php, e2e/live/scripts/eu-tunnel.sh (created) and e2e/live/scripts/run.sh. Listed as created but they already existed before the change: tests/bootstrap-wp-stubs.php, tests/bootstrap-forms.php, e2e/live/README.md. None of these files holds a shared contract.",
+                      "fix": "Coordinator: correct files_created/files_modified in handoff.json to match `git diff --name-only 680584b..HEAD` minus the demo tooling."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Layer Separation",
+              "items": [
+                {
+                  "id": "architecture.layers.backend-no-http",
+                  "label": "No `req.`/`res.` in `src/api/services/`",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/site-config.php",
+                      "line": 153,
+                      "message": "design.md places the Consent mode predicate in includes/consent.php. The code puts it, and the payload stamping, in includes/site-config.php, the HTTP/cache client. consent.php requires site-config.php, and site-config.php calls consent.php's functions and constants, so the two files depend on each other. This works because PHP resolves the names at call time, but the client file now carries gate policy.",
+                      "fix": "Optional: move pixelflow_consent_mode_disabled_source() and pixelflow_stamp_consent_mode_disabled() into consent.php, leaving site-config.php as the pure config client."
+                    },
+                    {
+                      "severity": "INFO",
+                      "file": "includes/site-config.php",
+                      "line": 133,
+                      "message": "When the transient expires, concurrent requests that consent would block can all fetch at once (no lock). This is bounded by the 3 s cap and by the lazy trigger, which is acceptable at this scale. Noted for awareness only."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.layers.frontend-no-logic",
+                  "label": "No business logic in components",
+                  "status": "not-applicable",
+                  "naReason": "No frontend components touched."
+                },
+                {
+                  "id": "architecture.layers.ai-nodes-pure",
+                  "label": "LangGraph nodes have no DB/HTTP side effects",
+                  "status": "not-applicable",
+                  "naReason": "No AI service."
+                }
+              ]
+            },
+            {
+              "title": "Type Safety",
+              "items": [
+                {
+                  "id": "architecture.types.tsc-noemit",
+                  "label": "`tsc --noEmit` \u2014 zero errors",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "e2e/live/tests/consent-mode-disabled.spec.ts",
+                      "message": "The only TypeScript in the change is the new live spec. `tsc --noEmit --strict` (TS 6.0.2 from app/source, its @types/node) reports 0 errors. e2e/ has no tsconfig and no typescript dependency, so no project gate type-checks the live specs. php -l is clean on all 8 changed PHP files.",
+                      "fix": "Optional follow-up: add an e2e tsconfig and a typecheck script."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Code Quality",
+              "items": [
+                {
+                  "id": "architecture.quality.function-length",
+                  "label": "No functions over ~50 lines",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "WARNING",
+                      "file": "includes/woo/hooks/class-woocommerce-hooks.php",
+                      "line": 2087,
+                      "message": "post_event() was already over the limit and grows by about 13 lines to 139. It now also carries the held-flush bypass fallback and the consent stamping.",
+                      "fix": "Extract the bypass/stamp block (lines ~2199-2209) into a private helper, e.g. apply_consent_mode_bypass(&$payload, $event_name, ?string $bypass_source, ?array $blocked)."
+                    },
+                    {
+                      "severity": "INFO",
+                      "file": "includes/forms/dispatcher.php",
+                      "line": 406,
+                      "message": "resolve_held() is now 52 lines and dispatch() is 79. Both were already near or over the limit before this change."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.quality.tech-debt",
+                  "label": "No TODO/FIXME/`console.log`/commented-out code",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "WARNING",
+                      "file": "includes/site-config.php",
+                      "line": 168,
+                      "message": "pixelflow_consent_mode_disabled(?array): bool is dead code. Neither production code nor the tests call it, yet its docblock says it is 'the single question every gate asks'. Both gates call pixelflow_consent_mode_disabled_source() instead. The docblock misleads the next reader about where the policy lives.",
+                      "fix": "Remove the wrapper and keep pixelflow_consent_mode_disabled_source() as the single predicate, moving the 'every gate asks' wording to its docblock. Or route both gates through the wrapper."
+                    },
+                    {
+                      "severity": "INFO",
+                      "message": "The diff adds no TODO, FIXME, HACK, var_dump, print_r or error_log."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "focus": "security",
+          "skill": "security-review",
+          "verdict": "approved",
+          "summary": "Extended pass (security_sensitive). Server path is sound: the API origin is a build-time constant (no SSRF), the site id is rawurlencoded, TLS verified, redirects off (api-key cannot follow a redirect), only a boolean is cached per blog under md5(siteExternalId), the key never reaches a transient or log, parsing is strict (HTTP 200 + JSON object + boolean honorConsent, else unknown), and every failure honours consent (cached 60 s). 1 MEDIUM: a client-written `_pf_consent` not-required cookie is trusted without the server answer and now outranks a WP Consent API refusal, so on a Site with Consent mode ENABLED a forged or stale cookie (e.g. tracking script blocked, so it is never rewritten) sends a refusing visitor's events. Dependency audit: pre-existing dev-tooling advisories only, none introduced by this change.",
+          "groups": [
+            {
+              "title": "OWASP Top 10",
+              "items": [
+                {
+                  "id": "security.owasp.a01-access-control",
+                  "label": "Auth middleware applied on every route",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "MEDIUM",
+                      "file": "includes/consent.php",
+                      "line": 212,
+                      "message": "Trust boundary: pixelflow_get_consent_from_wp_api() returns null whenever the live `_pf_consent` cookie says not-required/consent_mode_disabled, and pixelflow_consent_mode_disabled_source() (includes/site-config.php:155) accepts that cookie without consulting honorConsent. Before this change the WP Consent API (the CMP's own answer) outranked `_pf_consent`, so a hand-made `granted` cookie could not override a CMP refusal; a hand-made or stale `not-required` cookie now does, on a Site whose Consent mode is ENABLED. Reachable without an attacker: a visitor who holds a not-required cookie from while the switch was off, and whose browser blocks the PixelFlow script (ad blocker) so it is never rewritten, refuses in the CMP and still has AddToCart/InitiateCheckout/Purchase POSTed and the refusal copied onto the order as not-required. This is sending a declined visitor's events outside the condition the pre-answer allows (owner disabled Consent mode). No test covers cookie not-required + honorConsent true (tests/test-site-consent-mode.php has only the opposite 'cookie still applies when PixelFlow cannot be reached' case).",
+                      "fix": "Let a known server answer win over the cookie: when pixelflow_get_site_honor_consent() === true (cached or fetched), treat a not-required cookie as untrustworthy (supplies no decision; the WP Consent API and hold apply as before); keep the cookie as sufficient only when the server answer is false or unknown (preserves the 'PixelFlow cannot be reached' scenario). Record it as a Correcting scenario in consent-resolution, e.g. 'not-required cookie while the site configuration reports honorConsent true \u2192 consent honoured, WP Consent API refusal stops the event', with a PHP test."
+                    }
+                  ]
+                },
+                {
+                  "id": "security.owasp.a02-crypto",
+                  "label": "bcrypt \u2265 12, explicit JWT algorithm, secrets in env",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/site-config.php",
+                      "line": 83,
+                      "message": "API key handling checked: sent only as the api-key header over HTTPS with sslverify true and redirection 0 (no header leak on a redirect); origin comes from build-generated includes/config.php, not from the stored apiEndpoint option; the transient holds only ['honor' => bool|null]; WP_Error and response bodies are not logged; the debug line on a bypass carries the payload, not the key; tests/test-site-consent-mode.php asserts the key never reaches a log file. Credential save (pixelflow.php:918-923) is behind check_ajax_referer + manage_options and drops the kept answer for the old and new site id."
+                    }
+                  ]
+                },
+                {
+                  "id": "security.owasp.a03-injection",
+                  "label": "No raw SQL interpolation / `shell=True`",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/site-config.php",
+                      "line": 76,
+                      "message": "No SQL or shell. URL built as rtrim(api_url) . '/site/config/' . rawurlencode(siteExternalId) from admin-saved, sanitize_text_field'ed input. Response parsed strictly: non-200, WP_Error, non-object JSON, missing or non-boolean honorConsent ('false' string, null) all yield null = honour consent. Cached value re-validated on read (bool|null only). Cookie decoder accepts not-required only with source consent_mode_disabled."
+                    }
+                  ]
+                },
+                {
+                  "id": "security.owasp.a07-auth",
+                  "label": "Token rotation, short expiry, login rate-limit",
+                  "status": "not-applicable",
+                  "naReason": "No user authentication, session or token issuance in this change; the outbound request reuses the stored site API key."
+                }
+              ]
+            },
+            {
+              "title": "Secret Scanning",
+              "items": [
+                {
+                  "id": "security.secrets.scan",
+                  "label": "No hardcoded secrets (only `process.env` / `os.environ`)",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "message": "Added lines of the change scanned (includes, pixelflow.php, tests, e2e/live consent-mode-disabled spec, eu-tunnel.sh/run.sh, change artifacts): only test fixtures ('test-key', 'old-key', example.test) and env-driven values (PF_SSH_HOST, PF_SSH_KEY, PF_CONSENT_MODE_DISABLED). No real keys, tokens or hosts."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "AI Security",
+              "items": [
+                {
+                  "id": "security.ai.prompt-injection",
+                  "label": "User input not interpolated into the system prompt",
+                  "status": "not-applicable",
+                  "naReason": "No AI/LLM code in this change."
+                },
+                {
+                  "id": "security.ai.output-safety",
+                  "label": "No dynamic eval of LLM output; HTML sanitised; schema-validated",
+                  "status": "not-applicable",
+                  "naReason": "No AI/LLM code in this change."
+                },
+                {
+                  "id": "security.ai.rate-limiting",
+                  "label": "AI endpoints have rate-limiting middleware",
+                  "status": "not-applicable",
+                  "naReason": "No AI/LLM code in this change."
+                }
+              ]
+            },
+            {
+              "title": "Dependency Audit",
+              "items": [
+                {
+                  "id": "security.deps.npm-audit",
+                  "label": "No HIGH/CRITICAL `npm audit` findings",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/pnpm-lock.yaml",
+                      "message": "Pre-existing, not introduced here: this change's commits (504df76, 06349e9, b970dc9 and later) touch no package manifest or lockfile. e2e: npm audit 0 vulnerabilities. app/source: pnpm audit reports 3 critical / 35 high, the criticals via dev tooling (vitest>tinypool, eslint>cross-spawn); --prod still lists 11 high via build tooling (e.g. @tailwindcss/vite>vite). Same state as recorded by the externalize-admin-react review.",
+                      "fix": "Separate dependency-bump change for app/source; not a blocker for this change."
+                    }
+                  ]
+                },
+                {
+                  "id": "security.deps.python-audit",
+                  "label": "No HIGH/CRITICAL `pip-audit`/`safety` findings",
+                  "status": "not-applicable",
+                  "naReason": "No Python in the project."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "focus": "business",
+          "skill": "business-acceptance-check",
+          "verdict": "approved",
+          "summary": "11/11 scenarios COVERED (coverage check clean), PHP 635/635, live matrix 135/135 + opt-in Consent-mode-off check 5/5; no findings",
+          "groups": [
+            {
+              "title": "Assumptions",
+              "items": [
+                {
+                  "id": "business.assumptions.valid",
+                  "label": "All ## Assumptions still valid given the code",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Acceptance Criteria",
+              "items": [
+                {
+                  "id": "business.scenario.1",
+                  "label": "consent-resolution/A Site with Consent mode disabled sends server events without consent gating/Purchase from the payment webhook after the buyer declined",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.2",
+                  "label": "consent-resolution/A Site with Consent mode disabled sends server events without consent gating/Purchase for an order checked out with Consent mode disabled",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.3",
+                  "label": "consent-resolution/A Site with Consent mode disabled sends server events without consent gating/Storefront event after a banner decline",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.4",
+                  "label": "consent-resolution/A Site with Consent mode disabled sends server events without consent gating/Held events once Consent mode is disabled",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.5",
+                  "label": "consent-resolution/A Site with Consent mode disabled sends server events without consent gating/Consent management platform refusal",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.6",
+                  "label": "consent-resolution/A Site with Consent mode disabled sends server events without consent gating/Automated traffic is still filtered",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.7",
+                  "label": "consent-resolution/A Site with Consent mode disabled sends server events without consent gating/Consent mode enabled",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.8",
+                  "label": "consent-resolution/A Site with Consent mode disabled sends server events without consent gating/not-required claimed under a banner's name",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.9",
+                  "label": "consent-resolution/The plugin learns the Site's Consent mode from PixelFlow/The switch is turned off in the dashboard",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.10",
+                  "label": "consent-resolution/The plugin learns the Site's Consent mode from PixelFlow/PixelFlow cannot be reached",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.11",
+                  "label": "consent-resolution/The plugin learns the Site's Consent mode from PixelFlow/Unconfigured site",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Reachability",
+              "items": [
+                {
+                  "id": "business.reachability.ui",
+                  "label": "UI route returns 200",
+                  "status": "not-applicable",
+                  "naReason": "frontend_layer false; no UI in this change"
+                },
+                {
+                  "id": "business.reachability.api",
+                  "label": "API route returns 200/401 (not 404/500)",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.reachability.flag-on-off",
+                  "label": "Feature reachable with flag ON and OFF",
+                  "status": "not-applicable",
+                  "naReason": "feature_flag false"
+                }
+              ]
+            },
+            {
+              "title": "Story Closure",
+              "items": [
+                {
+                  "id": "business.closure.acs-met",
+                  "label": "All acceptance criteria met",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.closure.assumptions-reviewed",
+                  "label": "Assumptions reviewed and valid",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Change Closure",
+              "items": [
+                {
+                  "id": "business.closure.no-blockers",
+                  "label": "No open blockers[] in handoff.json",
+                  "status": "pass"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "reviewedAt": "2026-12-02T12:11:11Z",
+      "commit": "c40d478",
+      "pr": "31",
+      "phase": "pr",
+      "verdict": "approved",
+      "focuses": [
+        {
+          "focus": "architecture",
+          "skill": "architecture-review",
+          "verdict": "approved",
+          "summary": "Re-review at c40d478 (fixes 988935b, 48dc7d9; spec amended in bcd1d35). No BLOCKER. Resolved from runs[0]: the missing debug-log lines (the Woo and form logs now record an unusable config read and the form path records the bypass), the unused pixelflow_consent_mode_disabled() wrapper (removed; pixelflow_consent_mode_disabled_source is the documented single predicate), post_event length (the bypass and stamp block moved to apply_consent_mode_bypass; post_event is 131 lines against 128 before the change, so net +3). Still open: handoff file lists. New: 3 WARNINGs. (1) pixelflow_decision_in_force() inside pixelflow_live_consent_decision() makes every page view carrying a not-required cookie read the site config, including the `wp` hook with no event (seen in a probe: 1 GET). That goes against design.md's rejected 'fetching on init' and its Risks line, and comments still say the opposite. (2) Under a stale cookie with honorConsent true, the order snapshot records a WP Consent API refusal as denied/consent_mode_disabled. (3) Stale comments. PHP lint clean; all 45 PHP test files pass locally (test-site-consent-mode 55/55); strict tsc on the live spec reports 0 errors.",
+          "groups": [
+            {
+              "title": "Design Fidelity",
+              "items": [
+                {
+                  "id": "architecture.fidelity.data-model",
+                  "label": "Schema matches design.md Data Model",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/site-config.php",
+                      "line": 122,
+                      "message": "Transient storage is unchanged and still matches design.md: pixelflow_site_consent_mode_<md5(siteExternalId)> holding ['honor' => bool|null], kept 300 s after an answer and 60 s after a failure, with a per-request memo. Credentials lookup is now factored into pixelflow_site_config_credentials(), with no behaviour change."
+                    },
+                    {
+                      "severity": "WARNING",
+                      "file": "includes/woo/hooks/class-woocommerce-hooks.php",
+                      "line": 1318,
+                      "message": "This edge is new with the honorConsent-true fix. Setup: the visitor carries a stale not-required/consent_mode_disabled cookie, the config says honorConsent true, and the WP Consent API refuses. pixelflow_live_consent_decision() correctly resolves {denied, api}. consent_snapshot_to_record() then sees that the cookie state differs and copies the cookie's source onto the decision. The order therefore records _pf_cookie__pf_consent = {denied, consent_mode_disabled} (seen in a reflection probe). The persisted pair contradicts itself, since consent_mode_disabled is the Consent-mode-off marker. The later blocked row then loses its consentSource, because pixelflow_sanitize_blocked_consent_source drops consent_mode_disabled. Before the fix this could not happen: a live not-required cookie always matched the decision. No test covers it.",
+                      "fix": "In consent_snapshot_to_record(), do not borrow the cookie's source when the cookie is a not-required decision. Keep the decision's own source, or fall back to _pf_consent_source. Add a case to tests/test-site-consent-mode.php that asserts the order snapshot's source."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.fidelity.api-contracts",
+                  "label": "API endpoints/shapes match design.md API Contracts",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/forms/dispatcher.php",
+                      "line": 641,
+                      "message": "runs[0] WARNING (debug-log lines) RESOLVED. The Woo path (apply_consent_mode_bypass, class-woocommerce-hooks.php:2231) logs 'SITE CONFIG UNAVAILABLE: CONSENT MODE UNKNOWN'. The form path does the same through with_site_config_note() and the new notes[] log field, and logs 'CONSENT MODE DISABLED (cookie|server)' via bypass_note() on dispatch (:112) and held replay (:442). Both cases are covered, and the key is never logged ('An unusable configuration is written to the Woo and form debug logs without the key'). pixelflow_site_config_was_unavailable() reads only the memo, so the client stays free of logging and asking it costs no request. That layering is sound. The line fires whenever the request kept a null answer, including a cached failure, not only on the failed GET itself. That is acceptable."
+                    },
+                    {
+                      "severity": "WARNING",
+                      "file": "includes/consent.php",
+                      "line": 350,
+                      "message": "pixelflow_decision_in_force() is applied inside pixelflow_live_consent_decision(), and the WP Consent API skip calls pixelflow_not_required_decision_applies() (consent.php:213). Every resolution of a not-required cookie therefore asks pixelflow_get_site_honor_consent(), whether or not consent would block. That includes record_consent_decision_on_open_orders on the `wp` hook (class-woocommerce-hooks.php:144/1128), which runs on every front-end page view. A probe confirmed it: one page view with a not-required cookie and no event made 1 config GET. On a Site with Consent mode disabled every visitor carries that cookie. So every page view pays a transient read, and one page view per 5 minutes (more when the transient expires under concurrent requests) blocks on a remote GET of up to 3 s. design.md rejects 'fetching on init (adds latency to every page)'. Its 'Ask the server only when consent would block' bullet ('events that consent does not block (most traffic) never trigger a request or a transient read') and its Risks line ('only on blocked-by-consent paths') were not amended. The amended 'One predicate' bullet says only that the config is asked with a not-required cookie, and decisions[] records nothing about the cost. On the `wp` hook with no CMP active the read is wasted: a filtered null and an unfiltered not-required both return early (state is neither granted nor denied).",
+                      "fix": "Either (a) keep the outranking check off paths that cannot use it: in record_consent_decision_on_open_orders, return early when the raw live cookie is not-required and no CMP is active, and/or give the page-view path a memo/transient-only 'peek' that never fetches. Or (b) accept the cost and amend design.md ('Ask the server only\u2026' and Risks) plus a handoff decisions[] entry stating that a not-required cookie triggers a cached config read per request."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.fidelity.ai-contracts",
+                  "label": "FastAPI/Pydantic match design.md",
+                  "status": "not-applicable",
+                  "naReason": "No AI service in this change."
+                },
+                {
+                  "id": "architecture.fidelity.frontend-components",
+                  "label": "Component names/locations match design.md Frontend Components",
+                  "status": "not-applicable",
+                  "naReason": "Backend-only change (frontend_layer false); app/source untouched."
+                },
+                {
+                  "id": "architecture.fidelity.infra",
+                  "label": "Docker/Terraform match design.md",
+                  "status": "not-applicable",
+                  "naReason": "infra_changes false; no Docker or Terraform."
+                },
+                {
+                  "id": "architecture.reuse.annotations",
+                  "label": "Reuses named in design.md honored \u2014 no silent reimplementation",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/site-config.php",
+                      "line": 190,
+                      "message": "The amended 'One predicate decides' is honoured. The outranking rule lives in exactly one function, pixelflow_not_required_decision_applies(), built on PR #32's pixelflow_is_consent_not_required(). pixelflow_consent_mode_disabled_source() (the gates), pixelflow_decision_in_force() (decision resolution) and the WP Consent API skip all derive from it. The remaining direct pixelflow_is_consent_not_required() calls (held-events.php:264, consent.php:467, class-woocommerce-hooks.php:1258) operate on decisions that already passed pixelflow_decision_in_force(), so they cannot reintroduce the stale-cookie bypass."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Cross-Feature Collisions",
+              "items": [
+                {
+                  "id": "architecture.collision.routes",
+                  "label": "No duplicate route paths",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "message": "The fixes add no REST route, AJAX action or admin page."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.collision.data-model",
+                  "label": "No duplicate Prisma models",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "message": "No Prisma in this stack. WordPress storage equivalent: the fixes add no option, transient prefix or order meta key."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.collision.terraform",
+                  "label": "No duplicate Terraform resources",
+                  "status": "not-applicable",
+                  "naReason": "No infra in this change."
+                },
+                {
+                  "id": "architecture.collision.types",
+                  "label": "No duplicate type/interface definitions",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "message": "PHP equivalent: no global function is defined twice across includes/ and pixelflow.php (checked by grepping function names for duplicates). The new helpers pixelflow_decision_in_force, pixelflow_not_required_decision_applies, pixelflow_site_config_was_unavailable and pixelflow_site_config_credentials are unique. apply_consent_mode_bypass, with_site_config_note and bypass_note are private methods."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.collision.blast-radius",
+                  "label": "No undocumented blast-radius file touches",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "WARNING",
+                      "file": "openspec/changes/honor-consent-mode-disabled/handoff.json",
+                      "message": "runs[0] WARNING NOT RESOLVED. The fixes appended five files to files_modified, which now lists consent.php, site-config.php, dispatcher.php, class-woocommerce-hooks.php and test-site-consent-mode.php twice. files_created still lists files that existed before the change (tests/bootstrap-wp-stubs.php, tests/bootstrap-forms.php, e2e/live/README.md). Both lists still miss tests/test-consent-mode-disabled.php, tests/test-form-events-gate.php, tests/test-purchase-once.php, e2e/live/scripts/eu-tunnel.sh and e2e/live/scripts/run.sh. The dispatch bundle's list is correct; the handoff is not. None of these files holds a shared contract.",
+                      "fix": "Coordinator: rewrite files_created/files_modified in handoff.json to match the dispatch bundle's list (deduplicated)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Layer Separation",
+              "items": [
+                {
+                  "id": "architecture.layers.backend-no-http",
+                  "label": "No `req.`/`res.` in `src/api/services/`",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/consent.php",
+                      "line": 329,
+                      "message": "The HTTP client stays isolated in pixelflow_fetch_site_honor_consent(), and logging stays with the callers that know the event. Good. The runs[0] INFO about policy placement remains, and the fix deepened it. consent.php now calls site-config.php's pixelflow_not_required_decision_applies() (lines 213, 331), while site-config.php calls consent.php's pixelflow_is_consent_not_required() and its constants. The outranking rule therefore lives in the config-client file, and consent.php's decision resolution depends on it. This works because PHP resolves names at call time, but the two files are mutually dependent.",
+                      "fix": "Optional: move pixelflow_not_required_decision_applies, pixelflow_consent_mode_disabled_source and pixelflow_stamp_consent_mode_disabled into consent.php, leaving site-config.php as the pure client (credentials, fetch, cache, was_unavailable)."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.layers.frontend-no-logic",
+                  "label": "No business logic in components",
+                  "status": "not-applicable",
+                  "naReason": "No frontend in this change."
+                },
+                {
+                  "id": "architecture.layers.ai-nodes-pure",
+                  "label": "LangGraph nodes have no DB/HTTP side effects",
+                  "status": "not-applicable",
+                  "naReason": "No AI service in this change."
+                }
+              ]
+            },
+            {
+              "title": "Type Safety",
+              "items": [
+                {
+                  "id": "architecture.types.tsc-noemit",
+                  "label": "tsc --noEmit \u2014 zero errors",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "e2e/live/tests/consent-mode-disabled.spec.ts",
+                      "message": "The fixes touch no TypeScript. Re-ran `tsc --noEmit --strict --moduleResolution bundler` (TS from app/source) on the live spec: 0 errors. php -l is clean on every tracked PHP file."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Code Quality",
+              "items": [
+                {
+                  "id": "architecture.quality.function-length",
+                  "label": "No functions over ~50 lines",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/woo/hooks/class-woocommerce-hooks.php",
+                      "line": 2087,
+                      "message": "runs[0] WARNING RESOLVED. The bypass/stamp/log block moved to apply_consent_mode_bypass() (18 lines, :2229). post_event() is 131 lines against 128 before this change (06349e9^), so the change adds 3 lines to a function that was already long. Elsewhere, PixelFlow_Form_Dispatcher::dispatch() is 83 lines (79 at a006a73) and resolve_held() is 51. Both were near or over the limit before this change."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.quality.tech-debt",
+                  "label": "No TODO/FIXME/`console.log`/commented-out code",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/site-config.php",
+                      "line": 205,
+                      "message": "runs[0] WARNING RESOLVED. The unused pixelflow_consent_mode_disabled() wrapper is removed, and its 'one predicate the gates ask' docblock now sits on pixelflow_consent_mode_disabled_source(), which both gates call. The fix diff adds no TODO, FIXME, HACK, var_dump, print_r or error_log."
+                    },
+                    {
+                      "severity": "WARNING",
+                      "file": "includes/blocked-events.php",
+                      "line": 173,
+                      "message": "Stale comments after the fix. blocked-events.php:172-173 says 'events consent does not block never cost a configuration read', and site-config.php:199-200 says 'Callers ask only when a hold or a denial would block, so events consent does not block never cost a request'. Both are now false for a visitor carrying a not-required cookie: pixelflow_resolve_event_consent_block() \u2192 pixelflow_decision_in_force() reads the config before any block is computed. The test file header (tests/test-site-consent-mode.php:8, 'read only when consent would block the event') is stale too. These comments mislead the next reader about the cost model.",
+                      "fix": "Reword both comments (and the test header) to 'asked when a hold or a denial would block, or when the decision is a not-required cookie', or change the code per the fidelity.api-contracts finding so they become true again."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "focus": "security",
+          "skill": "security-review",
+          "verdict": "approved",
+          "summary": "Re-review after 988935b/48dc7d9 (spec amended in bcd1d35), extended pass. The prior MEDIUM (stale or hand-made not-required `_pf_consent` cookie bypassed an enabled Consent mode and the WP Consent API) is RESOLVED: every decision reader now goes through pixelflow_decision_in_force() / pixelflow_not_required_decision_applies(), so a known honorConsent true makes the cookie supply no decision on the live and the order-snapshot paths (gate, held disposition, hold check, WP Consent API consumer, payload consent block, order-received sync). Verified by the 7 new repo cases plus a scratch probe of the held/hold/form-held paths the repo suite does not cover (all hold). New debug-log lines carry only constant text and the cookie|server source, never the key (asserted by a test). PHP suite: all tests/test-*.php pass; test-site-consent-mode.php 55/55. No new HIGH/MEDIUM; 3 INFO (config read now on any front-end request carrying a not-required cookie, no stampede lock; snapshot of a CMP refusal labelled consent_mode_disabled; cookie still decides for the 60 s window after a failed read, as the spec allows). Dependencies: unchanged since the prior run.",
+          "groups": [
+            {
+              "title": "OWASP Top 10",
+              "items": [
+                {
+                  "id": "security.owasp.a01-access-control",
+                  "label": "Auth middleware applied on every route",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/site-config.php",
+                      "line": 190,
+                      "message": "Prior MEDIUM resolved. pixelflow_not_required_decision_applies() = not-required AND honorConsent !== true; pixelflow_decision_in_force() (includes/consent.php:329) nulls a not-required decision the configuration contradicts. Readers checked: pixelflow_get_consent_from_wp_api() (consent.php:213, the CMP now answers), pixelflow_live_consent_decision() (consent.php:350), the order-snapshot override in pixelflow_resolve_event_consent_block() (consent.php:375); through them the gate (blocked-events.php:174,189), blocked-row source (blocked-events.php:241), held disposition (held-events.php:258-270), hold check (consent.php:466-467), payload consent block (consent.php:443), order-received sync (class-woocommerce-hooks.php:1128, 1256) and the purchase snapshot read (class-woocommerce-hooks.php:878). Repo tests cover gate+WP API refusal, no-CMP live, background Purchase snapshot (with and without CMP), honor false and unreachable. Scratch probe (not committed) confirmed the uncovered paths: stale cookie + honorConsent true + hold cookie keeps the Woo held queue and the form submission held (nothing POSTed), hold check true, disposition keep with no bypass; live decision with a CMP refusal resolves denied/api.",
+                      "fix": "None required. Optional: add repo cases for the held-queue / hold-check / form-held paths with a stale cookie and honorConsent true, which today are covered only transitively."
+                    },
+                    {
+                      "severity": "INFO",
+                      "file": "includes/woo/hooks/class-woocommerce-hooks.php",
+                      "line": 1128,
+                      "message": "New since the fix: record_consent_decision_on_open_orders() runs on the `wp` action (line 144) of every front-end request and calls pixelflow_live_consent_decision(), which for a visitor carrying a not-required cookie now calls pixelflow_get_site_honor_consent(). On a Site with Consent mode disabled every visitor carries that cookie, so the outbound GET (3 s cap) now happens on page views, not only when an event would be blocked (design.md acknowledges 'the configuration is therefore asked'). Bounded: per-request memo plus a site-wide transient (300 s answer / 60 s failure), and a visitor cannot force more than one read per TTL; but there is no lock, so concurrent requests at expiry during a PixelFlow outage each wait up to 3 s. Availability nuisance, not a bypass.",
+                      "fix": "Optional: in record_consent_decision_on_open_orders() check the raw cookie state first (return early when the live cookie is not-required and no WP Consent API is active), or add a short add-only lock transient around the fetch."
+                    },
+                    {
+                      "severity": "INFO",
+                      "file": "includes/woo/hooks/class-woocommerce-hooks.php",
+                      "line": 1313,
+                      "message": "consent_snapshot_to_record(): with a stale not-required cookie, honorConsent true and a CMP refusal, the resolved decision (denied/api) differs from the cookie, so it is re-encoded with the cookie's source, persisting denied/consent_mode_disabled on the order (verified: pixelflow_encode/decode accept that pair). It still blocks (denied), so no bypass; the blocked row then loses its consentSource because consent_mode_disabled is sanitised out. Data-quality only.",
+                      "fix": "Optional: when the cookie is not-required, keep the resolved decision's own source instead of copying the cookie's."
+                    },
+                    {
+                      "severity": "INFO",
+                      "file": "includes/site-config.php",
+                      "line": 192,
+                      "message": "By design (spec, user decision Q2/Q3): when no answer is kept and the configuration cannot be read, a not-required cookie still bypasses consent, including a WP Consent API refusal, for up to the 60 s failure TTL. A visitor cannot cause the outage (the API origin is a build-time constant), so this is residual, accepted risk."
+                    }
+                  ]
+                },
+                {
+                  "id": "security.owasp.a02-crypto",
+                  "label": "bcrypt \u2265 12, explicit JWT algorithm, secrets in env",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/forms/dispatcher.php",
+                      "line": 641,
+                      "message": "New debug-log lines checked: with_site_config_note() (dispatcher.php:644) and the Woo line (class-woocommerce-hooks.php:2232) write the constant 'SITE CONFIG UNAVAILABLE: CONSENT MODE UNKNOWN'; bypass_note() (dispatcher.php:656) writes only 'cookie'|'server'. pixelflow_site_config_was_unavailable() reads the per-request memo only (no request, no key). The Woo debug_log() entry carries the event payload, masked IP and an allow-list of cookies, not credentials. tests/test-site-consent-mode.php asserts the key reaches neither the Woo nor the form log. Unchanged from the prior run: key only in the api-key header, HTTPS with sslverify true, redirection 0, transient holds only a bool|null."
+                    }
+                  ]
+                },
+                {
+                  "id": "security.owasp.a03-injection",
+                  "label": "No raw SQL interpolation / `shell=True`",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/site-config.php",
+                      "line": 79,
+                      "message": "No SQL or shell in the fix. pixelflow_site_config_credentials() is a pure extraction of the previous option read; URL still rawurlencode(siteExternalId); strict response parsing unchanged."
+                    }
+                  ]
+                },
+                {
+                  "id": "security.owasp.a07-auth",
+                  "label": "Token rotation, short expiry, login rate-limit",
+                  "status": "not-applicable",
+                  "naReason": "No user authentication, session or token issuance in this change; the outbound request reuses the stored site API key."
+                }
+              ]
+            },
+            {
+              "title": "Secret Scanning",
+              "items": [
+                {
+                  "id": "security.secrets.scan",
+                  "label": "No hardcoded secrets (only `process.env` / `os.environ`)",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "message": "Added lines of the change (06349e9^..HEAD over includes, pixelflow.php, tests, .github, e2e/live spec and scripts) scanned for key/secret/token literals, AWS keys, sk- keys and private-key headers: only the test fixture PF_API_KEY = 'test-key'."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "AI Security",
+              "items": [
+                {
+                  "id": "security.ai.prompt-injection",
+                  "label": "User input not interpolated into the system prompt",
+                  "status": "not-applicable",
+                  "naReason": "No AI/LLM code in this change."
+                },
+                {
+                  "id": "security.ai.output-safety",
+                  "label": "No dynamic eval of LLM output; HTML sanitised; schema-validated",
+                  "status": "not-applicable",
+                  "naReason": "No AI/LLM code in this change."
+                },
+                {
+                  "id": "security.ai.rate-limiting",
+                  "label": "AI endpoints have rate-limiting middleware",
+                  "status": "not-applicable",
+                  "naReason": "No AI/LLM code in this change."
+                }
+              ]
+            },
+            {
+              "title": "Dependency Audit",
+              "items": [
+                {
+                  "id": "security.deps.npm-audit",
+                  "label": "No HIGH/CRITICAL `npm audit` findings",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/pnpm-lock.yaml",
+                      "message": "Pre-existing, not introduced here: no package manifest or lockfile changed since the PR #32 merge (66b37c8..HEAD). Re-run now: app/source pnpm audit 3 critical / 35 high / 27 moderate / 3 low (dev and build tooling, same state as the prior run); e2e npm audit 0 vulnerabilities.",
+                      "fix": "Separate dependency-bump change for app/source; not a blocker for this change."
+                    }
+                  ]
+                },
+                {
+                  "id": "security.deps.python-audit",
+                  "label": "No HIGH/CRITICAL `pip-audit`/`safety` findings",
+                  "status": "not-applicable",
+                  "naReason": "No Python in the project."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
