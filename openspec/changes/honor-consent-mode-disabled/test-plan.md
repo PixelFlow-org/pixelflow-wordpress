@@ -59,12 +59,14 @@ PR #32 suites: `tests/test-consent-mode-disabled.php`, `tests/test-form-events-g
 
 ### E2E
 
-No new automated E2E. The live storefront matrix (`e2e/live`) runs unchanged on the test Site
-with Consent mode enabled as a regression check. Manual live check, with the user's go-ahead to
-switch the test Site's Consent mode off in the PixelFlow dashboard and back on afterwards: a
-guest who declined the CookieYes banner adds to cart and buys; the debug log shows AddToCart,
-InitiateCheckout and Purchase sent with consent `not-required`, including a Purchase triggered
-by an administrator status change.
+The live storefront matrix (`e2e/live`) runs unchanged on the test Site with Consent mode
+enabled as a regression check. `e2e/live/tests/consent-mode-disabled.spec.ts` is opt-in
+(`PF_CONSENT_MODE_DISABLED=1`), run while the test Site's Consent mode is switched off in the
+PixelFlow dashboard and switched back on afterwards: a shopper who declined the banner sends
+AddToCart, InitiateCheckout and Purchase with consent `not-required` / `consent_mode_disabled` and
+no blocked row; a Purchase sent from a wp-admin status change for an order that kept a denied
+consent snapshot is sent with the same block. It also records whether the tracking script wrote
+the `not-required` cookie (informational).
 
 ## Scenario Report Rows
 
@@ -97,7 +99,7 @@ by an administrator status change.
 
 ## Intentional Gaps
 
-- The live end-to-end check with Consent mode switched off is manual: switching the dashboard
-  setting is an account change made by a person, and leaving it off would break the consent
-  scenarios of the live matrix.
+- The live check with Consent mode switched off is opt-in, not part of the regular matrix: the
+  dashboard setting is switched by hand, and leaving it off would break the consent scenarios of
+  the live matrix.
 - Purchases already reported blocked are not re-sent (non-goal); no test.

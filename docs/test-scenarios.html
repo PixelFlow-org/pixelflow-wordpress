@@ -87,14 +87,14 @@
 
 <header>
   <h1>PixelFlow 1.3.0 — Test Scenario Matrix</h1>
-  <p class="sub">What the plugin's behaviour is actually verified against, organised by capability rather than by test file. Generated 2026-12-02 from <code>feat/onboarding-kit</code>, for the OpenSpec changes <code>add-auto-activation</code>, <code>add-not-active-warning</code>, <code>add-onboarding-tracking-window</code>, <code>remove-pf-loc-location</code>, <code>refresh-wporg-listing</code> and <code>externalize-admin-react</code>.</p>
-  <p class="sub"><strong>Last full run:</strong> 2026-12-02 on <code>d6d4f90</code> — PHP 572/572 (42 files, on PHP 8.5.4) · component tests 130/130 · admin E2E 14/14 · WordPress 6.5 smoke 1/1 · CI Plugin Check pass · live storefront matrix 135/135 in one run, with the browser leaving through an EU address.</p>
+  <p class="sub">What the plugin's behaviour is actually verified against, organised by capability rather than by test file. Generated 2026-12-02 from <code>feat/onboarding-kit</code>, for the OpenSpec changes <code>add-auto-activation</code>, <code>add-not-active-warning</code>, <code>add-onboarding-tracking-window</code>, <code>remove-pf-loc-location</code>, <code>refresh-wporg-listing</code>, <code>externalize-admin-react</code> and <code>honor-consent-mode-disabled</code>.</p>
+  <p class="sub"><strong>Last full run:</strong> 2026-12-02 on <code>2a57f85</code> — PHP 635/635 (45 files, on PHP 8.5.4) · component tests 130/130 · admin E2E 15/15 · live storefront matrix 135/135 in one run, with the browser leaving through an EU address · live check with Consent mode off 5/5 · CI Plugin Check pass · WordPress 6.5 smoke 1/1 on <code>d6d4f90</code> (admin app unchanged since).</p>
 
   <div class="stats">
-    <div class="stat"><b>252</b><span>scenarios in this matrix</span></div>
-    <div class="stat"><b>236</b><span>covered</span></div>
+    <div class="stat"><b>262</b><span>scenarios in this matrix</span></div>
+    <div class="stat"><b>246</b><span>covered</span></div>
     <div class="stat"><b>16</b><span>partial or uncovered</span></div>
-    <div class="stat"><b>852</b><span>automated cases (572 PHP · 130 vitest · 14 admin E2E · 1 WordPress 6.5 smoke · 135 live E2E)</span></div>
+    <div class="stat"><b>921</b><span>automated cases (635 PHP · 130 vitest · 15 admin E2E · 1 WordPress 6.5 smoke · 135 live E2E · 5 live with Consent mode off)</span></div>
   </div>
 
   <div class="legend">
@@ -137,9 +137,9 @@
 <tr><td class="id">GATE-08</td><td>Buyer withdraws consent after having consented at checkout</td><td>The purchase is blocked, wherever the buyer withdrew</td><td class="where">tests/test-consent-send-gate.php · e2e/live/tests/consent-ownership.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">GATE-09</td><td>A stranger's request tries to lift a persisted hold</td><td>The hold stands</td><td class="where">tests/test-consent-send-gate.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">GATE-10</td><td>The CMP banner is shown and offers both accept and deny</td><td>Precondition for every consent scenario — an absent or one-sided banner would leave the rest of the suite passing for the wrong reason</td><td class="where">e2e/live/tests/consent-hold.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
-<tr><td class="id">GATE-11</td><td>Payment-webhook Purchase after a banner decline, Consent mode disabled on the server</td><td>Sent with consent <code>not-required</code>; no blocked row</td><td class="where">tests/test-site-consent-mode.php</td><td><span class="tag ok">Covered</span></td></tr>
-<tr><td class="id">GATE-12</td><td>Order checked out with the <code>not-required</code> cookie</td><td>Purchase sent from a background request</td><td class="where">tests/test-consent-mode-disabled.php · tests/test-purchase-once.php</td><td><span class="tag ok">Covered</span></td></tr>
-<tr><td class="id">GATE-13</td><td>Storefront AddToCart / InitiateCheckout after a decline or a WP Consent API refusal, Consent mode disabled</td><td>Sent</td><td class="where">tests/test-consent-mode-disabled.php · tests/test-site-consent-mode.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">GATE-11</td><td>Payment-webhook Purchase after a banner decline, Consent mode disabled on the server</td><td>Sent with consent <code>not-required</code>; no blocked row</td><td class="where">tests/test-site-consent-mode.php &middot; e2e/live/tests/consent-mode-disabled.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">GATE-12</td><td>Order checked out with the <code>not-required</code> cookie</td><td>Purchase sent from a background request</td><td class="where">tests/test-consent-mode-disabled.php · tests/test-purchase-once.php &middot; e2e/live/tests/consent-mode-disabled.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">GATE-13</td><td>Storefront AddToCart / InitiateCheckout after a decline or a WP Consent API refusal, Consent mode disabled</td><td>Sent</td><td class="where">tests/test-consent-mode-disabled.php · tests/test-site-consent-mode.php &middot; e2e/live/tests/consent-mode-disabled.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">GATE-14</td><td>Bot on a Site with Consent mode disabled</td><td>Not sent; blocked row <code>bot</code></td><td class="where">tests/test-site-consent-mode.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">GATE-15</td><td>Consent mode enabled</td><td>Decline still blocks, as before</td><td class="where">tests/test-site-consent-mode.php</td><td><span class="tag ok">Covered</span></td></tr>
 </tbody>
