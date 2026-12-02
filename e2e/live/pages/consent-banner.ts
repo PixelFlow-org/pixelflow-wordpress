@@ -13,7 +13,7 @@
  * consent-change signal. A fabricated cookie would prove only that the plugin
  * honours a cookie; clicking the banner proves the whole chain.
  */
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /** The banner dialog itself. `cmplz-hidden` is how Complianz keeps it out of view. */
 const BANNER = '#cmplz-cookiebanner-container .cmplz-cookiebanner';
@@ -66,6 +66,11 @@ export class ConsentBanner {
     await this.waitUntilVisible();
     await this.page.locator(ACCEPT).first().click();
     await this.waitUntilDecided();
+  }
+
+  /** The banner's deny button, for a demo that points at it before `deny()` clicks it. */
+  denyButton(): Locator {
+    return this.page.locator(DENY).first();
   }
 
   /** Declines and waits until the plugin has recorded the decision. */
