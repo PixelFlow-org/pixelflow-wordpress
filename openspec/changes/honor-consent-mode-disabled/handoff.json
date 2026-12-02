@@ -1,11 +1,11 @@
 {
   "change": "honor-consent-mode-disabled",
   "branch": "feat/onboarding-kit",
-  "phase": "implementation",
-  "status": "IN_PROGRESS",
-  "current_agent": "qa-lead",
-  "previous_agent": "qa-lead",
-  "next_agent": "qa-lead",
+  "phase": "pr",
+  "status": "PR_REVIEW",
+  "current_agent": "coordinator",
+  "previous_agent": "tech-lead",
+  "next_agent": "human",
   "flags": {
     "modifies_existing": [
       "consent-resolution",
@@ -23,39 +23,42 @@
     "feature_flag": false
   },
   "files_created": [
-    "tests/test-site-consent-mode.php",
-    "tests/bootstrap-wp-stubs.php",
-    "tests/bootstrap-forms.php",
-    "includes/site-config.php",
-    "tests/test-site-config-invalidation.php",
+    "e2e/live/scripts/demo.sh",
+    "e2e/live/scripts/eu-tunnel.sh",
     "e2e/live/tests/consent-mode-disabled.spec.ts",
-    "e2e/live/README.md"
+    "includes/site-config.php",
+    "tests/bootstrap-activation.php",
+    "tests/test-admin-enqueue.php",
+    "tests/test-auto-activation.php",
+    "tests/test-consent-mode-disabled.php",
+    "tests/test-site-config-invalidation.php",
+    "tests/test-site-consent-mode.php",
+    "tests/test-tracking-onboarding.php",
+    "tests/test-upgrade-routine.php"
   ],
   "files_modified": [
-    "includes/consent.php",
+    "README.md",
+    "docs/test-scenarios.html",
+    "e2e/live/README.md",
+    "e2e/live/scripts/run.sh",
     "includes/blocked-events.php",
+    "includes/consent.php",
+    "includes/forms/dispatcher.php",
     "includes/held-events.php",
+    "includes/helpers.php",
     "includes/woo/hooks/class-woocommerce-hooks.php",
     "includes/woo/hooks/trait-held-woo-events.php",
-    "includes/forms/dispatcher.php",
     "pixelflow.php",
-    "tests/bootstrap-wp-stubs.php",
-    "tests/bootstrap-activation.php",
-    "tests/test-form-hold.php",
     "readme.txt",
-    "README.md",
-    "openspec/changes/honor-consent-mode-disabled/test-plan.md",
-    "docs/test-scenarios.html",
-    "includes/consent.php",
-    "includes/site-config.php",
-    "includes/forms/dispatcher.php",
-    "includes/woo/hooks/class-woocommerce-hooks.php",
-    "tests/test-site-consent-mode.php",
-    "includes/site-config.php",
-    "includes/consent.php",
-    "includes/blocked-events.php",
-    "includes/woo/hooks/class-woocommerce-hooks.php",
-    "tests/test-site-consent-mode.php"
+    "tests/bootstrap-forms.php",
+    "tests/bootstrap-wp-stubs.php",
+    "tests/test-current-user-customer-data.php",
+    "tests/test-form-events-gate.php",
+    "tests/test-form-hold.php",
+    "tests/test-form-location.php",
+    "tests/test-form-skips.php",
+    "tests/test-purchase-customer-data.php",
+    "tests/test-purchase-once.php"
   ],
   "blockers": [],
   "decisions": [
@@ -111,13 +114,13 @@
       "by": "user"
     }
   ],
-  "notes_for_next": "Backend only (wp-plugin). Merge PR #32 head first (drop CI ignore and 1.2.4), then add includes/site-config.php and gate bypass that fetches honorConsent only when hold or deny would block. qa-lead writes tests/test-site-consent-mode.php before the engineer.",
+  "notes_for_next": "Three focuses approved (second run after the stale-cookie and page-view fixes). Ships in PR #31; after merge set DONE and archive.",
   "quality_gates": {
     "backend": "pass"
   },
   "review": {
-    "architecture": null,
-    "security": null,
-    "business": null
+    "architecture": "approved",
+    "security": "approved",
+    "business": "approved"
   }
 }

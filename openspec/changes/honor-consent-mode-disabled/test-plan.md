@@ -81,6 +81,7 @@ the `not-required` cookie (informational).
 | CON-12 | 1. Consent resolution | `not-required` cookie under a banner's source | Rejected as untrustworthy | `tests/test-consent-mode-disabled.php` |
 | HELD-11 | 4. Held events — server queue | Held WooCommerce events once Consent mode is disabled | Sent once with the original time; no blocked report | `tests/test-consent-mode-disabled.php` · `tests/test-site-consent-mode.php` |
 | FRM-40 | 17. Form events | Held form submission once Consent mode is disabled | Sent once with the original time | `tests/test-form-hold.php` |
+| GATE-16 | 2. Send gate | Stale `not-required` cookie after Consent mode is enabled again | The server's `honorConsent: true` outranks the cookie; a banner refusal still blocks | `tests/test-site-consent-mode.php` |
 | CFG-07 | 16. Configuration gate | Site Consent mode read from PixelFlow | Kept for 5 minutes; a failure is retried after 1 minute and honours consent meanwhile | `tests/test-site-consent-mode.php` |
 | CFG-08 | 16. Configuration gate | No credentials | No configuration request | `tests/test-site-consent-mode.php` |
 
