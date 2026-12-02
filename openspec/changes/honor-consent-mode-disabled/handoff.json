@@ -1,0 +1,118 @@
+{
+  "change": "honor-consent-mode-disabled",
+  "branch": "feat/onboarding-kit",
+  "phase": "pr",
+  "status": "PR_REVIEW",
+  "current_agent": "coordinator",
+  "previous_agent": "tech-lead",
+  "next_agent": "human",
+  "flags": {
+    "modifies_existing": [
+      "consent-resolution",
+      "form-events"
+    ],
+    "new_public_api": false,
+    "new_domain": false,
+    "architectural_risk": false,
+    "frontend_layer": false,
+    "mobile_layer": false,
+    "integration_tests": true,
+    "infra_changes": false,
+    "security_sensitive": true,
+    "new_public_user_flow": false,
+    "feature_flag": false
+  },
+  "files_created": [
+    "e2e/live/scripts/eu-tunnel.sh",
+    "e2e/live/tests/consent-mode-disabled.spec.ts",
+    "includes/site-config.php",
+    "tests/test-consent-mode-disabled.php",
+    "tests/test-site-config-invalidation.php",
+    "tests/test-site-consent-mode.php"
+  ],
+  "files_modified": [
+    "README.md",
+    "docs/test-scenarios.html",
+    "e2e/live/README.md",
+    "e2e/live/scripts/run.sh",
+    "includes/blocked-events.php",
+    "includes/consent.php",
+    "includes/forms/dispatcher.php",
+    "includes/held-events.php",
+    "includes/woo/hooks/class-woocommerce-hooks.php",
+    "includes/woo/hooks/trait-held-woo-events.php",
+    "openspec/changes/honor-consent-mode-disabled/test-plan.md",
+    "pixelflow.php",
+    "readme.txt",
+    "tests/bootstrap-activation.php",
+    "tests/bootstrap-forms.php",
+    "tests/bootstrap-wp-stubs.php",
+    "tests/test-form-events-gate.php",
+    "tests/test-form-hold.php",
+    "tests/test-form-skips.php",
+    "tests/test-purchase-once.php"
+  ],
+  "blockers": [],
+  "decisions": [
+    {
+      "from": "planner",
+      "at": "2026-12-02",
+      "decision": "Collision check: 1 overlap found and resolved (older active changes fix-consent-gating-review, fix-store-api-consent-gate, fix-held-event-double-flush MODIFY the consent-resolution gating requirements; this change only ADDs requirements that take precedence while Consent mode is disabled). Q1 Where does the plugin learn the Site's Consent mode: both the not-required cookie from PR #32 and honorConsent from GET /site/config/<siteExternalId>, cached (not the recommended cookie-only option). Endpoint verified on the test site: HTTP 200 with api-key header, honorConsent boolean; 401 without the key.",
+      "confidence": 0.8,
+      "reversibility": "medium"
+    },
+    {
+      "from": "tech-designer",
+      "at": "2026-12-02",
+      "decision": "Collision check: CLEAR (PR #32 merges with conflicts only in version files and test-form-hold.php). Lazy server check: honorConsent is requested only when a hold or deny would block; transient 300 s after an answer, 60 s after a failure; 3 s timeout cap; bypassed events carry consent not-required/consent_mode_disabled, unblocked events keep their resolved block.",
+      "confidence": 0.75,
+      "reversibility": "high"
+    },
+    {
+      "from": "planner",
+      "at": "2026-12-02",
+      "decision": "Edit in flight after the PR-phase security review (MEDIUM: a stale or hand-made not-required cookie bypassed an enabled Consent mode and the WP Consent API). Classification: tightening of the ADDED requirement, plus one scenario. Q3 When the cookie and the server disagree: a known honorConsent true outranks the not-required cookie; the cookie still applies when the server says false or cannot be read (recommended, user).",
+      "confidence": 0.85,
+      "reversibility": "high"
+    }
+  ],
+  "interview": [
+    {
+      "agent": "planner",
+      "question": "[product] Cookie path only (PR #32) or also the server-side honorConsent check?",
+      "answer": "Both: the not-required cookie and honorConsent from the site configuration, cached",
+      "recommended": false,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] When the site configuration cannot be read and nothing is cached, what happens to an event consent would block?",
+      "answer": "Honour consent as before (the not-required cookie still applies)",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] Summary and draft requirements (cache at most 5 minutes; consent block not-required / consent_mode_disabled; bots and excluded roles still filtered)",
+      "answer": "Confirm",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] When the not-required cookie and the server's honorConsent disagree, which wins?",
+      "answer": "A known server answer wins; the cookie applies when the server says false or cannot be read",
+      "recommended": true,
+      "by": "user"
+    }
+  ],
+  "notes_for_next": "Three focuses approved (second run after the stale-cookie and page-view fixes). Ships in PR #31; after merge set DONE and archive.",
+  "quality_gates": {
+    "backend": "pass"
+  },
+  "review": {
+    "architecture": "approved",
+    "security": "approved",
+    "business": "approved"
+  }
+}

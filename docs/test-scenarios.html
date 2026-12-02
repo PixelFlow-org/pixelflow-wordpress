@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PixelFlow 1.2.3 — Test Scenario Matrix</title>
+<title>PixelFlow 1.3.0 — Test Scenario Matrix</title>
 <style>
   :root {
     --bg: #f7f7f5;
@@ -86,15 +86,15 @@
 <div class="wrap">
 
 <header>
-  <h1>PixelFlow 1.2.3 — Test Scenario Matrix</h1>
-  <p class="sub">What the plugin's behaviour is actually verified against, organised by capability rather than by test file. Generated 2026-11-01 from <code>fix/woo-excluded-roles</code>, for the OpenSpec change <code>fix-woo-excluded-roles</code>.</p>
-  <p class="sub"><strong>Last full run:</strong> 2026-11-01 on <code>4ecfab8</code> — PHP 512/512 (38 files, on PHP 8.5.4; not rerun on PHP 7.4) · component tests 80/80 · admin E2E 7/7 · live storefront matrix 140/140 in one run, with the browser leaving through an EU address.</p>
+  <h1>PixelFlow 1.3.0 — Test Scenario Matrix</h1>
+  <p class="sub">What the plugin's behaviour is actually verified against, organised by capability rather than by test file. Generated 2026-12-02 from <code>feat/onboarding-kit</code>, for the OpenSpec changes <code>add-auto-activation</code>, <code>add-not-active-warning</code>, <code>add-onboarding-tracking-window</code>, <code>remove-pf-loc-location</code>, <code>refresh-wporg-listing</code>, <code>externalize-admin-react</code> and <code>honor-consent-mode-disabled</code>.</p>
+  <p class="sub"><strong>Last full run:</strong> 2026-12-02 on <code>8618922</code> — PHP 650/650 (45 files, on PHP 8.5.4) · component tests 130/130 · admin E2E 15/15 · live storefront matrix 135/135 in one run, with the browser leaving through an EU address · live check with Consent mode off 5/5 · WordPress 6.5 smoke 1/1 on <code>d6d4f90</code> (admin app unchanged since).</p>
 
   <div class="stats">
-    <div class="stat"><b>217</b><span>scenarios in this matrix</span></div>
-    <div class="stat"><b>202</b><span>covered</span></div>
-    <div class="stat"><b>15</b><span>partial or uncovered</span></div>
-    <div class="stat"><b>739</b><span>automated cases (512 PHP · 80 vitest · 7 admin E2E · 140 live E2E)</span></div>
+    <div class="stat"><b>263</b><span>scenarios in this matrix</span></div>
+    <div class="stat"><b>247</b><span>covered</span></div>
+    <div class="stat"><b>16</b><span>partial or uncovered</span></div>
+    <div class="stat"><b>936</b><span>automated cases (650 PHP · 130 vitest · 15 admin E2E · 1 WordPress 6.5 smoke · 135 live E2E · 5 live with Consent mode off)</span></div>
   </div>
 
   <div class="legend">
@@ -119,6 +119,7 @@
 <tr><td class="id">CON-09</td><td>No consent information of any kind</td><td>Payload carries no consent block at all</td><td class="where">tests/test-consent-consumer.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">CON-10</td><td>Consumer registration timing inside the plugin lifecycle</td><td>Registered from the constructor (not <code>init</code>); only the cookie disclosure translates strings</td><td class="where">tests/test-consent-registration.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">CON-11</td><td>Third-party CMPs other than the one under test (Cookiebot, Complianz, …)</td><td>Each recognised CMP maps to the same normalised source</td><td class="where">e2e/live/tests/consent-*.spec.ts <em>(Complianz only)</em></td><td><span class="tag partial">Partial</span></td></tr>
+<tr><td class="id">CON-12</td><td><code>not-required</code> cookie under a banner's source</td><td>Rejected as untrustworthy</td><td class="where">tests/test-consent-mode-disabled.php</td><td><span class="tag ok">Covered</span></td></tr>
 </tbody>
 </table></div>
 
@@ -136,6 +137,12 @@
 <tr><td class="id">GATE-08</td><td>Buyer withdraws consent after having consented at checkout</td><td>The purchase is blocked, wherever the buyer withdrew</td><td class="where">tests/test-consent-send-gate.php · e2e/live/tests/consent-ownership.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">GATE-09</td><td>A stranger's request tries to lift a persisted hold</td><td>The hold stands</td><td class="where">tests/test-consent-send-gate.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">GATE-10</td><td>The CMP banner is shown and offers both accept and deny</td><td>Precondition for every consent scenario — an absent or one-sided banner would leave the rest of the suite passing for the wrong reason</td><td class="where">e2e/live/tests/consent-hold.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">GATE-11</td><td>Payment-webhook Purchase after a banner decline, Consent mode disabled on the server</td><td>Sent with consent <code>not-required</code>; no blocked row</td><td class="where">tests/test-site-consent-mode.php &middot; e2e/live/tests/consent-mode-disabled.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">GATE-12</td><td>Order checked out with the <code>not-required</code> cookie</td><td>Purchase sent from a background request</td><td class="where">tests/test-consent-mode-disabled.php · tests/test-purchase-once.php &middot; e2e/live/tests/consent-mode-disabled.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">GATE-13</td><td>Storefront AddToCart / InitiateCheckout after a decline or a WP Consent API refusal, Consent mode disabled</td><td>Sent</td><td class="where">tests/test-consent-mode-disabled.php · tests/test-site-consent-mode.php &middot; e2e/live/tests/consent-mode-disabled.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">GATE-14</td><td>Bot on a Site with Consent mode disabled</td><td>Not sent; blocked row <code>bot</code></td><td class="where">tests/test-site-consent-mode.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">GATE-15</td><td>Consent mode enabled</td><td>Decline still blocks, as before</td><td class="where">tests/test-site-consent-mode.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">GATE-16</td><td>Stale <code>not-required</code> cookie after Consent mode is enabled again</td><td>The server's <code>honorConsent: true</code> outranks the cookie; a banner refusal still blocks</td><td class="where">tests/test-site-consent-mode.php</td><td><span class="tag ok">Covered</span></td></tr>
 </tbody>
 </table></div>
 
@@ -169,6 +176,7 @@
 <tr><td class="id">HELD-08</td><td>Cart changes between the hold and the grant</td><td>The flush payload is rebuilt from the recipe alone — the cart as it stood when held</td><td class="where">tests/test-held-events.php · e2e/live/tests/consent-hold.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">HELD-09</td><td>A large ("wholesale") cart is held</td><td>Replayed intact, every line preserved</td><td class="where">tests/test-held-events.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">HELD-10</td><td>Queue is cleared</td><td>Both session and cookie are emptied, and the clear reaches storage before anything dispatches</td><td class="where">tests/test-held-events.php · tests/test-held-flush-once.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">HELD-11</td><td>Held WooCommerce events once Consent mode is disabled</td><td>Sent once with the original time; no blocked report</td><td class="where">tests/test-consent-mode-disabled.php · tests/test-site-consent-mode.php</td><td><span class="tag ok">Covered</span></td></tr>
 </tbody>
 </table></div>
 
@@ -270,9 +278,8 @@
 <tr><td class="id">ATTR-03</td><td>Cookies absent, order meta holds a uid</td><td>Order meta supplies the visitor id</td><td class="where">tests/test-attribution-cookie.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">ATTR-04</td><td>Partial or invalid attribution JSON</td><td>Accepted where partial; invalid falls back to the uid</td><td class="where">tests/test-attribution-cookie.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">ATTR-05</td><td>No attribution and no uid</td><td>Returns null</td><td class="where">tests/test-attribution-cookie.php</td><td><span class="tag ok">Covered</span></td></tr>
-<tr><td class="id">LOC-01</td><td>Storefront sets the location cookie</td><td><code>pf_loc</code> is written</td><td class="where">e2e/live/tests/user-location.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
-<tr><td class="id">LOC-02</td><td>Anonymous visitor vs. logged-in customer</td><td>Guest takes location from <code>pf_loc</code>; the account address wins for a customer</td><td class="where">e2e/live/tests/user-location.spec.ts · tests/test-current-user-customer-data.php <em>(an existing key is kept)</em></td><td><span class="tag ok">Covered</span></td></tr>
-<tr><td class="id">LOC-03</td><td>The <code>pf_loc</code> cookie is removed</td><td>Location still resolves from the remaining sources</td><td class="where">e2e/live/tests/user-location.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">LOC-02</td><td>A visitor who entered no address</td><td>No <code>ct</code>, <code>st</code>, <code>zp</code> or <code>country</code> from the plugin; a <code>pf_loc</code> cookie on the request is ignored</td><td class="where">tests/test-current-user-customer-data.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">LOC-03</td><td>A signed-in customer with a stored address</td><td>The account's city, postcode and country are sent, hashed</td><td class="where">e2e/live/tests/user-location.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">TTK-01</td><td>Both TikTok cookies present on AddToCart</td><td><code>eventData.ttp</code> from <code>_ttp</code>, <code>eventData.ttclid</code> from the <code>ttclid</code> key of <code>_pf_click_ids</code>; other keys (e.g. <code>gclid</code>) are not forwarded</td><td class="where">tests/test-tiktok-cookies.php · tests/test-automation-dedupe-release.php · e2e/live/tests/tiktok-ids.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">TTK-02</td><td>InitiateCheckout carries both TikTok cookies</td><td>Same terms as AddToCart</td><td class="where">tests/test-automation-dedupe-release.php · e2e/live/tests/tiktok-ids.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">TTK-03</td><td>A held AddToCart or InitiateCheckout is replayed</td><td>The replayed event carries <code>ttp</code> and <code>ttclid</code> from the flushing request's cookies, not the hold-time request</td><td class="where">tests/test-held-replay-context.php · e2e/live/tests/tiktok-ids.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
@@ -298,12 +305,16 @@
 <tr><td class="id">ADM-02</td><td>Debug-log popup Close button</td><td>Still closes, unaffected by the Refresh addition</td><td class="where">e2e/tests/debug-log-refresh.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">ADM-03</td><td>Settings page: saving, validation, site-id / API-key handling</td><td>—</td><td class="where">—</td><td><span class="tag gap">Not covered</span></td></tr>
 <tr><td class="id">ADM-04</td><td>WooCommerce settings tab: toggles, excluded SKUs, freebie flags round-trip</td><td>Exercised indirectly by the live suite through the settings page object, never asserted on its own</td><td class="where">e2e/live/pages/settings-page.ts</td><td><span class="tag partial">Partial</span></td></tr>
-<tr><td class="id">ADM-05</td><td>Onboarding / bootstrap and home screens of the React admin</td><td>—</td><td class="where">—</td><td><span class="tag gap">Not covered</span></td></tr>
+<tr><td class="id">ADM-05</td><td>Onboarding / bootstrap and home screens of the React admin</td><td>—</td><td class="where">app/source/src/features/home/not-active-warning.test.tsx &middot; app/source/src/features/home/tracking-onboarding.test.tsx</td><td><span class="tag partial">Partial</span></td></tr>
 <tr><td class="id">ADM-06</td><td>Unconfigured-site notice in wp-admin</td><td>Renders with the settings link when a credential is empty, on the credentials alone; its <code>admin_notices</code> hook is deliberately unregistered in 1.1.18 pending a rework</td><td class="where">tests/test-configuration-gate.php <em>(render only)</em></td><td><span class="tag partial">Partial</span></td></tr>
+<tr><td class="id">ADM-07</td><td>The packaged admin script</td><td>Carries no copy of <code>react</code> or <code>react-dom</code>; Plugin Check reports no <code>inlined_react_dom</code></td><td class="where">e2e/tests/admin-react-runtime.spec.ts &middot; CI Plugin Check</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ADM-08</td><td>Settings page on WordPress's React</td><td>Loads core <code>react</code> and <code>react-dom</code>; the app renders with no console error</td><td class="where">e2e/tests/admin-react-runtime.spec.ts &middot; tests/test-admin-enqueue.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ADM-09</td><td>Settings page on WordPress 6.5 (no <code>react-jsx-runtime</code>)</td><td>The app renders and its tabs work</td><td class="where">e2e/compat/wp65-settings.spec.ts <em>(run by hand via e2e/compat/run.sh)</em></td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ADM-10</td><td>Declared minimum WordPress</td><td>Readme and plugin header both say 6.5</td><td class="where">tests/test-admin-enqueue.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">DEP-01</td><td>Built plugin is installed through the WordPress uploader</td><td>Uploads and activates cleanly</td><td class="where">e2e/live/tests/deploy.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">DEP-02</td><td>WooCommerce is deactivated under the plugin</td><td>The site survives; no fatals</td><td class="where">e2e/live/tests/integration-disabled.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">DEP-03</td><td>Uninstall cleanup (<code>uninstall.php</code>)</td><td>—</td><td class="where">—</td><td><span class="tag gap">Not covered</span></td></tr>
-<tr><td class="id">DEP-04</td><td>Version upgrade / option migration between releases</td><td>—</td><td class="where">—</td><td><span class="tag gap">Not covered</span></td></tr>
+<tr><td class="id">DEP-04</td><td>Version upgrade / option migration between releases</td><td>The 1.3.0 step marks a connected site as decided and leaves its other options alone <em>(other releases' migrations are not covered)</em></td><td class="where">tests/test-upgrade-routine.php</td><td><span class="tag partial">Partial</span></td></tr>
 </tbody>
 </table></div>
 
@@ -367,6 +378,8 @@
 <tr><td class="id">CFG-04</td><td>Held events while a credential is empty</td><td>The queue is kept — from a page view and from the AJAX route — and flushes once the credentials are back</td><td class="where">tests/test-unconfigured-recording.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">CFG-05</td><td>A deferred blocked-purchase report that cannot be sent</td><td>The order stays open and one retry is re-armed; it is reported and closed once sending works</td><td class="where">tests/test-unconfigured-recording.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">CFG-06</td><td>Retired cookie names <code>pf_clkid</code>, <code>clkId</code>, <code>pf_fbc</code></td><td>Read nowhere — neither payload nor log; <code>fbc</code> comes from <code>_fbc</code> on the order or the buyer's own request</td><td class="where">tests/test-configuration-gate.php · tests/test-purchase-customer-data.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">CFG-07</td><td>Site Consent mode read from PixelFlow</td><td>Kept for 5 minutes; a failure is retried after 1 minute and honours consent meanwhile</td><td class="where">tests/test-site-consent-mode.php · tests/test-site-config-invalidation.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">CFG-08</td><td>No credentials</td><td>No configuration request</td><td class="where">tests/test-site-consent-mode.php</td><td><span class="tag ok">Covered</span></td></tr>
 </tbody>
 </table></div>
 
@@ -412,7 +425,8 @@
 <tr><td class="id">FRM-36</td><td>Form tracking switched off on the Forms tab</td><td>The list and the plugin line are hidden; the stored choices return when it is switched on</td><td class="where">app/source/src/test/forms-settings.test.tsx</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">FRM-37</td><td>Field dropdowns in the mapping panel</td><td>The same options for every identifier; the dash is stored as a refusal only where a field is detected; choosing the detected field returns to detection; the single-name hint explains the split on request</td><td class="where">app/source/src/test/forms-settings.test.tsx · e2e/tests/forms-settings.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">FRM-38</td><td>Form debug switch</td><td>In Advanced settings beside the WooCommerce one; offered without WooCommerce; saved on its own option</td><td class="where">app/source/src/features/settings/components/AdvancedSettings.test.tsx</td><td><span class="tag ok">Covered</span></td></tr>
-<tr><td class="id">FRM-39</td><td>A form with no city, state, postcode or country fields</td><td>Those keys come from the <code>pf_loc</code> cookie, copied as stored; a field the form provides wins; no cookie sends no location; a held submission takes the cookie of the request that sends it; the debug log names the added keys</td><td class="where">tests/test-form-location.php · e2e/live/tests/forms-send.spec.ts <em>(Contact Form 7)</em></td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">FRM-39</td><td>A form with no city, state, postcode or country fields</td><td>The event carries no location keys; a <code>pf_loc</code> cookie is ignored; a field the form provides is sent</td><td class="where">tests/test-form-location.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">FRM-40</td><td>Held form submission once Consent mode is disabled</td><td>Sent once with the original time</td><td class="where">tests/test-form-hold.php · tests/test-form-events-gate.php</td><td><span class="tag ok">Covered</span></td></tr>
 </tbody>
 </table></div>
 
@@ -464,6 +478,45 @@
 <tr><td class="id">ROLE-08</td><td>A role that is not excluded, a guest, or no roles excluded at all</td><td>Events are sent as before; on the storefront the tracking script is present</td><td class="where">tests/test-woo-excluded-roles.php · e2e/live/tests/excluded-role.spec.ts <em>(guest and customer)</em></td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">ROLE-09</td><td>Events held earlier are replayed on an excluded user's request</td><td>They are sent; the replay is not judged by the current user's role</td><td class="where">tests/test-woo-excluded-roles.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">ROLE-10</td><td>The setting on the settings page</td><td>Titled <code>Exclude Tracking for User Roles</code>; says a tracking script added by hand is not affected once a role is selected</td><td class="where">app/source/src/features/settings/components/AdvancedSettings.test.tsx</td><td><span class="tag ok">Covered</span></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="activation-and-onboarding"><a class="anchor" href="#activation-and-onboarding">21. Activation &amp; onboarding</a> <span class="count">&mdash; PixelFlow turns itself on at first connection, and what an upgrade leaves alone</span></h2>
+<div class="scroll"><table>
+<thead><tr><th>ID</th><th>Scenario</th><th>Expected behaviour</th><th>Verified in</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td class="id">ACT-01</td><td>A fresh site stores its credentials for the first time</td><td>&ldquo;Activate PixelFlow&rdquo; turns on, the response carries <code>activated: true</code>, the storefront prints the tracking script</td><td class="where">tests/test-auto-activation.php · e2e/tests/auto-activation.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-02</td><td>The settings page after that automatic save</td><td>The toggle shows on without a reload</td><td class="where">app/source/src/features/home/auto-activation.test.tsx</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-03</td><td>The owner turned it off, then the credentials are stored again</td><td>Stays off, no <code>activated</code> key, no tracking script</td><td class="where">tests/test-auto-activation.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-04</td><td>The owner turned it on before the first pixel, then the credentials are stored for the first time</td><td>Stays on, no <code>activated</code> key</td><td class="where">tests/test-auto-activation.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-05</td><td>Another setting is saved on the same page after the automatic activation</td><td>Still on after the save</td><td class="where">tests/test-auto-activation.php · app/source/src/features/home/auto-activation.test.tsx</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-06</td><td>A settings save from a page copy loaded before the decision (another tab, <code>enabled = 0</code>, no <code>enabled_decided</code>)</td><td><code>enabled</code> keeps its stored value</td><td class="where">tests/test-auto-activation.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-07</td><td>The owner flips the toggle</td><td>The request carries <code>enabled_decided: 1</code> and the new <code>enabled</code> is stored</td><td class="where">app/source/src/features/settings/components/ActivatePixelflow.test.tsx · tests/test-auto-activation.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-08</td><td>A save that omits <code>enabled_decided</code>, and the second sanitizer pass WordPress makes</td><td><code>enabled_decided</code> stays 1; running the sanitizer on its own output changes nothing</td><td class="where">tests/test-auto-activation.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-09</td><td>A site with credentials and &ldquo;Activate PixelFlow&rdquo; off is upgraded, then the credentials are stored again</td><td><code>enabled_decided</code> is recorded, the site stays off, no tracking script</td><td class="where">tests/test-upgrade-routine.php · e2e/tests/auto-activation.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-10</td><td>A site with credentials and &ldquo;Activate PixelFlow&rdquo; on is upgraded</td><td>Stays on, tracking unchanged</td><td class="where">tests/test-upgrade-routine.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-11</td><td>A site without credentials is upgraded, then connected with a pixel</td><td>Nothing is written at upgrade (no <code>pixelflow_general_options</code> created); the first credentials save turns it on</td><td class="where">tests/test-upgrade-routine.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-12</td><td>A site with credentials but no <code>pixelflow_general_options</code> is upgraded</td><td>The option is created with <code>enabled_decided = 1</code>; a logged-out owner sees the settings panel instead of the login screen</td><td class="where">tests/test-upgrade-routine.php · e2e/tests/auto-activation.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-13</td><td>The upgrade routine on later admin requests</td><td><code>pixelflow_db_version</code> is stored and the 1.3.0 step does not run again</td><td class="where">tests/test-upgrade-routine.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-14</td><td>A connected owner with a pixel opens the settings page with &ldquo;Activate PixelFlow&rdquo; off</td><td>The warning &ldquo;PixelFlow is not active &mdash; your site is not sending any events&rdquo; and its &ldquo;Activate PixelFlow&rdquo; button are shown; the button turns it on, records the decision, and the warning goes without a reload</td><td class="where">app/source/src/features/settings/components/ActivatePixelflow.test.tsx · app/source/src/features/home/not-active-warning.test.tsx</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-15</td><td>The settings page before the owner connects a PixelFlow account</td><td>No warning</td><td class="where">app/source/src/features/home/not-active-warning.test.tsx · e2e/tests/not-active-warning.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-16</td><td>A connected owner whose site has no pixel</td><td>No warning</td><td class="where">app/source/src/features/home/not-active-warning.test.tsx</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-17</td><td>A connected owner with a pixel and &ldquo;Activate PixelFlow&rdquo; on</td><td>No warning</td><td class="where">app/source/src/features/settings/components/ActivatePixelflow.test.tsx</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-18</td><td>A fresh site&rsquo;s first page load, where the automatic save turns &ldquo;Activate PixelFlow&rdquo; on</td><td>The warning is never rendered during that load</td><td class="where">app/source/src/features/home/not-active-warning.test.tsx</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-19</td><td>The first automatic save fails, finds no API key, or does not find the site, with &ldquo;Activate PixelFlow&rdquo; off</td><td>The warning appears once the attempt has ended, not before</td><td class="where">app/source/src/features/home/not-active-warning.test.tsx</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-20</td><td>&ldquo;Regenerate script&rdquo; with a pixel</td><td>The credentials are stored again, no remove request is sent, the success notification is shown</td><td class="where">app/source/src/features/home/not-active-warning.test.tsx</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-21</td><td>&ldquo;Regenerate script&rdquo; on a site with stored credentials and no pixel</td><td>The page asks to add a pixel first; no request touches the stored credentials, so the script stays printed</td><td class="where">app/source/src/features/home/not-active-warning.test.tsx</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ACT-22</td><td>The &ldquo;Regenerate script&rdquo; button</td><td>Secondary style; the label reads &ldquo;Regenerate script&rdquo; whatever the script state, &ldquo;Regenerating&hellip;&rdquo; while it runs. Not asserted: the secondary style (only the label and the running state are)</td><td class="where">app/source/src/features/settings/components/ActivatePixelflow.test.tsx</td><td><span class="tag partial">Partial</span></td></tr>
+<tr><td class="id">ONB-01</td><td>A newly connected site with WooCommerce and a form plugin, a pixel and &ldquo;Activate PixelFlow&rdquo; on</td><td>The window shows the WooCommerce step, then the forms step naming the active plugins, each with its duplicate-tracking warning</td><td class="where">app/source/src/features/home/tracking-onboarding.test.tsx</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ONB-02</td><td>The owner presses &ldquo;Enable&rdquo; on the WooCommerce step and closes on the forms step</td><td>WooCommerce tracking on, form tracking off; the next visit shows only the forms step</td><td class="where">app/source/src/features/home/tracking-onboarding.test.tsx &middot; tests/test-tracking-onboarding.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ONB-03</td><td>The owner presses &ldquo;Skip&rdquo; on both steps</td><td>Both tracking settings off; the window does not return</td><td class="where">app/source/src/features/home/tracking-onboarding.test.tsx &middot; tests/test-tracking-onboarding.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ONB-04</td><td>A new site with a pixel and &ldquo;Activate PixelFlow&rdquo; off</td><td>No window; it appears without a reload once &ldquo;Activate PixelFlow&rdquo; turns on</td><td class="where">app/source/src/features/home/tracking-onboarding.test.tsx</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ONB-05</td><td>WooCommerce active, and no form plugin active or form tracking already on</td><td>Only the WooCommerce step is shown</td><td class="where">app/source/src/features/home/tracking-onboarding.test.tsx &middot; tests/test-tracking-onboarding.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ONB-06</td><td>Neither WooCommerce nor a supported form plugin is active</td><td>No window</td><td class="where">app/source/src/features/home/tracking-onboarding.test.tsx</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ONB-07</td><td>A connected site with no pixel, Start Setup shown</td><td>The onboarding window is not shown</td><td class="where">app/source/src/features/home/tracking-onboarding.test.tsx</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ONB-08</td><td>A site connected before 1.3.0 is upgraded</td><td>Both steps are recorded as answered, no window, WooCommerce and form tracking keep their values</td><td class="where">tests/test-tracking-onboarding.php &middot; e2e/tests/tracking-onboarding.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ONB-09</td><td>Tracking turned on from the WooCommerce or Form Settings tab</td><td>The matching step is recorded as answered and is never shown. Asserted on the stored settings (the save path); the tabs&rsquo; toggles themselves are not driven</td><td class="where">tests/test-tracking-onboarding.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">ONB-10</td><td>The settings page data</td><td><code>active_form_plugins</code> lists the active supported form plugins with their labels, empty when none is active</td><td class="where">tests/test-tracking-onboarding.php &middot; e2e/tests/tracking-onboarding.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
 </tbody>
 </table></div>
 

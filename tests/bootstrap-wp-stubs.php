@@ -141,3 +141,53 @@ function wc_get_product($id)
     // hook past the product lookup registers its own product under this key instead.
     return $GLOBALS['__pf_test_products'][$id] ?? null;
 }
+
+/**
+ * wp_remote_get() stub for a test of an outbound GET (the PixelFlow site configuration): records
+ * the request into $GLOBALS['__pf_http_get'] and returns $GLOBALS['__pf_get_response'] — an
+ * array response, a WP_Error, or a Closure receiving ($url, $args). With nothing scripted it is
+ * an unreachable service (404), never a real network call.
+ */
+if ( ! function_exists('wp_remote_get')) {
+    function wp_remote_get($url, $args = [])
+    {
+        $GLOBALS['__pf_http_get'][] = ['url' => $url, 'args' => $args];
+
+        $scripted = $GLOBALS['__pf_get_response'] ?? null;
+        if ($scripted instanceof Closure) {
+            return $scripted($url, $args);
+        }
+
+        return $scripted ?? ['response' => ['code' => 404, 'message' => 'Not Found'], 'body' => ''];
+    }
+}
+
+/**
+ * Companions of wp_remote_get() for the site configuration client, which every consent gate reaches
+ * once a hold or a denial would block an event. Declared only when the test file has not, because
+ * the form and site-consent-mode suites declare their own.
+ */
+if ( ! function_exists('wp_remote_retrieve_response_code')) {
+    function wp_remote_retrieve_response_code($response)
+    {
+        return is_array($response) ? ($response['response']['code'] ?? '') : '';
+    }
+}
+
+if ( ! function_exists('wp_remote_retrieve_body')) {
+    function wp_remote_retrieve_body($response)
+    {
+        return is_array($response) ? ($response['body'] ?? '') : '';
+    }
+}
+
+/**
+ * get_option() over $GLOBALS['__pf_options'] for the suites that run a gate without an options
+ * store of their own: with no stored credentials the site configuration client asks nothing.
+ */
+if ( ! function_exists('get_option')) {
+    function get_option($option, $default = false)
+    {
+        return array_key_exists($option, $GLOBALS['__pf_options'] ?? []) ? $GLOBALS['__pf_options'][$option] : $default;
+    }
+}

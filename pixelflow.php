@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: PixelFlow – Meta & TikTok Pixel + Conversions API for WooCommerce
- * Description: Facebook Pixel & TikTok Pixel with server-side Conversions API (CAPI) for WooCommerce & WordPress. Auto-tracks sales & forms. No code, no GTM.
- * Version: 1.2.3
+ * Plugin Name: PixelFlow: Server Side Ad Tracking for WooCommerce
+ * Description: Server-side ad tracking for WooCommerce. Send sales to Meta, Google Ads, TikTok, Reddit, Snapchat, ChatGPT Ads, Pinterest and more. No code, no GTM.
+ * Version: 1.3.0
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: PixelFlow Team
@@ -19,7 +19,7 @@ if ( ! defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('PIXELFLOW_VERSION', '1.2.3');
+define('PIXELFLOW_VERSION', '1.3.0');
 define('PIXELFLOW_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('PIXELFLOW_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('PIXELFLOW_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -66,6 +66,9 @@ class PixelFlow
         add_action('admin_menu', array($this, 'add_admin_menu'));
         add_action('admin_init', array($this, 'register_settings'));
         add_action('admin_init', array($this, 'migrate_product_id_format'));
+        // After migrate_product_id_format(): the 1.3.0 step rewrites the stored options through the
+        // sanitizer, which would otherwise fill in woo_product_id_format before the migration reads it.
+        add_action('admin_init', array($this, 'maybe_upgrade'));
         add_action('admin_init', array($this, 'handle_disable_debug_action'));
         add_action('admin_notices', array($this, 'display_debug_notice'));
         add_action('admin_notices', array($this, 'display_unconfigured_notice'));
@@ -129,6 +132,7 @@ class PixelFlow
                 'nonce'                 => wp_create_nonce('pixelflow_settings_nonce'),
                 'ajax_url'              => admin_url('admin-ajax.php'),
                 'is_woocommerce_active' => PixelFlow_WooCommerce_Integration::is_woocommerce_active(),
+                'active_form_plugins'   => $this->get_active_form_plugins(),
                 'woo_debug_log_url'     => $this->get_debug_log_url(),
                 // PixelFlow service addresses of this build; the admin bundle carries none.
                 'config'                => array(
@@ -153,17 +157,30 @@ class PixelFlow
             wp_register_style($script_key, $css_url, array(), $css_version);
             wp_enqueue_style($script_key);
 
-            // Register and enqueue script as ES module
-            wp_enqueue_script_module($script_key, $js_url, array(), $js_version);
-            // Mark as module (WP >= 6.3 supports 'type' data)
-            wp_script_add_data($script_key, 'type', 'module');
+            // Classic footer script on the React that WordPress ships. The footer keeps it after
+            // the #pixelflowroot markup; no react-jsx-runtime dependency, WordPress 6.5 lacks it.
+            wp_register_script($script_key, $js_url, array('react', 'react-dom'), $js_version, array('in_footer' => true));
 
             // Provide settings before the script executes
-            wp_register_script($script_key, '', array(), PIXELFLOW_VERSION, array('in_footer' => false));
             $inline = 'window.pixelflowSettings = ' . wp_json_encode($settings) . ';';
             wp_add_inline_script($script_key, $inline, 'before');
             wp_enqueue_script($script_key);
         }
+    }
+
+    /**
+     * Active supported form plugins for the settings page, as a plain list of { id, label }.
+     *
+     * @return array<int, array{id: string, label: string}>
+     */
+    private function get_active_form_plugins(): array
+    {
+        $plugins = array();
+        foreach (pixelflow_active_form_adapters() as $adapter) {
+            $plugins[] = array('id' => $adapter->id(), 'label' => $adapter->label());
+        }
+
+        return $plugins;
     }
 
     /**
@@ -206,6 +223,73 @@ class PixelFlow
     }
 
     /**
+     * Upgrade steps by the plugin version that introduced them. A step must be guarded by the
+     * data it changes, so that running it again changes nothing.
+     */
+    private const UPGRADE_STEPS = array(
+        '1.3.0' => 'upgrade_to_1_3_0',
+    );
+
+    /**
+     * Run the upgrade steps newer than the stored version, then store the plugin version.
+     *
+     * Runs on admin_init, which admin-ajax also fires, so a step finishes before the first AJAX
+     * save after an update. A step is not capped at PIXELFLOW_VERSION.
+     */
+    public function maybe_upgrade()
+    {
+        $stored = get_option('pixelflow_db_version', '0');
+        $stored = is_string($stored) && $stored !== '' ? $stored : '0';
+
+        if (version_compare($stored, PIXELFLOW_VERSION, '>=')) {
+            return;
+        }
+
+        foreach (self::UPGRADE_STEPS as $version => $step) {
+            if (version_compare($version, $stored, '>')) {
+                $this->$step();
+            }
+        }
+
+        update_option('pixelflow_db_version', PIXELFLOW_VERSION);
+    }
+
+    /**
+     * 1.3.0: a site that already has credentials keeps its "Activate PixelFlow" value, recorded as
+     * decided, and does not get the onboarding window: both of its steps are recorded as answered
+     * (WooCommerce and form tracking keep their values). Without credentials nothing is written: a
+     * non-empty pixelflow_general_options marks the site configured, so a fresh install must not
+     * get one.
+     */
+    private function upgrade_to_1_3_0()
+    {
+        if ( ! $this->has_stored_credentials()) {
+            return;
+        }
+
+        $stored = get_option('pixelflow_general_options', array());
+        $stored = is_array($stored) ? $stored : array();
+        if ( ! empty($stored['enabled_decided'])) {
+            return;
+        }
+
+        $stored['enabled_decided']           = 1;
+        $stored['onboarding_woo_answered']   = 1;
+        $stored['onboarding_forms_answered'] = 1;
+        update_option('pixelflow_general_options', $this->sanitize_general_options($stored));
+    }
+
+    /**
+     * Whether both tracking credentials are stored (the test display_unconfigured_notice() uses).
+     */
+    private function has_stored_credentials()
+    {
+        $params = get_option('pixelflow_script_params', array());
+
+        return is_array($params) && ! empty($params['siteExternalId']) && ! empty($params['apiKey']);
+    }
+
+    /**
      * Sanitize options
      */
     /**
@@ -239,6 +323,35 @@ class PixelFlow
             $sanitized[$option] = isset($input[$option]) && $input[$option] ? 1 : 0;
         }
 
+        $stored        = get_option('pixelflow_general_options', array());
+        $stored        = is_array($stored) ? $stored : array();
+        $was_decided   = ! empty($stored['enabled_decided']);
+        $knows_decided = ! empty($input['enabled_decided']);
+
+        // Whether "Activate PixelFlow" was decided stays 1 once stored, whatever the request carries.
+        $sanitized['enabled_decided'] = ($was_decided || $knows_decided) ? 1 : 0;
+
+        // The onboarding answers stay 1 once stored, and turning tracking on answers its step, so
+        // a step whose tracking is on is never shown, whichever tab turned it on. The second pass
+        // WordPress makes sees the same answers in its input.
+        $sanitized['onboarding_woo_answered'] = (
+            ! empty($stored['onboarding_woo_answered'])
+            || ! empty($input['onboarding_woo_answered'])
+            || $sanitized['woo_enabled'] === 1
+        ) ? 1 : 0;
+        $sanitized['onboarding_forms_answered'] = (
+            ! empty($stored['onboarding_forms_answered'])
+            || ! empty($input['onboarding_forms_answered'])
+            || $sanitized['forms_enabled'] === 1
+        ) ? 1 : 0;
+
+        // After the decision only a request that knows about it changes `enabled`; a page copy
+        // loaded before the decision (another tab) must not switch the site off. The second pass
+        // WordPress makes inside update_option() sees enabled_decided = 1 and the same `enabled`.
+        if ($was_decided && ! $knows_decided) {
+            $sanitized['enabled'] = ! empty($stored['enabled']) ? 1 : 0;
+        }
+
         // Sanitize excluded_user_roles (array of role keys)
         if (isset($input['excluded_user_roles'])) {
             if ( ! is_array($input['excluded_user_roles'])) {
@@ -263,10 +376,9 @@ class PixelFlow
             ? $input['woo_product_id_format']
             : 'product_id';
 
-        $stored = get_option('pixelflow_general_options', array());
         $sanitized += pixelflow_sanitize_first_purchase_options(
             is_array($input) ? $input : array(),
-            is_array($stored) ? $stored : array()
+            $stored
         );
 
         return $sanitized;
@@ -793,12 +905,38 @@ class PixelFlow
             'cdnUrl'         => esc_url_raw($params['cdnUrl']),
         );
 
+        // The first storing of the credentials turns "Activate PixelFlow" on, unless it was decided
+        // already. Read the stored credentials before they are overwritten.
+        $had_credentials = $this->has_stored_credentials();
+        $stored_general  = get_option('pixelflow_general_options', array());
+        $stored_general  = is_array($stored_general) ? $stored_general : array();
+        $activate        = ! $had_credentials
+            && empty($stored_general['enabled_decided'])
+            && $sanitized_params['siteExternalId'] !== ''
+            && $sanitized_params['apiKey'] !== '';
+
+        // The kept Consent mode answer belongs to the credentials it was read with.
+        $stored_params = get_option('pixelflow_script_params', array());
+        if (is_array($stored_params) && isset($stored_params['siteExternalId'])) {
+            pixelflow_forget_site_config((string) $stored_params['siteExternalId']);
+        }
+        pixelflow_forget_site_config($sanitized_params['siteExternalId']);
+
         // Save parameters to database option
         update_option('pixelflow_script_params', $sanitized_params);
 
-        wp_send_json_success(array(
+        $response = array(
             'message' => __('Script parameters saved successfully', 'pixelflow'),
-        ));
+        );
+
+        if ($activate) {
+            $stored_general['enabled']         = 1;
+            $stored_general['enabled_decided'] = 1;
+            update_option('pixelflow_general_options', $this->sanitize_general_options($stored_general));
+            $response['activated'] = true;
+        }
+
+        wp_send_json_success($response);
     }
 
     /**

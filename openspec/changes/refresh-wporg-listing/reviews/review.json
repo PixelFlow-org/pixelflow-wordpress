@@ -1,0 +1,358 @@
+{
+  "schemaVersion": 1,
+  "change": "refresh-wporg-listing",
+  "branch": "feat/onboarding-kit",
+  "runs": [
+    {
+      "reviewedAt": "2026-12-01T13:07:30Z",
+      "commit": "7887a5a",
+      "pr": null,
+      "phase": "pr",
+      "verdict": "PASS",
+      "focuses": [
+        {
+          "focus": "architecture",
+          "skill": "architecture-review",
+          "verdict": "approved",
+          "summary": "Docs and images only; no code, routes, types or infra touched. design.md Decisions verified against commit 12e8339: Stable tag stays 1.3.0 (readme.txt:7); the == Changelog == section of readme.txt and the ## Changelog section of README.md are byte-identical to the parent commit; Installation step 4 (readme.txt:146, README.md:138) matches the ADDED scenario wording, and the labels it and steps 2/6 name exist in 1.3.0 (Activate PixelFlow switch/button in ActivatePixelflow, Start Free Trial / Log In in the built settings bundle app/dist/index.js from @pixelflow-org/plugin-ui, Form Settings / WooCommerce Settings / Advanced Settings tabs); readme title equals pixelflow.php Plugin Name (line 3) and the short description equals the Description header (line 4, 148 chars, under the 150 limit); .wordpress-org holds screenshot-1..11.png (1600x1200), no screenshot-12, icon.svg kept, banners 772x250 and 1544x500; 11 captions. The GitHub source link required by the main spec is still present. Auto-activation and the not-active warning the new step 4 describes are implemented on this branch (add-auto-activation, add-not-active-warning: all tasks ticked). Note for the business focus, not an architecture finding: Installation step 5 (readme.txt:147, README.md:139, brief text) says 'WooCommerce events start sending automatically', but in 1.3.0 Woo events also need woo_enabled (pixelflow.php:444), which defaults off and is switched on through the add-onboarding-tracking-window 'Enable' step; the proposal keeps brief claims as a non-goal, so this is for the business reviewer to weigh.",
+          "groups": [
+            {
+              "title": "Design Fidelity",
+              "items": [
+                {
+                  "id": "architecture.fidelity.data-model",
+                  "label": "Schema matches design.md Data Model",
+                  "status": "not-applicable",
+                  "naReason": "docs and images only; design.md has no Data Model section and no storage changes"
+                },
+                {
+                  "id": "architecture.fidelity.api-contracts",
+                  "label": "API endpoints/shapes match design.md API Contracts",
+                  "status": "not-applicable",
+                  "naReason": "no API surface changed; new_public_api false"
+                },
+                {
+                  "id": "architecture.fidelity.ai-contracts",
+                  "label": "FastAPI/Pydantic match design.md",
+                  "status": "not-applicable",
+                  "naReason": "no AI service in this change"
+                },
+                {
+                  "id": "architecture.fidelity.frontend-components",
+                  "label": "Component names/locations match design.md Frontend Components",
+                  "status": "not-applicable",
+                  "naReason": "no frontend code changed; frontend_layer false"
+                },
+                {
+                  "id": "architecture.fidelity.infra",
+                  "label": "Docker/Terraform match design.md",
+                  "status": "not-applicable",
+                  "naReason": "no infra; infra_changes false (build_plugin.sh / publish_plugin.sh untouched)"
+                },
+                {
+                  "id": "architecture.reuse.annotations",
+                  "label": "Reuses named in design.md honored \u2014 no silent reimplementation",
+                  "status": "not-applicable",
+                  "naReason": "design.md names no function to reuse"
+                }
+              ]
+            },
+            {
+              "title": "Cross-Feature Collisions",
+              "items": [
+                {
+                  "id": "architecture.collision.routes",
+                  "label": "No duplicate route paths",
+                  "status": "not-applicable",
+                  "naReason": "no routes or REST endpoints changed"
+                },
+                {
+                  "id": "architecture.collision.data-model",
+                  "label": "No duplicate Prisma models",
+                  "status": "not-applicable",
+                  "naReason": "wp-plugin stack, no Prisma; no data model changed"
+                },
+                {
+                  "id": "architecture.collision.terraform",
+                  "label": "No duplicate Terraform resources",
+                  "status": "not-applicable",
+                  "naReason": "no infra"
+                },
+                {
+                  "id": "architecture.collision.types",
+                  "label": "No duplicate type/interface definitions",
+                  "status": "not-applicable",
+                  "naReason": "no TypeScript or PHP types changed"
+                },
+                {
+                  "id": "architecture.collision.blast-radius",
+                  "label": "No undocumented blast-radius file touches",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "openspec/changes/refresh-wporg-listing/handoff.json",
+                      "message": "Changed in 12e8339 but not listed in its own files_modified; it is the change's pipeline state, not a shared contract. Every other diff file matches files_created/files_modified. The 1.3.0 changelog line shared with remove-pf-loc-location (task 1.4) and add-onboarding-tracking-window (task 4.1) is unchanged by this commit.",
+                      "fix": "None required."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Layer Separation",
+              "items": [
+                {
+                  "id": "architecture.layers.backend-no-http",
+                  "label": "No req./res. in src/api/services/",
+                  "status": "not-applicable",
+                  "naReason": "only the pixelflow.php header comment changed; no backend logic"
+                },
+                {
+                  "id": "architecture.layers.frontend-no-logic",
+                  "label": "No business logic in components",
+                  "status": "not-applicable",
+                  "naReason": "no frontend code changed"
+                },
+                {
+                  "id": "architecture.layers.ai-nodes-pure",
+                  "label": "LangGraph nodes have no DB/HTTP side effects",
+                  "status": "not-applicable",
+                  "naReason": "no AI service"
+                }
+              ]
+            },
+            {
+              "title": "Type Safety",
+              "items": [
+                {
+                  "id": "architecture.types.tsc-noemit",
+                  "label": "tsc --noEmit \u2014 zero errors",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Code Quality",
+              "items": [
+                {
+                  "id": "architecture.quality.function-length",
+                  "label": "No functions over ~50 lines",
+                  "status": "not-applicable",
+                  "naReason": "no functions added or changed"
+                },
+                {
+                  "id": "architecture.quality.tech-debt",
+                  "label": "No TODO/FIXME/console.log/commented-out code",
+                  "status": "pass"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "focus": "business",
+          "skill": "business-acceptance-check",
+          "verdict": "approved",
+          "summary": "3/3 scenarios verified by command (11 screenshots vs 11 captions, names identical, Installation labels exist in 1.3.0 UI); source link and both banners present; coverage rows INTENTIONALLY-NOT-COVERED by design.",
+          "groups": [
+            {
+              "title": "Assumptions",
+              "items": [
+                {
+                  "id": "business.assumptions.valid",
+                  "label": "All ## Assumptions still valid given the code",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Acceptance Criteria",
+              "items": [
+                {
+                  "id": "business.scenario.1",
+                  "label": "wordpress-org-listing/Every screenshot has exactly one caption/Captions and files match",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.2",
+                  "label": "wordpress-org-listing/The display name matches across readme and plugin header/Names agree",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.3",
+                  "label": "wordpress-org-listing/Installation steps name only controls the shipped settings page has/No step names a removed button",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Reachability",
+              "items": [
+                {
+                  "id": "business.reachability.ui",
+                  "label": "UI route returns 200",
+                  "status": "not-applicable",
+                  "naReason": "listing text and images only; no UI change"
+                },
+                {
+                  "id": "business.reachability.api",
+                  "label": "API route returns 200/401 (not 404/500)",
+                  "status": "not-applicable",
+                  "naReason": "no API"
+                },
+                {
+                  "id": "business.reachability.flag-on-off",
+                  "label": "Feature reachable with flag ON and OFF",
+                  "status": "not-applicable",
+                  "naReason": "feature_flag: false"
+                }
+              ]
+            },
+            {
+              "title": "Story Closure",
+              "items": [
+                {
+                  "id": "business.closure.acs-met",
+                  "label": "All acceptance criteria met",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.closure.assumptions-reviewed",
+                  "label": "Assumptions reviewed and valid",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Change Closure",
+              "items": [
+                {
+                  "id": "business.closure.no-blockers",
+                  "label": "No open blockers[] in handoff.json",
+                  "status": "pass"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "focus": "security",
+          "skill": "security-review",
+          "verdict": "approved",
+          "summary": "Docs/images-only change. No secrets, header comment is inert, external-services disclosure names the PixelFlow domains the plugin contacts. 1 INFO.",
+          "groups": [
+            {
+              "title": "OWASP Top 10",
+              "items": [
+                {
+                  "id": "security.owasp.a01-access-control",
+                  "label": "Auth middleware applied on every route",
+                  "status": "not-applicable",
+                  "naReason": "No code or routes changed; docs, header comment lines and PNGs only"
+                },
+                {
+                  "id": "security.owasp.a02-crypto",
+                  "label": "bcrypt \u2265 12, explicit JWT algorithm, secrets in env",
+                  "status": "not-applicable",
+                  "naReason": "No code changed"
+                },
+                {
+                  "id": "security.owasp.a03-injection",
+                  "label": "No raw SQL interpolation / shell=True",
+                  "status": "not-applicable",
+                  "naReason": "No code changed"
+                },
+                {
+                  "id": "security.owasp.a07-auth",
+                  "label": "Token rotation, short expiry, login rate-limit",
+                  "status": "not-applicable",
+                  "naReason": "No code changed"
+                }
+              ]
+            },
+            {
+              "title": "Secret Scanning",
+              "items": [
+                {
+                  "id": "security.secrets.scan",
+                  "label": "No hardcoded secrets (only process.env / os.environ)",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "AI Security",
+              "items": [
+                {
+                  "id": "security.ai.prompt-injection",
+                  "label": "User input not interpolated into the system prompt",
+                  "status": "not-applicable",
+                  "naReason": "No AI service"
+                },
+                {
+                  "id": "security.ai.output-safety",
+                  "label": "No dynamic eval of LLM output; HTML sanitised; schema-validated",
+                  "status": "not-applicable",
+                  "naReason": "No AI service"
+                },
+                {
+                  "id": "security.ai.rate-limiting",
+                  "label": "AI endpoints have rate-limiting middleware",
+                  "status": "not-applicable",
+                  "naReason": "No AI service"
+                }
+              ]
+            },
+            {
+              "title": "Dependency Audit",
+              "items": [
+                {
+                  "id": "security.deps.npm-audit",
+                  "label": "No HIGH/CRITICAL npm audit findings",
+                  "status": "not-applicable",
+                  "naReason": "No dependency manifest changed"
+                },
+                {
+                  "id": "security.deps.python-audit",
+                  "label": "No HIGH/CRITICAL pip-audit/safety findings",
+                  "status": "not-applicable",
+                  "naReason": "No Python"
+                }
+              ]
+            },
+            {
+              "title": "Listing baseline (change-specific)",
+              "items": [
+                {
+                  "id": "security.listing.links",
+                  "label": "Added links point to expected vendor/PixelFlow policy pages",
+                  "status": "pass"
+                },
+                {
+                  "id": "security.listing.header-inert",
+                  "label": "pixelflow.php header comment change does not affect execution",
+                  "status": "pass"
+                },
+                {
+                  "id": "security.listing.external-services",
+                  "label": "readme discloses external services and data sent",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/config.php",
+                      "line": 10,
+                      "message": "Checked-in config points api_url/ui_url/cdn_url at staging hosts (staging-api.pixelflow.so, dashboard.staging.pixelflow.so); the readme discloses production hosts (pixelflow.so, dashboard.pixelflow.so, api.pixelflow.so). Pre-existing and outside this diff; presumably replaced at build.",
+                      "fix": "Confirm the release build overwrites includes/config.php with production hosts so the disclosure matches shipped behaviour."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

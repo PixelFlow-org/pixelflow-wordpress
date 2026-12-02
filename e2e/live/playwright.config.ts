@@ -84,5 +84,20 @@ export default defineConfig({
       testIgnore: [/deploy\.spec\.ts/, /auth\.setup\.ts/],
       dependencies: ['setup'],
     },
+    {
+      // Demo videos for the PixelFlow team: captions and highlights are drawn into the page
+      // (demo/overlay.ts), scripts/demo.sh stitches the clips into one mp4.
+      name: 'demo',
+      testDir: './demo',
+      testMatch: /\.demo\.ts$/,
+      dependencies: ['setup'],
+      use: {
+        video: { mode: 'on', size: { width: 1280, height: 900 } },
+        launchOptions: {
+          slowMo: 120,
+          ...(BROWSER_PROXY ? { proxy: { server: BROWSER_PROXY } } : {}),
+        },
+      },
+    },
   ],
 });

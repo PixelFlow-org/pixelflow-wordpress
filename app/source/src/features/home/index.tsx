@@ -4,7 +4,7 @@
  */
 
 /** External libraries */
-import { useEffect, useState, useMemo, ReactElement } from 'react';
+import { useCallback, useEffect, useState, useMemo, ReactElement } from 'react';
 
 /** Store */
 import { getApiBaseUrl, getCdnUrl } from '@pixelflow-org/plugin-core';
@@ -29,6 +29,7 @@ import {
   EventsModule,
 } from '@pixelflow-org/plugin-features';
 import StartSetupModal from './components/start-setup-modal';
+import TrackingOnboardingModal from './components/tracking-onboarding-modal';
 
 /** Constants */
 import {
@@ -39,6 +40,9 @@ import {
 /** Utils */
 import { useAuth } from '@pixelflow-org/plugin-features';
 
+/** Utils */
+import { getPendingOnboardingSteps } from '@/features/home/utils/onboarding-steps';
+
 /** Types */
 import { WordPressNavPanelTab } from '@/features/home/types/index';
 
@@ -46,7 +50,6 @@ import { WordPressNavPanelTab } from '@/features/home/types/index';
 import {
   ActivatePixelflow,
   useSaveScriptCodeMutation,
-  useRemoveScriptCodeMutation,
   AdvancedSettings,
   WooCommerceSettings,
 } from '@/features/settings';
@@ -88,6 +91,13 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
   const [errorType, setErrorType] = useState<'warning' | 'error'>('error');
   // Control start setup modal visibility to manage user interactions
   const [openStartSetupModal, setOpenStartSetupModal] = useState<boolean>(false);
+  // True once the page's first automatic credentials save has ended: it stored them, failed, or
+  // stopped for a missing prerequisite. Until then the "not active" warning must not show, or a
+  // site that activates itself would flash it.
+  const [firstAutoSaveEnded, setFirstAutoSaveEnded] = useState<boolean>(false);
+  // True once the owner closed the tracking onboarding window without answering; it stays closed
+  // until the next page load, which shows the unanswered steps again.
+  const [onboardingClosed, setOnboardingClosed] = useState<boolean>(false);
 
   /**
    * Auth things
@@ -122,8 +132,40 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
     adapter,
   });
 
-  // Get settings save function to disable integration on logout
-  const { saveSettings, isWooCommerceActive } = useSettingsContext();
+  // Settings save, also used to save before logout
+  const {
+    saveSettings,
+    isWooCommerceActive,
+    updateGeneralOption,
+    generalOptions,
+    activeFormPlugins,
+  } = useSettingsContext();
+
+  const closeOnboarding = useCallback((): void => setOnboardingClosed(true), []);
+  // Reads the settings copy, so the window appears without a reload once "Activate PixelFlow"
+  // turns on, and never alongside the Start Setup window (no pixel) or the "not active" warning
+  // (which needs "Activate PixelFlow" off).
+  const showOnboarding =
+    Boolean(user) &&
+    (pixels?.length ?? 0) > 0 &&
+    generalOptions.enabled === 1 &&
+    !openStartSetupModal &&
+    !onboardingClosed &&
+    getPendingOnboardingSteps(generalOptions, isWooCommerceActive, activeFormPlugins).length > 0;
+
+  /**
+   * Mirror an automatic activation in the page's settings copy
+   * @description The server turned "Activate PixelFlow" on while storing the credentials.
+   * Only those two keys change, so unsaved edits elsewhere survive and the next full save
+   * carries `enabled = 1`.
+   * @param activated - Whether the credentials save activated PixelFlow
+   */
+  const applyActivation = (activated: boolean): void => {
+    if (activated) {
+      updateGeneralOption('enabled', 1);
+      updateGeneralOption('enabled_decided', 1);
+    }
+  };
 
   useEffect(() => {
     if (user) {
@@ -150,17 +192,15 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
 
   // RTK mutations for script management
   const [saveScriptCode] = useSaveScriptCodeMutation();
-  const [removeScriptCode] = useRemoveScriptCodeMutation();
 
   const logoutHandler = async () => {
     try {
-      // Disable PixelFlow integration before logout
-      // Use override to ensure the value is set immediately without waiting for state update
+      // Save the current settings before logging out. This does not change "Activate PixelFlow".
       await saveSettings();
 
-      console.log('[PixelFlow] Integration disabled on logout');
+      console.log('[PixelFlow] Settings saved before logout');
     } catch (error) {
-      console.error('[PixelFlow] Failed to disable integration:', error);
+      console.error('[PixelFlow] Failed to save settings before logout:', error);
     } finally {
       // Proceed with logout regardless of settings update result
       handleLogout().then(() => {
@@ -196,20 +236,25 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
         if (!apiKey) {
           console.log('[PixelFlow] Waiting for API key...');
           setIsGeneratingScript(false);
+          setFirstAutoSaveEnded(true);
           return;
         }
 
         // Save script parameters to WordPress database using RTK mutation
-        await saveScriptCode({
+        const { activated } = await saveScriptCode({
           siteExternalId,
           apiKey,
           apiEndpoint: `${getApiBaseUrl()}/event`,
           cdnUrl: getCdnUrl(),
         }).unwrap();
+        applyActivation(activated);
+        // After applyActivation, in the same handler: the toggle is already on when this flips.
+        setFirstAutoSaveEnded(true);
 
         console.log('[PixelFlow] Tracking script saved successfully. Use settings to enable.');
       } catch (error) {
         console.error('[PixelFlow] Failed to generate/save tracking script:', error);
+        setFirstAutoSaveEnded(true);
       } finally {
         setIsGeneratingScript(false);
       }
@@ -254,6 +299,9 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
         if (site.currency) {
           setSelectedCurrency(site.currency);
         }
+      } else {
+        // The site is not in the owner's account: the automatic save can never run
+        setFirstAutoSaveEnded(true);
       }
     }
   }, [user, siteExternalId]);
@@ -297,9 +345,7 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
    */
   const onRegenerateScript = async (): Promise<boolean> => {
     try {
-      // Clear existing script first
       setError('');
-      await removeScriptCode().unwrap();
 
       // Validate API key availability
       const apiKey = await getHashedApiKey();
@@ -333,12 +379,13 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
       }
 
       // Save script parameters to WordPress database using RTK mutation
-      await saveScriptCode({
+      const { activated } = await saveScriptCode({
         siteExternalId,
         apiKey,
         apiEndpoint: `${getApiBaseUrl()}/event`,
         cdnUrl: getCdnUrl(),
       }).unwrap();
+      applyActivation(activated);
 
       adapter.showNotification('Tracking script regenerated successfully', 'success');
       return true;
@@ -391,7 +438,11 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
         <TopControls handleLogout={logoutHandler} user={user} />
       </nav>
       {error && <Notification message={error} type={errorType} />}
-      <ActivatePixelflow onRegenerateScript={onRegenerateScript} user={user} />
+      <ActivatePixelflow
+        onRegenerateScript={onRegenerateScript}
+        user={user}
+        showNotActiveWarning={Boolean(user) && (pixels?.length ?? 0) > 0 && firstAutoSaveEnded}
+      />
       <NavPanel
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -460,6 +511,7 @@ const Home = ({ adapter }: HomeProps): ReactElement => {
       {siteId && user && !arePixelsLoading && (
         <StartSetupModal open={openStartSetupModal} onOpenChange={onStartSetupOpenChange} />
       )}
+      {showOnboarding && <TrackingOnboardingModal onClose={closeOnboarding} />}
     </div>
   );
 };

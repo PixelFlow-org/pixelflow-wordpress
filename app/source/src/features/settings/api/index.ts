@@ -122,7 +122,7 @@ const wordpressSettingsApi = authApi.injectEndpoints({
      * PHP will generate the script from these params when needed
      */
     saveScriptCode: builder.mutation<
-      { message: string },
+      { message: string; activated: boolean },
       {
         siteExternalId: string;
         apiKey: string;
@@ -133,13 +133,13 @@ const wordpressSettingsApi = authApi.injectEndpoints({
       queryFn: async (params) => {
         try {
           // Save params only - PHP generates script from params
-          await wordpressAdapter.saveParams(
+          const { activated } = await wordpressAdapter.saveParams(
             params.siteExternalId,
             params.apiKey,
             params.apiEndpoint,
             params.cdnUrl
           );
-          return { data: { message: 'Script parameters saved successfully' } };
+          return { data: { message: 'Script parameters saved successfully', activated } };
         } catch (error) {
           return {
             error: {
@@ -185,26 +185,6 @@ const wordpressSettingsApi = authApi.injectEndpoints({
       },
     }),
 
-    /**
-     * Remove tracking script code
-     * @description Deletes the stored tracking script from WordPress database via adapter
-     */
-    removeScriptCode: builder.mutation<{ message: string }, void>({
-      queryFn: async () => {
-        try {
-          await wordpressAdapter.removeScript();
-          return { data: { message: 'Script removed successfully' } };
-        } catch (error) {
-          return {
-            error: {
-              status: 'FETCH_ERROR',
-              error: error instanceof Error ? error.message : 'Failed to remove script code',
-            } as FetchBaseQueryError,
-          };
-        }
-      },
-    }),
-
     getDebugLog: builder.query<{ content: string; message?: string }, void>({
       queryFn: async () => {
         try {
@@ -242,7 +222,6 @@ const wordpressSettingsApi = authApi.injectEndpoints({
 export const {
   useSaveSettingsMutation,
   useSaveScriptCodeMutation,
-  useRemoveScriptCodeMutation,
   useClearDebugLogMutation,
   useLazyGetDebugLogQuery,
 } = wordpressSettingsApi;

@@ -1,0 +1,139 @@
+name: sdlc-kit
+version: 1
+description: sdlc-kit workflow - proposal (+flags) → specs → design → test-plan → tasks, applied by the kit's agent pipeline
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: Why the change is needed, what changes, which capabilities, and the AI-SDLC flags
+    template: proposal.md
+    instruction: |
+      Invoke `Skill("sdlc-kit:planner-workflow")` and follow it to write this
+      artifact. It reads existing specs and active changes, checks collisions,
+      interviews the user one question at a time (`sdlc-kit:grill-me`), sets the
+      `## Flags` block (`sdlc-kit:spec-flags`), and creates the change's
+      `handoff.json`. Nothing is written before the interview returns.
+
+      Sections:
+      - **Why**: 1-2 sentences on the problem or opportunity.
+      - **What Changes**: bullet list; mark breaking changes with **BREAKING**.
+      - **Capabilities**: New Capabilities (each becomes `specs/<name>/spec.md`,
+        kebab-case) and Modified Capabilities (existing names from
+        `openspec/specs/`, only when requirement-level behaviour changes).
+      - **Non-Goals**: what this change explicitly does not do.
+      - **Impact**: affected code, APIs, dependencies, systems.
+      - **Flags**: the fenced `yaml` block from the template, every key present.
+
+      Every change must declare at least one capability or set
+      `skip_specs: true` in `.openspec.yaml` (pure refactor, tooling, docs).
+      Do not invent a requirement just to satisfy validation.
+    requires: []
+
+  - id: specs
+    generates: "specs/**/*.md"
+    description: Delta specifications - the behaviour contract of the change
+    template: spec.md
+    instruction: |
+      Invoke `Skill("sdlc-kit:spec-writing")` and follow it. The rules below are
+      the format `openspec validate` enforces; the skill adds the quality bar.
+
+      Create one spec file per capability listed in the proposal:
+      - New capability: `specs/<capability>/spec.md`, starting with `## Purpose`
+        (one or two sentences, 50+ characters).
+      - Modified capability: same folder name as `openspec/specs/<capability>/`,
+        no `## Purpose`.
+
+      Delta operations (`##` headers): ADDED Requirements, MODIFIED Requirements
+      (copy the ENTIRE existing requirement block, header text identical, then
+      edit), REMOVED Requirements (with **Reason** and **Migration**), RENAMED
+      Requirements (FROM:/TO:).
+
+      Format:
+      - `### Requirement: <name>` followed by normative text using SHALL/MUST.
+      - Every requirement has at least one `#### Scenario: <name>` (exactly four
+        hashes) with `- **WHEN**` / `- **THEN**` bullets (`- **GIVEN**` and
+        `- **AND**` allowed).
+      - Scenarios are the verifiable unit of the kit: every scenario gets a
+        row in test-plan.md and is delivered by at least one task.
+      - No class/function names, library choices or implementation steps.
+    requires:
+      - proposal
+
+  - id: design
+    generates: design.md
+    description: How the change is built - decisions, contracts per scope, stack
+    template: design.md
+    instruction: |
+      Invoke `Skill("sdlc-kit:tech-designer-workflow")` and follow it. It
+      explores the code, interviews the user on the technical choices
+      (`sdlc-kit:grill-me`, skipping what the planner already asked), and writes
+      this artifact per `sdlc-kit:tech-design-writing`.
+
+      Required:
+      - **Stack** table: one row per scope in play with its stack token
+        (engineers load their standards from it).
+      - Every scope-specific section header carries its scope marker:
+        `(scope: backend)`, `(scope: frontend)`, `(scope: mobile)`, `(scope: infra)`.
+      - API contracts with request/response and error shapes when
+        `new_public_api: true`; data model and migration strategy when the
+        schema changes.
+      - **Open Questions** must be empty before tasks are written: resolve
+        anything that would change specs, approach or task breakdown with
+        the user.
+
+      Keep it under the line budget in `.claude/ai-sdlc.json`
+      (`tech_design_decomposition_threshold`); if it would exceed it, stop and
+      propose splitting the change.
+    requires:
+      - proposal
+
+  - id: test-plan
+    generates: test-plan.md
+    description: How every scenario is verified - layers, coverage matrix, mocks
+    template: test-plan.md
+    instruction: |
+      Invoke `Skill("sdlc-kit:test-plan-writing")` and follow it.
+
+      The Scenario Coverage Matrix has one row per scenario in this change's
+      delta specs (ADDED and MODIFIED requirements), status `TODO` at this
+      point. Rows are filled during apply: engineers own unit rows, qa-lead
+      owns integration / E2E / smoke / regression rows. When the proposal's
+      `feature_flag: true`, fill the Feature Flag Coverage section.
+    requires:
+      - specs
+      - design
+
+  - id: tasks
+    generates: tasks.md
+    description: Implementation checklist, each task owned by one scope
+    template: tasks.md
+    instruction: |
+      Follow `Skill("sdlc-kit:tech-design-writing")` § Tasks.
+
+      **Follow the template exactly.** The apply phase parses the checkbox
+      format; a task not written as `- [ ] X.Y ...` is not tracked.
+
+      Every task line:
+      `- [ ] <group>.<n> [<scope>] <what> — covers: <capability>/<Requirement>`
+      where `<scope>` is one of `backend`, `frontend`, `mobile`, `devops`, `qa`.
+      The scope decides which agent implements the task. Every ADDED or
+      MODIFIED requirement is covered by at least one task. Order by
+      dependency; keep each task small enough for one agent run.
+
+      Check design.md Open Questions first: if any would change what gets
+      built, resolve it with the user before writing tasks.
+    requires:
+      - specs
+      - design
+      - test-plan
+
+apply:
+  requires: [tasks]
+  tracks: tasks.md
+  instruction: |
+    Do not implement the tasks inline in this session. Invoke
+    `Skill("sdlc-kit:apply-workflow")` and follow it: it reads the flags in
+    proposal.md, shows the planned agent run for approval, dispatches
+    engineer / qa-lead / devops-lead per task scope (`sdlc-kit:dispatch-protocol`),
+    runs the tech-lead review fan-out, and ticks `- [x]` in tasks.md as tasks
+    are delivered. Resume a paused or blocked run the same way - the workflow
+    reads the change's handoff.json.

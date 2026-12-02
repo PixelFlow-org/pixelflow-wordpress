@@ -437,6 +437,35 @@ pf_run_customer_data_case(
     $passes
 );
 
+pf_run_customer_data_case(
+    'An order with pf_loc meta and no billing location sends no location',
+    /** @return bool|string */
+    function () {
+        $order = pf_phone_order(413);
+        $order->billing['email']        = 'buyer@example.test';
+        $order->meta['_pf_cookie_pf_loc'] = (string) json_encode([
+            'ct'      => hash('sha256', 'berlin'),
+            'st'      => hash('sha256', 'be'),
+            'zp'      => hash('sha256', '10115'),
+            'country' => hash('sha256', 'de'),
+        ]);
+
+        pf_hooks()->pf_purchase_hook(413);
+
+        $event = pf_last_event();
+        if ($event === null) {
+            return 'no Purchase was sent';
+        }
+        $customer = $event['payload']['eventData']['customerData'] ?? [];
+
+        return array_intersect(['ct', 'st', 'zp', 'country'], array_keys($customer)) === []
+            ? true
+            : 'location came from the saved cookie: ' . $event['body'];
+    },
+    $failures,
+    $passes
+);
+
 // ---------------------------------------------------------------------
 // fbc: order meta first, the buyer's own live cookie second.
 // ---------------------------------------------------------------------

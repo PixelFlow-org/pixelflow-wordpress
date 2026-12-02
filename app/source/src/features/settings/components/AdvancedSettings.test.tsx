@@ -27,6 +27,7 @@ vi.mock('@/features/settings/api', () => ({
 
 const generalOptions: PixelFlowGeneralOptions = {
   enabled: 1,
+  enabled_decided: 1,
   woo_enabled: 1,
   woo_disable_add_to_cart: 0,
   woo_disable_initiate_checkout: 0,
@@ -45,6 +46,8 @@ const generalOptions: PixelFlowGeneralOptions = {
   woo_debug_enabled: 1,
   forms_enabled: 0,
   forms_debug_enabled: 0,
+  onboarding_woo_answered: 1,
+  onboarding_forms_answered: 1,
 };
 
 /** Per-test overrides of the mocked context, reset before each test. */

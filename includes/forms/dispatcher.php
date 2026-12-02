@@ -100,8 +100,17 @@ class PixelFlow_Form_Dispatcher
         $blocked = pixelflow_resolve_blocked_event_reason(
             null,
             null,
-            pixelflow_resolve_bot_detail($ua, pixelflow_request_is_speculative_prefetch(), $config['event'])
+            pixelflow_resolve_bot_detail($ua, pixelflow_request_is_speculative_prefetch(), $config['event']),
+            null,
+            true,
+            null,
+            $bypass_source
         );
+        $log = self::with_site_config_note($log);
+        if ($blocked === null && $bypass_source !== null) {
+            pixelflow_stamp_consent_mode_disabled($payload);
+            $log['notes'][] = self::bypass_note($bypass_source);
+        }
 
         $dedupe_key = self::claim_dedupe($form_key);
         if ($dedupe_key === null) {
@@ -291,10 +300,7 @@ class PixelFlow_Form_Dispatcher
     }
 
     /**
-     * POSTs /event with the sending request's IP, user agent and location cookie.
-     *
-     * Location fills only the keys the form did not provide; it is read here, on the request
-     * that sends, so a held submission flushed after a grant takes it from that request.
+     * POSTs /event with the sending request's IP and user agent.
      *
      * @param array  $payload     Payload
      * @param array  $credentials site_id, api_key and api_url
@@ -311,10 +317,6 @@ class PixelFlow_Form_Dispatcher
 
         if ( ! isset($payload['eventData']['customerData']) || ! is_array($payload['eventData']['customerData'])) {
             $payload['eventData']['customerData'] = [];
-        }
-        $from_cookie = pixelflow_append_location_from_cookie($payload['eventData']['customerData']);
-        if ($from_cookie !== []) {
-            $log['identifiers'] = array_values(array_unique(array_merge((array) ($log['identifiers'] ?? []), $from_cookie)));
         }
         if ($ua !== '') {
             $payload['eventData']['customerData']['client_user_agent'] = $ua;
@@ -422,23 +424,24 @@ class PixelFlow_Form_Dispatcher
             return;
         }
 
-        $disposition = pixelflow_held_events_disposition();
+        $disposition = pixelflow_held_events_disposition(null, null, $bypass_source);
         if ($disposition === 'keep') {
             return;
         }
 
         pixelflow_clear_held_form_events($token);
-        $log = ['hook' => 'held form flush'];
+        $log = self::with_site_config_note(['hook' => 'held form flush']);
 
         foreach ($queue as $recipe) {
             $event_name = (string) $recipe['eventName'];
             if ($disposition === 'send') {
-                self::post_event(
-                    self::rebuild_held_payload($credentials['site_id'], $recipe),
-                    $credentials,
-                    pixelflow_get_client_user_agent(),
-                    $log + ['event' => $event_name, 'client_ip' => self::mask_ip(pixelflow_get_client_ip_address())]
-                );
+                $payload    = self::rebuild_held_payload($credentials['site_id'], $recipe);
+                $recipe_log = $log + ['event' => $event_name, 'client_ip' => self::mask_ip(pixelflow_get_client_ip_address())];
+                if ($bypass_source !== null) {
+                    pixelflow_stamp_consent_mode_disabled($payload);
+                    $recipe_log['notes'][] = self::bypass_note($bypass_source);
+                }
+                self::post_event($payload, $credentials, pixelflow_get_client_user_agent(), $recipe_log);
                 continue;
             }
 
@@ -593,7 +596,7 @@ class PixelFlow_Form_Dispatcher
      *
      * @param string     $outcome Outcome
      * @param string     $reason  What happened
-     * @param array      $log     Context: hook, form_key, event, identifiers, client_ip
+     * @param array      $log     Context: hook, form_key, event, identifiers, client_ip, notes
      * @param array|null $payload  Payload, when one was assembled
      * @param mixed      $response Transport answer for a sent event; the reason otherwise
      * @return string
@@ -618,11 +621,41 @@ class PixelFlow_Form_Dispatcher
         if ($payload !== null) {
             $entry['payload'] = $payload;
         }
+        if ( ! empty($log['notes'])) {
+            $entry['notes'] = $log['notes'];
+        }
         $entry['response'] = $response ?? $reason;
 
         self::write_log_entry($entry);
 
         return $outcome;
+    }
+
+    /**
+     * Adds the "site configuration unavailable" note to a log context when the request asked for
+     * the configuration and got no usable answer. The API key is never part of a note.
+     *
+     * @param array $log Log context
+     * @return array
+     */
+    private static function with_site_config_note(array $log): array
+    {
+        if (pixelflow_site_config_was_unavailable()) {
+            $log['notes'][] = 'SITE CONFIG UNAVAILABLE: CONSENT MODE UNKNOWN';
+        }
+
+        return $log;
+    }
+
+    /**
+     * The note for an event the gate let through because the Site's Consent mode is disabled.
+     *
+     * @param string $source cookie|server
+     * @return string
+     */
+    private static function bypass_note(string $source): string
+    {
+        return 'CONSENT MODE DISABLED (' . $source . '): EVENT SENT WITHOUT CONSENT GATING';
     }
 
     /**

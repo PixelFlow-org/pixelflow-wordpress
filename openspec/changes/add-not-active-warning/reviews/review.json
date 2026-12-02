@@ -1,0 +1,453 @@
+{
+  "schemaVersion": 1,
+  "change": "add-not-active-warning",
+  "branch": "feat/onboarding-kit",
+  "runs": [
+    {
+      "reviewedAt": "2026-11-29T12:27:17.185Z",
+      "commit": "76c9928eaa947dea3ecf3edde007294a685e3aac",
+      "pr": null,
+      "phase": "pr",
+      "verdict": "approved",
+      "focuses": [
+        {
+          "focus": "architecture",
+          "skill": "architecture-review",
+          "verdict": "approved",
+          "summary": "No BLOCKER. Implementation matches design.md Decisions and Frontend Components; tsc --noEmit and eslint clean. 1 WARNING: the logout handler's log messages and the comment above useSettingsContext still claim logout disables the integration, which the change set out to correct. INFOs: firstAutoSaveEnded edge paths not covered by design, duplicated WP-CLI helpers in E2E specs, docs/test-scenarios.html absent from handoff files_modified.",
+          "groups": [
+            {
+              "title": "Design Fidelity",
+              "items": [
+                {
+                  "id": "architecture.fidelity.data-model",
+                  "label": "Schema matches design.md Data Model",
+                  "status": "not-applicable",
+                  "naReason": "No storage change; design.md has no Data Model section and no PHP file is in the diff"
+                },
+                {
+                  "id": "architecture.fidelity.api-contracts",
+                  "label": "API endpoints/shapes match design.md API Contracts",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/src/features/settings/api/index.ts",
+                      "line": 185,
+                      "message": "As designed, only the internal RTK removeScriptCode mutation and its hook export were removed; WordpressAdapter.removeScript() (adapters/wordpress-adapter.ts:37) and the PHP pixelflow_remove_script_params handler stay, so the PlatformAdapter contract and the admin-ajax surface are unchanged. grep finds no remaining caller of the removed hook.",
+                      "fix": "None"
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.fidelity.ai-contracts",
+                  "label": "FastAPI/Pydantic match design.md",
+                  "status": "not-applicable",
+                  "naReason": "No AI service in this change"
+                },
+                {
+                  "id": "architecture.fidelity.frontend-components",
+                  "label": "Component names/locations match design.md Frontend Components",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/src/features/home/index.tsx",
+                      "line": 93,
+                      "message": "firstAutoSaveEnded is set in exactly the four places design.md names (no API key :214, stored after applyActivation :227, failed :232, site not in account :279). showNotActiveWarning is passed as user && pixels>0 && firstAutoSaveEnded (:419); ActivatePixelflow adds enabled === 0 (:59), renders on the shared Notification type warning with the verbatim text, and the button calls handleToggle(true). Regenerate button: fixed label 'Regenerate script' / 'Regenerating…', variant neutral, mode stroke; isScriptInserted gone, scriptCode still read by SettingsPage.tsx:32.",
+                      "fix": "None"
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.fidelity.infra",
+                  "label": "Docker/Terraform match design.md",
+                  "status": "not-applicable",
+                  "naReason": "infra_changes: false; no Docker or Terraform in the diff"
+                },
+                {
+                  "id": "architecture.reuse.annotations",
+                  "label": "Reuses named in design.md honored — no silent reimplementation",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/src/features/settings/components/ActivatePixelflow.tsx",
+                      "line": 66,
+                      "message": "Design names three reuses: the shared Notification (no new banner component), the toggle's own handleToggle for the warning button (same enabled + enabled_decided save), and add-auto-activation's applyActivation in both save paths. All three are called, none reimplemented.",
+                      "fix": "None"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Cross-Feature Collisions",
+              "items": [
+                {
+                  "id": "architecture.collision.routes",
+                  "label": "No duplicate route paths",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "message": "No route or admin-ajax action added; no PHP file in git diff --name-only 81a3cd0..HEAD.",
+                      "fix": "None"
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.collision.data-model",
+                  "label": "No duplicate Prisma models",
+                  "status": "not-applicable",
+                  "naReason": "No Prisma or any data model in this WordPress plugin change"
+                },
+                {
+                  "id": "architecture.collision.terraform",
+                  "label": "No duplicate Terraform resources",
+                  "status": "not-applicable",
+                  "naReason": "No infra in this change"
+                },
+                {
+                  "id": "architecture.collision.types",
+                  "label": "No duplicate type/interface definitions",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "e2e/tests/not-active-warning.spec.ts",
+                      "line": 29,
+                      "message": "Duplicate type/interface names in app/source/src: none (grep | uniq -d empty). The vitest Home helpers were correctly extracted to src/test/home-page.tsx instead of copied. In E2E, however, wp()/getOption()/setOption()/deleteOption() are now copied in a fourth spec (auto-activation, first-purchase-settings, forms-settings, not-active-warning); this follows the existing neighbour pattern.",
+                      "fix": "Follow-up, not this change: extract the WP-CLI option helpers into a shared e2e/tests helper module."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.collision.blast-radius",
+                  "label": "No undocumented blast-radius file touches",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "docs/test-scenarios.html",
+                      "message": "Changed in the diff but absent from handoff files_created/files_modified. It is the scenario report the project CLAUDE.md requires, not a shared code contract.",
+                      "fix": "Coordinator: add docs/test-scenarios.html to files_modified so the handoff matches the diff."
+                    },
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/src/features/home/index.tsx",
+                      "message": "Sibling add-onboarding-tracking-window will add a window to this file that shows only while PixelFlow is on (its design.md:100); this warning shows only while it is off, so the two cannot be on screen together. The sibling should read the same settings copy rather than add a second activation flag.",
+                      "fix": "None for this change; keep in mind when implementing the sibling."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Layer Separation",
+              "items": [
+                {
+                  "id": "architecture.layers.backend-no-http",
+                  "label": "No req./res. in src/api/services/",
+                  "status": "not-applicable",
+                  "naReason": "No backend code in this change (frontend only)"
+                },
+                {
+                  "id": "architecture.layers.frontend-no-logic",
+                  "label": "No business logic in components",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/src/features/home/index.tsx",
+                      "line": 278,
+                      "message": "Display conditions are boolean props, as designed. Two edge paths leave firstAutoSaveEnded false so the warning stays hidden: adapter.getSiteId() rejecting (catch at :262) and an owner with user.sites empty (:270 skips both branches). Both are effectively unreachable for the warning, because it also needs pixels for the site, and they fail quiet (same as before the change). Also, the flag is per page load: after logout and login as another account in the same load it is already true. Not covered by design.md either, so not a fidelity deviation.",
+                      "fix": "Optional: set firstAutoSaveEnded in the getSiteId catch and when user.sites is empty, so every stop of the attempt is covered as the spec words it ('skipped for a missing prerequisite')."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.layers.ai-nodes-pure",
+                  "label": "LangGraph nodes have no DB/HTTP side effects",
+                  "status": "not-applicable",
+                  "naReason": "No AI service in this change"
+                }
+              ]
+            },
+            {
+              "title": "Type Safety",
+              "items": [
+                {
+                  "id": "architecture.types.tsc-noemit",
+                  "label": "tsc --noEmit — zero errors",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/tsconfig.json",
+                      "message": "npx tsc --noEmit in app/source exited 0 (include: src, so test helpers are covered); pnpm lint (eslint --max-warnings 0) clean.",
+                      "fix": "None"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Code Quality",
+              "items": [
+                {
+                  "id": "architecture.quality.function-length",
+                  "label": "No functions over ~50 lines",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/src/features/home/index.tsx",
+                      "message": "No new function exceeds ~50 lines. The Home component itself was already several hundred lines and grows by a few; onRegenerateScript (~60 lines, pre-existing) shrank. Home will grow again with the sibling's onboarding window.",
+                      "fix": "None for this change."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.quality.tech-debt",
+                  "label": "No TODO/FIXME/console.log/commented-out code",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "WARNING",
+                      "file": "app/source/src/features/home/index.tsx",
+                      "line": 176,
+                      "message": "The proposal corrects the logout comment that claims logout disables the integration, but the same handler still logs '[PixelFlow] Integration disabled on logout' (:176) and '[PixelFlow] Failed to disable integration:' (:178), and the comment on useSettingsContext (:128) still reads 'Get settings save function to disable integration on logout'. The corrected comment at :173 now contradicts the code's own log output. No new TODO/FIXME/console.log was added by the diff.",
+                      "fix": "Reword :128 to 'Settings save, also used to save before logout', and the logs to '[PixelFlow] Settings saved before logout' / '[PixelFlow] Failed to save settings before logout:'."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "focus": "business",
+          "skill": "business-acceptance-check",
+          "verdict": "approved",
+          "summary": "8/8 scenarios implemented and tested; 0 BLOCKER, 2 INFO. Non-goals respected (no PHP change, wp-admin notice untouched, logout behaviour unchanged).",
+          "groups": [
+            {
+              "title": "Assumptions",
+              "items": [
+                {
+                  "id": "business.assumptions.valid",
+                  "label": "All ## Assumptions still valid given the code",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Acceptance Criteria",
+              "items": [
+                {
+                  "id": "business.scenario.1",
+                  "label": "activation-status/The settings page says when the site is not sending/Stuck site",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.2",
+                  "label": "activation-status/The settings page says when the site is not sending/Not connected",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.3",
+                  "label": "activation-status/The settings page says when the site is not sending/No pixel yet",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.4",
+                  "label": "activation-status/The settings page says when the site is not sending/Active site",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.5",
+                  "label": "activation-status/The settings page says when the site is not sending/New site while it activates itself",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.6",
+                  "label": "activation-status/The settings page says when the site is not sending/Automatic attempt fails",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/src/features/home/index.tsx",
+                      "line": 262,
+                      "message": "If adapter.getSiteId() throws, siteExternalId stays unset, the automatic attempt never runs and firstAutoSaveEnded is never set, so the warning never shows. Rare, and the spec's 'failed or skipped' wording arguably covers it.",
+                      "fix": "Optional: set firstAutoSaveEnded in the fetchSiteExternalId catch block."
+                    }
+                  ]
+                },
+                {
+                  "id": "business.scenario.7",
+                  "label": "activation-status/Regenerate script is a secondary action that cannot silence the site/Regenerate with a pixel",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.8",
+                  "label": "activation-status/Regenerate script is a secondary action that cannot silence the site/Regenerate without a pixel",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "docs/test-scenarios.html",
+                      "message": "ACT-22 says the secondary style is not asserted (Partial in the row text), while test-plan.md Unit layer lists 'the secondary style' as tested. The code sets variant=neutral mode=stroke. The report and the plan disagree.",
+                      "fix": "Align test-plan.md Layers/Unit with the report, or add a style assertion to ActivatePixelflow.test.tsx."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Reachability",
+              "items": [
+                {
+                  "id": "business.reachability.ui",
+                  "label": "UI route returns 200",
+                  "status": "pass",
+                  "naReason": null
+                },
+                {
+                  "id": "business.reachability.api",
+                  "label": "API route returns 200/401 (not 404/500)",
+                  "status": "not-applicable",
+                  "naReason": "no new API; the existing admin-ajax save is reused"
+                },
+                {
+                  "id": "business.reachability.flag-on-off",
+                  "label": "Feature reachable with flag ON and OFF",
+                  "status": "not-applicable",
+                  "naReason": "feature_flag: false"
+                }
+              ]
+            },
+            {
+              "title": "Story Closure",
+              "items": [
+                {
+                  "id": "business.closure.acs-met",
+                  "label": "All acceptance criteria met",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.closure.assumptions-reviewed",
+                  "label": "Assumptions reviewed and valid",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Change Closure",
+              "items": [
+                {
+                  "id": "business.closure.no-blockers",
+                  "label": "No open blockers[] in handoff.json",
+                  "status": "pass"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "focus": "security",
+          "skill": "security-review",
+          "verdict": "approved",
+          "summary": "Baseline only (security_sensitive=false). Frontend-only diff: no secrets, no HTML injection sinks, no new endpoints; the warning button reuses the existing nonce-checked save. Pre-existing dependency advisories in app/source are untouched by this change.",
+          "groups": [
+            {
+              "title": "OWASP Top 10",
+              "items": [
+                {
+                  "id": "security.owasp.a01-access-control",
+                  "label": "Auth middleware applied on every route",
+                  "status": "not-applicable",
+                  "naReason": "No route or endpoint added; the new button calls the existing nonce-checked pixelflow_save_settings path"
+                },
+                {
+                  "id": "security.owasp.a02-crypto",
+                  "label": "bcrypt >= 12, explicit JWT algorithm, secrets in env",
+                  "status": "not-applicable",
+                  "naReason": "No crypto, password or token handling changed"
+                },
+                {
+                  "id": "security.owasp.a03-injection",
+                  "label": "No raw SQL interpolation / shell=True",
+                  "status": "pass"
+                },
+                {
+                  "id": "security.owasp.a07-auth",
+                  "label": "Token rotation, short expiry, login rate-limit",
+                  "status": "not-applicable",
+                  "naReason": "No auth flow changed"
+                }
+              ]
+            },
+            {
+              "title": "Secret Scanning",
+              "items": [
+                {
+                  "id": "security.secrets.scan",
+                  "label": "No hardcoded secrets (only process.env / os.environ)",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "AI Security",
+              "items": [
+                {
+                  "id": "security.ai.prompt-injection",
+                  "label": "User input not interpolated into the system prompt",
+                  "status": "not-applicable",
+                  "naReason": "No AI code"
+                },
+                {
+                  "id": "security.ai.output-safety",
+                  "label": "No dynamic eval of LLM output; HTML sanitised; schema-validated",
+                  "status": "not-applicable",
+                  "naReason": "No AI code"
+                },
+                {
+                  "id": "security.ai.rate-limiting",
+                  "label": "AI endpoints have rate-limiting middleware",
+                  "status": "not-applicable",
+                  "naReason": "No AI code"
+                }
+              ]
+            },
+            {
+              "title": "Dependency Audit",
+              "items": [
+                {
+                  "id": "security.deps.npm-audit",
+                  "label": "No HIGH/CRITICAL npm audit findings",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/package.json",
+                      "message": "pnpm audit reports advisories (high and critical included) in the existing dependency tree, mostly dev tooling. The diff touches no package.json or lockfile, so the change introduces none.",
+                      "fix": "Track dependency upgrades as separate work."
+                    }
+                  ]
+                },
+                {
+                  "id": "security.deps.python-audit",
+                  "label": "No HIGH/CRITICAL pip-audit/safety findings",
+                  "status": "not-applicable",
+                  "naReason": "No Python in this change"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

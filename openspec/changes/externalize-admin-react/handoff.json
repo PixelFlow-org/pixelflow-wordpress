@@ -1,0 +1,84 @@
+{
+  "change": "externalize-admin-react",
+  "branch": "feat/onboarding-kit",
+  "phase": "pr",
+  "status": "PR_REVIEW",
+  "current_agent": "coordinator",
+  "previous_agent": "tech-lead",
+  "next_agent": "human",
+  "flags": {
+    "modifies_existing": [],
+    "new_public_api": false,
+    "new_domain": false,
+    "architectural_risk": false,
+    "frontend_layer": true,
+    "mobile_layer": false,
+    "integration_tests": true,
+    "infra_changes": false,
+    "security_sensitive": false,
+    "new_public_user_flow": false,
+    "feature_flag": false
+  },
+  "files_created": [
+    "e2e/tests/admin-react-runtime.spec.ts",
+    "e2e/compat/run.sh",
+    "e2e/compat/playwright.config.ts",
+    "e2e/compat/wp65-settings.spec.ts",
+    "e2e/compat/README.md",
+    "tests/test-admin-enqueue.php",
+    "app/source/src/jsx-runtime.ts",
+    "app/source/src/jsx-runtime.test.tsx"
+  ],
+  "files_modified": [
+    "docs/test-scenarios.html",
+    "openspec/changes/externalize-admin-react/test-plan.md",
+    "pixelflow.php",
+    "tests/test-tracking-onboarding.php",
+    "readme.txt",
+    "README.md",
+    "app/source/package.json",
+    "app/source/pnpm-lock.yaml",
+    "app/source/vite.config.ts"
+  ],
+  "blockers": [],
+  "decisions": [
+    {
+      "agent": "planner",
+      "decision": "Collision check: CLEAR (separate-dev-and-prod-builds overlaps build code only; ci-pipeline plugin-error rule is satisfied, not changed). Q2 Minimum WordPress version: keep Requires at least 6.5; the settings page must render where core registers no react-jsx-runtime script (not the recommended raise to 6.6).",
+      "confidence": "high",
+      "reversibility": "easy"
+    },
+    {
+      "agent": "tech-designer",
+      "decision": "Collision check: CLEAR. No technical questions put to the user (standing instruction); starting position in design.md: IIFE classic script with react/react-dom external to WordPress globals, own JSX runtime over React.createElement instead of react-jsx-runtime (React 19 jsx-runtime uses the react.transitional.element symbol React 18 rejects; WP 6.5 lacks the handle), dev deps pinned to React 18.3, WordPress 6.5 checked by a manual Docker smoke.",
+      "confidence": "medium",
+      "reversibility": "easy"
+    }
+  ],
+  "interview": [
+    {
+      "agent": "planner",
+      "question": "[product] When is the inlined React fixed?",
+      "answer": "In 1.3.0, as its own change on feat/onboarding-kit, inside PR #31",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] Which minimum WordPress version does the plugin support once React comes from WordPress (react-jsx-runtime exists only since 6.6)?",
+      "answer": "Keep 6.5; engineers provide a fallback for the missing react-jsx-runtime script",
+      "recommended": false,
+      "by": "user"
+    }
+  ],
+  "notes_for_next": "All three tech-lead focuses approved (INFO notes plus one WARNING: the WordPress 6.5 smoke is manual). Ships in PR #31; after merge set status DONE and archive.",
+  "quality_gates": {
+    "backend": "pass",
+    "frontend": "pass"
+  },
+  "review": {
+    "architecture": "approved",
+    "security": "approved",
+    "business": "approved"
+  }
+}

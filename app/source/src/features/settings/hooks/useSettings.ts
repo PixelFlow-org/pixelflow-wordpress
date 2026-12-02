@@ -14,7 +14,11 @@ import { useSaveSettingsMutation } from '@/features/settings/api';
 import { wordpressSettings } from '@/features/settings/utils/wordpress-config';
 
 /** Types */
-import { PixelFlowGeneralOptions, UserRole } from '@/features/settings/types/settings.types.ts';
+import {
+  ActiveFormPlugin,
+  PixelFlowGeneralOptions,
+  UserRole,
+} from '@/features/settings/types/settings.types.ts';
 
 export interface SaveSettingsOptions {
   generalOptionsOverride?: Partial<PixelFlowGeneralOptions>;
@@ -25,6 +29,7 @@ export interface UseSettingsReturn {
   scriptCode: string;
   availableRoles: UserRole[];
   isWooCommerceActive: boolean;
+  activeFormPlugins: ActiveFormPlugin[];
   isConfigured: boolean;
   isLoading: boolean;
   isSaving: boolean;
@@ -40,6 +45,7 @@ export interface UseSettingsReturn {
 
 const defaultGeneralOptions: PixelFlowGeneralOptions = {
   enabled: 0,
+  enabled_decided: 0,
   woo_enabled: 0,
   excluded_user_roles: [],
   remove_on_uninstall: 0,
@@ -56,6 +62,8 @@ const defaultGeneralOptions: PixelFlowGeneralOptions = {
   woo_debug_enabled: 0,
   forms_enabled: 0,
   forms_debug_enabled: 0,
+  onboarding_woo_answered: 0,
+  onboarding_forms_answered: 0,
   woo_excluded_skus: [],
   woo_product_id_format: 'product_id',
 };
@@ -78,6 +86,7 @@ export function useSettings(): UseSettingsReturn {
   const [scriptCode, setScriptCode] = useState<string>('');
   const [availableRoles, setAvailableRoles] = useState<UserRole[]>([]);
   const [isWooCommerceActive, setIsWooCommerceActive] = useState(false);
+  const [activeFormPlugins, setActiveFormPlugins] = useState<ActiveFormPlugin[]>([]);
   const [isConfigured, setIsConfigured] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -107,6 +116,11 @@ export function useSettings(): UseSettingsReturn {
       setGeneralOptions(generalOpts);
       setScriptCode(wordpressSettings.script_code || '');
       setIsWooCommerceActive(wordpressSettings.is_woocommerce_active);
+      setActiveFormPlugins(
+        Array.isArray(wordpressSettings.active_form_plugins)
+          ? wordpressSettings.active_form_plugins
+          : []
+      );
       setIsLoading(false);
     } else {
       setError('Failed to load settings');
@@ -210,6 +224,7 @@ export function useSettings(): UseSettingsReturn {
     scriptCode,
     availableRoles,
     isWooCommerceActive,
+    activeFormPlugins,
     isConfigured,
     isLoading,
     isSaving,

@@ -1,10 +1,9 @@
 <?php
 /**
- * Location from the pf_loc cookie: the shared helper, and form events that fill the city,
- * state, postcode and country the form did not provide. Runs with no WC().
+ * A form event takes its city, state, postcode and country only from the form's own fields: a
+ * pf_loc cookie on the request, which PixelFlow no longer writes, has no effect. Runs with no WC().
  *
- * The WooCommerce request path that calls the same helper is covered in
- * test-current-user-customer-data.php.
+ * The WooCommerce request path is covered in test-current-user-customer-data.php.
  *
  * Run: php tests/test-form-location.php
  */
@@ -29,7 +28,7 @@ function wp_send_json_success($data = null)
     $GLOBALS['__pf_json'] = ['success' => true, 'data' => $data];
 }
 
-/** pf_loc as the browser script writes it: each field already hashed. */
+/** pf_loc as an older browser script wrote it: each field already hashed. */
 function pf_loc_values(): array
 {
     return [
@@ -40,7 +39,7 @@ function pf_loc_values(): array
     ];
 }
 
-/** Makes the request carry pf_loc. */
+/** Makes the request carry a pf_loc cookie, which the plugin must ignore. */
 function pf_with_loc_cookie(?array $values = null): void
 {
     $_COOKIE['pf_loc'] = (string) json_encode($values ?? pf_loc_values());
@@ -55,71 +54,16 @@ function pf_debug_log(): string
 }
 
 // ---------------------------------------------------------------------
-// The helper
-// ---------------------------------------------------------------------
-
-pf_forms_case('The helper copies all four keys from the cookie exactly as stored', function () {
-    pf_with_loc_cookie();
-    $customer = ['em' => 'hashed-email'];
-    $added    = pixelflow_append_location_from_cookie($customer);
-
-    if ($added !== ['st', 'zp', 'ct', 'country']) {
-        return 'added ' . json_encode($added);
-    }
-
-    // == because the key order differs; values are strings either way.
-    return $customer == ['em' => 'hashed-email'] + pf_loc_values()
-        ? true
-        : 'customerData ' . json_encode($customer);
-}, $failures, $passes);
-
-pf_forms_case('The helper keeps a key that is already set', function () {
-    pf_with_loc_cookie();
-    $customer = ['ct' => 'from-the-form'];
-    $added    = pixelflow_append_location_from_cookie($customer);
-
-    if (in_array('ct', $added, true)) {
-        return 'ct reported as added';
-    }
-
-    return $customer['ct'] === 'from-the-form' && ($customer['zp'] ?? null) === pf_loc_values()['zp']
-        ? true
-        : 'customerData ' . json_encode($customer);
-}, $failures, $passes);
-
-pf_forms_case('The helper adds nothing without the cookie', function () {
-    $customer = ['em' => 'hashed-email'];
-    $added    = pixelflow_append_location_from_cookie($customer);
-
-    return $added === [] && $customer === ['em' => 'hashed-email'] ? true : 'customerData ' . json_encode($customer);
-}, $failures, $passes);
-
-pf_forms_case('The helper ignores a cookie that is not JSON or not an object', function () {
-    foreach (['not json', '"berlin"', '42', '', '[]'] as $raw) {
-        $_COOKIE['pf_loc'] = $raw;
-        $customer          = [];
-        $added             = pixelflow_append_location_from_cookie($customer);
-        if ($added !== [] || $customer !== []) {
-            return 'cookie ' . var_export($raw, true) . ' added ' . json_encode($customer);
-        }
-    }
-
-    return true;
-}, $failures, $passes);
-
-pf_forms_case('The helper skips a non-scalar or empty field', function () {
-    pf_with_loc_cookie(['ct' => ['berlin'], 'st' => '', 'zp' => null, 'country' => hash('sha256', 'de')]);
-    $customer = [];
-    $added    = pixelflow_append_location_from_cookie($customer);
-
-    return $added === ['country'] && array_keys($customer) === ['country'] ? true : 'customerData ' . json_encode($customer);
-}, $failures, $passes);
-
-// ---------------------------------------------------------------------
 // Form events
 // ---------------------------------------------------------------------
 
-pf_forms_case('An email-only form sends the four location keys from the cookie', function () {
+/** Location keys of a customerData array. */
+function pf_location_keys(array $customer): array
+{
+    return array_values(array_intersect(['ct', 'st', 'zp', 'country'], array_keys($customer)));
+}
+
+pf_forms_case('An email-only form on a request carrying pf_loc sends no location', function () {
     pf_with_visitor_cookie();
     pf_with_loc_cookie();
     $outcome = PixelFlow_Form_Dispatcher::dispatch(pf_contact_submission([
@@ -130,16 +74,14 @@ pf_forms_case('An email-only form sends the four location keys from the cookie',
     if ($outcome !== 'sent' || $event === null) {
         return "outcome {$outcome}";
     }
-    foreach (pf_loc_values() as $key => $value) {
-        if (($event['customerData'][$key] ?? null) !== $value) {
-            return "{$key} is " . json_encode($event['customerData'][$key] ?? null);
-        }
+    if (pf_location_keys($event['customerData']) !== []) {
+        return 'customerData ' . json_encode($event['customerData']);
     }
 
     return isset($event['customerData']['em']) ? true : 'the email was lost';
 }, $failures, $passes);
 
-pf_forms_case('A city from the form wins and the other three come from the cookie', function () {
+pf_forms_case('A city field of the form is sent hashed and the other three keys are absent', function () {
     pf_with_visitor_cookie();
     pf_with_loc_cookie();
     PixelFlow_Form_Dispatcher::dispatch(pf_contact_submission([
@@ -149,16 +91,13 @@ pf_forms_case('A city from the form wins and the other three come from the cooki
         ],
     ]));
     $customer = pf_only_event()['customerData'] ?? [];
-    $loc      = pf_loc_values();
     $form_ct  = hash('sha256', pixelflow_normalize_city('Paris'));
 
     if (($customer['ct'] ?? null) !== $form_ct) {
         return 'ct is not the form\'s: ' . json_encode($customer['ct'] ?? null);
     }
 
-    return ($customer['st'] ?? null) === $loc['st'] && ($customer['zp'] ?? null) === $loc['zp'] && ($customer['country'] ?? null) === $loc['country']
-        ? true
-        : 'customerData ' . json_encode($customer);
+    return pf_location_keys($customer) === ['ct'] ? true : 'customerData ' . json_encode($customer);
 }, $failures, $passes);
 
 pf_forms_case('A form with no cookie sends no location', function () {
@@ -170,16 +109,15 @@ pf_forms_case('A form with no cookie sends no location', function () {
         return 'no event was sent';
     }
 
-    return array_intersect(['ct', 'st', 'zp', 'country'], array_keys($customer)) === [] ? true : 'customerData ' . json_encode($customer);
+    return pf_location_keys($customer) === [] ? true : 'customerData ' . json_encode($customer);
 }, $failures, $passes);
 
-pf_forms_case('A held submission takes location from the request that sends it', function () {
+pf_forms_case('A held submission flushed on a request carrying pf_loc sends no location', function () {
     pf_banner_unanswered();
     $outcome = PixelFlow_Form_Dispatcher::dispatch(pf_contact_submission());
     if ($outcome !== 'held') {
         return "outcome {$outcome}";
     }
-    $stored = (string) json_encode(pf_held_recipes());
 
     pf_decide('granted');
     pf_with_loc_cookie();
@@ -189,16 +127,11 @@ pf_forms_case('A held submission takes location from the request that sends it',
     if ($customer === null) {
         return 'no event was sent after the grant';
     }
-    if (strpos($stored, pf_loc_values()['ct']) !== false) {
-        return 'location was stored with the hold';
-    }
 
-    return ($customer['ct'] ?? null) === pf_loc_values()['ct'] && ($customer['country'] ?? null) === pf_loc_values()['country']
-        ? true
-        : 'customerData ' . json_encode($customer);
+    return pf_location_keys($customer) === [] ? true : 'customerData ' . json_encode($customer);
 }, $failures, $passes);
 
-pf_forms_case('The debug log names the keys taken from the cookie', function () {
+pf_forms_case('The debug log names no location key the form did not provide', function () {
     $GLOBALS['__pf_options']['pixelflow_debug_log_key']                          = 'formslocation' . getmypid();
     $GLOBALS['__pf_options']['pixelflow_general_options']['forms_debug_enabled'] = 1;
     @unlink(pixelflow_get_debug_log_path());
@@ -212,9 +145,11 @@ pf_forms_case('The debug log names the keys taken from the cookie', function () 
     if ( ! is_array($entry) || ! isset($entry['identifiers'])) {
         return 'no identifiers in the log: ' . $log;
     }
-    $missing = array_diff(['em', 'ct', 'st', 'zp', 'country'], (array) $entry['identifiers']);
+    $location = pf_location_keys(array_flip((array) $entry['identifiers']));
 
-    return $missing === [] ? true : 'identifiers ' . json_encode($entry['identifiers']);
+    return $location === [] && in_array('em', (array) $entry['identifiers'], true)
+        ? true
+        : 'identifiers ' . json_encode($entry['identifiers']);
 }, $failures, $passes);
 
 pf_forms_case('A denied submission reports the same blocked row with or without the cookie', function () {

@@ -7,6 +7,25 @@ It uses React to build the settings panel
 
 It has optional Woo integration -- when the integration is enabled, it adds hooks to capture events
 
+## SDLC kit on OpenSpec
+
+Organization: PixelFlow-org. Base branch: `main`.
+
+- Tech stack: backend `wp-plugin` (PHP, no composer; `pixelflow.php`, `includes/`, WooCommerce
+  integration in `includes/woo/`); frontend `react-spa` (React + Vite + TypeScript + Tailwind,
+  `app/source/`).
+- Project structure: `includes/` plugin PHP, `app/source/` admin settings app, `tests/`
+  standalone PHP tests, `e2e/tests` admin Playwright, `e2e/live` live storefront matrix,
+  `openspec/` specs and changes.
+- New changes use the `sdlc-kit` schema (`openspec/config.yaml`); changes created earlier keep
+  the schema recorded in their own `.openspec.yaml`. `/opsx:propose` and `/opsx:apply` reach
+  the kit through that schema.
+- Protocol: `~/ineedit/sdlc/kit/references/OPENSPEC.md` and `.claude/rules/` (local, since
+  `.claude/` is gitignored; each developer runs `/sdlc-kit:init` after cloning).
+- Git hooks: `.githooks/pre-commit` runs `openspec validate --all --strict` when a commit
+  touches `openspec/`. The kit's `commit-msg` hook is deliberately not installed: commits here
+  keep the `Co-Authored-By` trailer.
+
 ## Frontend Testing Setup (v1.1.17+)
 
 The project includes frontend test tooling for the React admin interface:
@@ -39,6 +58,16 @@ not kept in sync with the plugin version.
 A fix increments the third segment (1.2.0 → 1.2.1); a feature addition increments
 the second and resets the third (1.1.20 → 1.2.0). The changelog entry is a single
 line, in English.
+
+## When to run the full matrix
+
+The live storefront matrix (`e2e/live`, about an hour) is the release gate, not the check
+after every fix. While a change is being fixed or reviewed, run only what the edit touches:
+the PHP suite (seconds), the frontend suite when `app/source` changed, the admin E2E when
+the settings page changed, and from the live matrix only the spec files that exercise the
+changed code (`e2e/live/scripts/run.sh tests/<file>.spec.ts ...`). Run the full matrix
+once, on the final code, before the PR is marked ready or a release is published; a
+change to plugin code after that run needs another full run before release.
 
 ## Test Scenario Report
 

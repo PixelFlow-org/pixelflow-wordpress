@@ -15,9 +15,14 @@ import { useSettingsContext } from '@/features/settings/contexts/useSettingsCont
 
 import { User } from '@pixelflow-org/plugin-core';
 
+/** Components */
+import Notification from '@/shared/components/Notification/Notification.tsx';
+
 interface ActivatePixelflowProps {
   onRegenerateScript: () => void;
   user: User | null;
+  /** The owner is connected, the site has a pixel and its first automatic save has ended. */
+  showNotActiveWarning: boolean;
 }
 
 /**
@@ -25,14 +30,13 @@ interface ActivatePixelflowProps {
  * @description Provides main toggle to activate/deactivate PixelFlow and regenerate script
  * @param props - Component props
  * @param props.onRegenerateScript - Callback to regenerate the tracking script
+ * @param props.showNotActiveWarning - Whether the page allows the "not active" warning; it also
+ * needs "Activate PixelFlow" to be off
  * @returns ActivatePixelflow component
  */
 export function ActivatePixelflow(props: ActivatePixelflowProps) {
-  const { onRegenerateScript, user } = props;
-  const { generalOptions, updateGeneralOption, saveSettings, isSaving, scriptCode } =
-    useSettingsContext();
-
-  const isScriptInserted = Boolean(scriptCode);
+  const { onRegenerateScript, user, showNotActiveWarning } = props;
+  const { generalOptions, updateGeneralOption, saveSettings, isSaving } = useSettingsContext();
 
   const [regenerateScriptLoading, setRegenerateScriptLoading] = useState(false);
   const onRegenerateScriptHandle = async () => {
@@ -43,13 +47,30 @@ export function ActivatePixelflow(props: ActivatePixelflowProps) {
 
   const handleToggle = async (checked: boolean) => {
     const newValue = checked ? 1 : 0;
+    // The toggle is the owner's decision, whichever way it goes
     updateGeneralOption('enabled', newValue);
+    updateGeneralOption('enabled_decided', 1);
     // Save immediately
-    await saveSettings({ generalOptionsOverride: { enabled: newValue } });
+    await saveSettings({ generalOptionsOverride: { enabled: newValue, enabled_decided: 1 } });
   };
 
   return (
     <div className="space-y-6 pf-layout-main pf-module-home bg-background text-foreground min-h-full flex flex-wrap justify-between content-center">
+      {showNotActiveWarning && generalOptions.enabled === 0 && (
+        <div className="w-full">
+          <Notification
+            type="warning"
+            message={
+              <span className="flex flex-wrap items-center gap-3">
+                PixelFlow is not active — your site is not sending any events
+                <Button.Root size="xsmall" onClick={() => handleToggle(true)} disabled={isSaving}>
+                  Activate PixelFlow
+                </Button.Root>
+              </span>
+            }
+          />
+        </div>
+      )}
       <div className="flex items-center gap-3">
         <UI.TooltipRoot>
           <UI.TooltipTrigger asChild>
@@ -73,16 +94,12 @@ export function ActivatePixelflow(props: ActivatePixelflowProps) {
         <div>
           <Button.Root
             size="xsmall"
+            variant="neutral"
+            mode="stroke"
             onClick={onRegenerateScriptHandle}
             disabled={regenerateScriptLoading}
           >
-            {regenerateScriptLoading
-              ? isScriptInserted
-                ? 'Saving Changes & Updating...'
-                : 'Saving Changes & Inserting...'
-              : isScriptInserted
-                ? 'Save Changes & Update Script'
-                : 'Save Changes & Insert Script'}
+            {regenerateScriptLoading ? 'Regenerating…' : 'Regenerate script'}
           </Button.Root>
         </div>
       )}

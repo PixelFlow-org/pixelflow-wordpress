@@ -7,7 +7,7 @@
  * order builder is checked: post_event() resolves external_id and overwrites or strips the field
  * on its way out, so a wire-only assertion would pass even if this builder derived one again.
  *
- * The last case covers the location post_event() adds from the pf_loc cookie on the same path.
+ * The last case covers a pf_loc cookie on the request: it has no effect on the same path.
  *
  * Run: php tests/test-current-user-customer-data.php
  */
@@ -299,7 +299,7 @@ pf_run_user_case(
 );
 
 pf_run_user_case(
-    'AddToCart takes location from pf_loc and keeps a key it already has',
+    'AddToCart ignores a pf_loc cookie and keeps a key it already has',
     /** @return bool|string */
     function () {
         $loc = [
@@ -329,9 +329,9 @@ pf_run_user_case(
             return 'the existing city was replaced: ' . json_encode($sent);
         }
 
-        return ($sent['st'] ?? null) === $loc['st'] && ($sent['zp'] ?? null) === $loc['zp'] && ($sent['country'] ?? null) === $loc['country']
+        return array_intersect(['st', 'zp', 'country'], array_keys($sent)) === []
             ? true
-            : 'pf_loc did not reach customerData: ' . json_encode($sent);
+            : 'pf_loc reached customerData: ' . json_encode($sent);
     },
     $failures,
     $passes

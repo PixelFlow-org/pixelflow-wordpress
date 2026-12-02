@@ -46,6 +46,9 @@ class PixelFlow_WooCommerce_Cart_Hooks
     private const CONSENT_SYNC_ORDER_SCAN = 5;
     private int $timeout;
     private bool $flushing_held = false;
+
+    /** While a held queue flushes: cookie|server when it goes out only because Consent mode is disabled. */
+    private ?string $held_bypass_source = null;
     private bool $consent_synced_this_request = false;
 
     /** Reason the last post_event() refused the send, or null when it did not refuse. */
@@ -745,7 +748,7 @@ class PixelFlow_WooCommerce_Cart_Hooks
             return;
         }
 
-        $cookie_keys = ['_fbp', '_fbc', '_ttp', '_pf_click_ids', 'pf_loc', '_pf_utm', '_pf_attribution', '_pf_consent', '_pf_no_consent_decision', '_pf_consent_source', '_pf_uid'];
+        $cookie_keys = ['_fbp', '_fbc', '_ttp', '_pf_click_ids', '_pf_utm', '_pf_attribution', '_pf_consent', '_pf_no_consent_decision', '_pf_consent_source', '_pf_uid'];
 
         foreach ($cookie_keys as $key) {
             if (isset($_COOKIE[$key]) && is_string($_COOKIE[$key]) && $_COOKIE[$key] !== '') {
@@ -1120,14 +1123,18 @@ class PixelFlow_WooCommerce_Cart_Hooks
         }
         $this->consent_synced_this_request = true;
 
-        $decision = pixelflow_live_consent_decision();
+        // The Consent mode disabled state is left to the purchase hook: every visitor of such
+        // a Site carries it, so looking up open orders here would run on each of their requests.
+        // Nor does a page view fetch the site configuration: it reads only an answer already
+        // kept, and with none kept the not-required cookie stands (and records nothing here).
+        $decision = pixelflow_live_consent_decision(false);
         $state    = $decision === null ? '' : (string) ($decision['state'] ?? '');
         if ($state !== 'granted' && $state !== 'denied') {
             return;
         }
 
         foreach ($this->orders_awaiting_this_buyers_decision() as $order) {
-            $this->sync_live_consent_onto_order($order);
+            $this->sync_live_consent_onto_order($order, false);
         }
     }
 
@@ -1244,13 +1251,14 @@ class PixelFlow_WooCommerce_Cart_Hooks
      * fill a missing identifier, never overwrite the attribution the buyer arrived with.
      *
      * @param WC_Order $order Order the current request belongs to
+     * @param bool     $fetch False on a page view, which reads only a site configuration answer already kept
      * @return void
      */
-    private function sync_live_consent_onto_order(WC_Order $order): void
+    private function sync_live_consent_onto_order(WC_Order $order, bool $fetch = true): void
     {
-        $consent = pixelflow_live_consent_decision();
+        $consent = pixelflow_live_consent_decision($fetch);
         $state   = $consent === null ? '' : (string) ($consent['state'] ?? '');
-        if ($state !== 'granted' && $state !== 'denied') {
+        if ($state !== 'granted' && $state !== 'denied' && ! pixelflow_is_consent_not_required($consent)) {
             return;
         }
 
@@ -1316,12 +1324,18 @@ class PixelFlow_WooCommerce_Cart_Hooks
             return $raw;
         }
 
-        if ($cookie !== null && isset($cookie['source'])) {
-            $decision['source'] = $cookie['source'];
-        } else {
-            $source = pixelflow_get_consent_source_from_cookie();
-            if ($source !== null) {
-                $decision['source'] = $source;
+        // A decision keeps its own source. The one borrowed from the cookie (or the CMP source
+        // cookie) is only the CMP's name for a granted/denied answer, never the Consent mode
+        // switch's: a not-required cookie the configuration outranked says nothing about who
+        // refused now, and consent_mode_disabled belongs to a not-required state alone.
+        if (($decision['state'] ?? '') !== PIXELFLOW_CONSENT_STATE_NOT_REQUIRED) {
+            if ($cookie !== null && isset($cookie['source']) && $cookie['source'] !== PIXELFLOW_CONSENT_SOURCE_MODE_DISABLED) {
+                $decision['source'] = $cookie['source'];
+            } elseif ($cookie === null) {
+                $source = pixelflow_get_consent_source_from_cookie();
+                if ($source !== null && $source !== PIXELFLOW_CONSENT_SOURCE_MODE_DISABLED) {
+                    $decision['source'] = $source;
+                }
             }
         }
 
@@ -1631,26 +1645,6 @@ class PixelFlow_WooCommerce_Cart_Hooks
 
         if ($ua !== '') {
             $out['client_user_agent'] = $ua;
-        }
-
-        // Restore location data from saved pf_loc cookie if not already set
-        $saved_loc = (string)$order->get_meta('_pf_cookie_pf_loc', true);
-        if ($saved_loc !== '' && empty($out['st'])) {
-            $decoded = json_decode($saved_loc, true);
-            if (is_array($decoded)) {
-                if (isset($decoded['st']) && $decoded['st'] !== '') {
-                    $out['st'] = sanitize_text_field($decoded['st']);
-                }
-                if (isset($decoded['zp']) && $decoded['zp'] !== '') {
-                    $out['zp'] = sanitize_text_field($decoded['zp']);
-                }
-                if (isset($decoded['ct']) && $decoded['ct'] !== '') {
-                    $out['ct'] = sanitize_text_field($decoded['ct']);
-                }
-                if (isset($decoded['country']) && $decoded['country'] !== '') {
-                    $out['country'] = sanitize_text_field($decoded['country']);
-                }
-            }
         }
 
         foreach ($out as $k => $v) {
@@ -1995,7 +1989,7 @@ class PixelFlow_WooCommerce_Cart_Hooks
             $response_summary = $response;
         }
 
-        $cookie_keys = ['_pf_utm', '_fbp', '_fbc', '_ttp', '_pf_click_ids', 'pf_loc'];
+        $cookie_keys = ['_pf_utm', '_fbp', '_fbc', '_ttp', '_pf_click_ids'];
         $cookies     = array_intersect_key($_COOKIE, array_flip($cookie_keys));
 
         $server_keys = ['REQUEST_URI', 'HTTP_ORIGIN', 'HTTP_REFERER', 'SERVER_NAME', 'SERVER_ADDR', 'QUERY_STRING', 'REQUEST_TIME'];
@@ -2207,8 +2201,11 @@ class PixelFlow_WooCommerce_Cart_Hooks
             pixelflow_resolve_bot_detail($ua, $is_prefetch, $event_name),
             $source_cookie_raw,
             $allow_live,
-            $bot_rule
+            $bot_rule,
+            $bypass_source
         );
+
+        $this->apply_consent_mode_bypass($payload, $event_name, $blocked, $bypass_source);
 
         // Recorded for the producers: dedupe and guard state is committed before the send, so
         // they need to know what refused it. See last_send_was_refused_as_automated().
@@ -2226,6 +2223,35 @@ class PixelFlow_WooCommerce_Cart_Hooks
         }
 
         return $this->dispatch_event_post($payload, $event_name, $ua, $allow_live);
+    }
+
+    /**
+     * Stamps an event the gate let through because the Site's Consent mode is disabled, and logs
+     * why; logs too when the site configuration was asked and gave no usable answer.
+     *
+     * @param array       $payload       Event payload
+     * @param string      $event_name    Catalog event name
+     * @param array|null  $blocked       Reason row from the gate, or null when the event is sent
+     * @param string|null $bypass_source Out of the gate: cookie|server when a hold or denial was lifted
+     * @return void
+     */
+    private function apply_consent_mode_bypass(array &$payload, string $event_name, ?array $blocked, ?string $bypass_source): void
+    {
+        if (pixelflow_site_config_was_unavailable()) {
+            $this->debug_log($event_name, $payload, 'SITE CONFIG UNAVAILABLE: CONSENT MODE UNKNOWN');
+        }
+
+        // A queue sent only because Consent mode is disabled may find no hold or denial left to
+        // lift at replay time (an abandoned banner), so the flush carries the reason itself.
+        if ($bypass_source === null && $this->flushing_held) {
+            $bypass_source = $this->held_bypass_source;
+        }
+        // A hold or a denial lifted because the Site's Consent mode is disabled: the event goes
+        // out carrying that as its consent block instead of the denied or unknown one.
+        if ($blocked === null && $bypass_source !== null) {
+            pixelflow_stamp_consent_mode_disabled($payload);
+            $this->debug_log($event_name, $payload, 'CONSENT MODE DISABLED (' . $bypass_source . '): EVENT SENT WITHOUT CONSENT GATING');
+        }
     }
 
     /**
@@ -2365,8 +2391,6 @@ class PixelFlow_WooCommerce_Cart_Hooks
             $payload['eventData']['customerData'] = [];
         }
         $cd = &$payload['eventData']['customerData'];
-
-        pixelflow_append_location_from_cookie($cd);
 
         if ( ! isset($cd['client_user_agent']) && $ua !== '') {
             $cd['client_user_agent'] = $ua;

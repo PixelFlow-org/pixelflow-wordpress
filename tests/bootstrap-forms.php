@@ -87,7 +87,9 @@ function wp_remote_post($url, $args = [])
 
 function is_wp_error($thing): bool
 {
-    return false;
+    // No test in the form suites builds a WP_Error unless it declares the class itself, as
+    // test-site-consent-mode.php does for a failed configuration request.
+    return $thing instanceof WP_Error;
 }
 
 function __($text, $domain = 'default')

@@ -1,0 +1,371 @@
+{
+  "schemaVersion": 1,
+  "change": "remove-pf-loc-location",
+  "branch": "feat/onboarding-kit",
+  "runs": [
+    {
+      "reviewedAt": "2026-12-01T13:01:15Z",
+      "commit": "041d00f",
+      "pr": null,
+      "phase": "pr",
+      "verdict": "PASS",
+      "focuses": [
+        {
+          "focus": "architecture",
+          "skill": "architecture-review",
+          "verdict": "approved",
+          "summary": "No BLOCKER, no WARNING. Every design.md decision is implemented as written: helper and both calls deleted (with the dispatcher debug-log keys), pf_loc dropped from the order cookie-copy list and the debug-log snapshot, Purchase restore deleted, no meta migration, PHP tests assert the cookie is ignored, five fixme live tests and their helpers deleted, 1.3.0 changelog clause added. No residual reader of pf_loc or _pf_cookie_pf_loc outside tests/docs. Backend gates pass (php -l on every tracked PHP file; all tests/test-*.php). 2 INFO.",
+          "groups": [
+            {
+              "title": "Design Fidelity",
+              "items": [
+                {
+                  "id": "architecture.fidelity.data-model",
+                  "label": "Schema matches design.md Data Model",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/woo/hooks/class-woocommerce-hooks.php",
+                      "line": 748,
+                      "message": "Data Model says _pf_cookie_pf_loc is no longer written or read, no migration. Verified: pf_loc removed from the order cookie-copy list (:748) and the Purchase restore block deleted; git grep finds no reader of _pf_cookie_pf_loc outside tests/test-purchase-customer-data.php, which asserts it is ignored.",
+                      "fix": "None needed."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.fidelity.api-contracts",
+                  "label": "API endpoints/shapes match design.md API Contracts",
+                  "status": "pass"
+                },
+                {
+                  "id": "architecture.fidelity.ai-contracts",
+                  "label": "FastAPI/Pydantic match design.md",
+                  "status": "not-applicable",
+                  "naReason": "No AI service in this change (wp-plugin)."
+                },
+                {
+                  "id": "architecture.fidelity.frontend-components",
+                  "label": "Component names/locations match design.md Frontend Components",
+                  "status": "not-applicable",
+                  "naReason": "frontend_layer false; app/source untouched."
+                },
+                {
+                  "id": "architecture.fidelity.infra",
+                  "label": "Docker/Terraform match design.md",
+                  "status": "not-applicable",
+                  "naReason": "infra_changes false; no Docker/Terraform in the plugin."
+                },
+                {
+                  "id": "architecture.reuse.annotations",
+                  "label": "Reuses named in design.md honored \u2014 no silent reimplementation",
+                  "status": "not-applicable",
+                  "naReason": "design.md names no function to reuse; the change only deletes code."
+                }
+              ]
+            },
+            {
+              "title": "Cross-Feature Collisions",
+              "items": [
+                {
+                  "id": "architecture.collision.routes",
+                  "label": "No duplicate route paths",
+                  "status": "not-applicable",
+                  "naReason": "No REST route, AJAX action or hook registration added or changed."
+                },
+                {
+                  "id": "architecture.collision.data-model",
+                  "label": "No duplicate Prisma models",
+                  "status": "not-applicable",
+                  "naReason": "No Prisma; WordPress plugin. No new option or meta key introduced."
+                },
+                {
+                  "id": "architecture.collision.terraform",
+                  "label": "No duplicate Terraform resources",
+                  "status": "not-applicable",
+                  "naReason": "No infra."
+                },
+                {
+                  "id": "architecture.collision.types",
+                  "label": "No duplicate type/interface definitions",
+                  "status": "pass"
+                },
+                {
+                  "id": "architecture.collision.blast-radius",
+                  "label": "No undocumented blast-radius file touches",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "openspec/changes/remove-pf-loc-location/handoff.json",
+                      "message": "Every file this change's commits (7b95d79, 041d00f) touch is listed in the handoff, but files_created names e2e/live/tests/user-location.spec.ts, e2e/live/tests/forms-send.spec.ts and docs/test-scenarios.html, which existed before and were modified. The other files in 77155e4..HEAD come from 7ef3e53/fe35528 (refresh-wporg-listing, update-wporg-listing archive) and are out of scope.",
+                      "fix": "Coordinator: move the three paths from files_created to files_modified."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Layer Separation",
+              "items": [
+                {
+                  "id": "architecture.layers.backend-no-http",
+                  "label": "No `req.`/`res.` in `src/api/services/`",
+                  "status": "pass"
+                },
+                {
+                  "id": "architecture.layers.frontend-no-logic",
+                  "label": "No business logic in components",
+                  "status": "not-applicable",
+                  "naReason": "No frontend component changed."
+                },
+                {
+                  "id": "architecture.layers.ai-nodes-pure",
+                  "label": "LangGraph nodes have no DB/HTTP side effects",
+                  "status": "not-applicable",
+                  "naReason": "No AI service."
+                }
+              ]
+            },
+            {
+              "title": "Type Safety",
+              "items": [
+                {
+                  "id": "architecture.types.tsc-noemit",
+                  "label": "`tsc --noEmit` \u2014 zero errors",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "e2e/live/tests/user-location.spec.ts",
+                      "message": "The only TypeScript in the change is the two live specs; e2e/ has no tsconfig and Playwright does not typecheck. Ran tsc --noEmit --strict --noUnusedLocals (module esnext, moduleResolution bundler, skipLibCheck) over user-location.spec.ts and forms-send.spec.ts: zero errors, no orphaned imports after the helper deletions. app/source is untouched, so the frontend gate is not affected.",
+                      "fix": "None needed."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Code Quality",
+              "items": [
+                {
+                  "id": "architecture.quality.function-length",
+                  "label": "No functions over ~50 lines",
+                  "status": "pass"
+                },
+                {
+                  "id": "architecture.quality.tech-debt",
+                  "label": "No TODO/FIXME/`console.log`/commented-out code",
+                  "status": "pass"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "focus": "business",
+          "skill": "business-acceptance-check",
+          "verdict": "approved",
+          "summary": "All 8 scenarios covered (PHP tests pass; live signed-in test retained, not runnable by reviewer). No pf_loc reference left in includes/. Task 2.3 open by design.",
+          "groups": [
+            {
+              "title": "Assumptions",
+              "items": [
+                {
+                  "id": "business.assumptions.valid",
+                  "label": "All ## Assumptions still valid given the code",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Acceptance Criteria",
+              "items": [
+                {
+                  "id": "business.scenario.1",
+                  "label": "form-events/A form event carries hashed identifiers, the form title and nothing else from the form/Browser and click identifiers come from the request's cookies",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.2",
+                  "label": "form-events/A form event carries hashed identifiers, the form title and nothing else from the form/Contact form submission payload",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.3",
+                  "label": "form-events/A form event carries hashed identifiers, the form title and nothing else from the form/A form without location fields sends no location",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.4",
+                  "label": "form-events/A form event carries hashed identifiers, the form title and nothing else from the form/A location field of the form is sent",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.5",
+                  "label": "form-events/A form event carries hashed identifiers, the form title and nothing else from the form/Visitor identity matches WooCommerce events",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.6",
+                  "label": "form-events/A form event carries hashed identifiers, the form title and nothing else from the form/Visitor identifier cannot be resolved",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.7",
+                  "label": "form-events/A form event carries hashed identifiers, the form title and nothing else from the form/Credentials are missing",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.8",
+                  "label": "live-event-verification/User location data is populated/A signed-in customer's own address is sent",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Reachability",
+              "items": [
+                {
+                  "id": "business.reachability.ui",
+                  "label": "UI route returns 200",
+                  "status": "not-applicable",
+                  "naReason": "no frontend change"
+                },
+                {
+                  "id": "business.reachability.api",
+                  "label": "API route returns 200/401 (not 404/500)",
+                  "status": "not-applicable",
+                  "naReason": "no new route; outbound payload only"
+                },
+                {
+                  "id": "business.reachability.flag-on-off",
+                  "label": "Feature reachable with flag ON and OFF",
+                  "status": "not-applicable",
+                  "naReason": "feature_flag false"
+                }
+              ]
+            },
+            {
+              "title": "Story Closure",
+              "items": [
+                {
+                  "id": "business.closure.acs-met",
+                  "label": "All acceptance criteria met",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.closure.assumptions-reviewed",
+                  "label": "Assumptions reviewed and valid",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Change Closure",
+              "items": [
+                {
+                  "id": "business.closure.no-blockers",
+                  "label": "No open blockers[] in handoff.json",
+                  "status": "pass"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "focus": "security",
+          "skill": "security-review",
+          "verdict": "approved",
+          "summary": "Baseline only. The diff removes reading of the pf_loc cookie (a PHP-side removal); it adds no input handling. No secrets in added lines, no dependency manifests changed, no pf_loc references left in includes/.",
+          "groups": [
+            {
+              "title": "OWASP Top 10",
+              "items": [
+                {
+                  "id": "security.owasp.a01-access-control",
+                  "label": "Auth middleware applied on every route",
+                  "status": "not-applicable",
+                  "naReason": "No routes added or changed; security_sensitive is false"
+                },
+                {
+                  "id": "security.owasp.a02-crypto",
+                  "label": "bcrypt >= 12, explicit JWT algorithm, secrets in env",
+                  "status": "not-applicable",
+                  "naReason": "No crypto, tokens or credentials touched"
+                },
+                {
+                  "id": "security.owasp.a03-injection",
+                  "label": "No raw SQL interpolation / shell=True",
+                  "status": "not-applicable",
+                  "naReason": "Diff only removes code that parsed a cookie; no SQL or shell added"
+                },
+                {
+                  "id": "security.owasp.a07-auth",
+                  "label": "Token rotation, short expiry, login rate-limit",
+                  "status": "not-applicable",
+                  "naReason": "No authentication code in scope"
+                }
+              ]
+            },
+            {
+              "title": "Secret Scanning",
+              "items": [
+                {
+                  "id": "security.secrets.scan",
+                  "label": "No hardcoded secrets",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "AI Security",
+              "items": [
+                {
+                  "id": "security.ai.prompt-injection",
+                  "label": "User input not interpolated into the system prompt",
+                  "status": "not-applicable",
+                  "naReason": "No AI service"
+                },
+                {
+                  "id": "security.ai.output-safety",
+                  "label": "No dynamic eval of LLM output; HTML sanitised; schema-validated",
+                  "status": "not-applicable",
+                  "naReason": "No AI service"
+                },
+                {
+                  "id": "security.ai.rate-limiting",
+                  "label": "AI endpoints have rate-limiting middleware",
+                  "status": "not-applicable",
+                  "naReason": "No AI service"
+                }
+              ]
+            },
+            {
+              "title": "Dependency Audit",
+              "items": [
+                {
+                  "id": "security.deps.npm-audit",
+                  "label": "No HIGH/CRITICAL npm audit findings",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "message": "No package.json or lockfile changed in the diff, so no new dependency exposure; npm audit was not re-run."
+                    }
+                  ]
+                },
+                {
+                  "id": "security.deps.python-audit",
+                  "label": "No HIGH/CRITICAL pip-audit/safety findings",
+                  "status": "not-applicable",
+                  "naReason": "No Python in this plugin"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
