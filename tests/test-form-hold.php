@@ -57,6 +57,10 @@ pf_forms_case('A hold stores hashed keys only and sends no event', function () {
             return 'a raw value was stored: ' . $raw;
         }
     }
+    // A first name is too short for a plain marker; a word boundary keeps hex runs from matching it.
+    if (preg_match('/\\bAda\\b/i', $raw) === 1) {
+        return 'a raw first name was stored: ' . $raw;
+    }
     foreach ($queue[0]['customerData'] as $key => $value) {
         if (!is_string($value) || preg_match('/^[a-f0-9]{64}$/', $value) !== 1) {
             return "{$key} is not a SHA-256 hash: " . json_encode($value);
@@ -147,6 +151,41 @@ pf_forms_case('A denial reports denied and leaves no recipe', function () {
     return count($rows) === 1 && $rows[0]['reason'] === 'denied' && $rows[0]['eventType'] === 'Lead'
         ? true
         : 'rows ' . json_encode($rows);
+}, $failures, $passes);
+
+pf_forms_case('Consent mode disabled sends a held submission once with its original eventTime', function () {
+    pf_hold_one();
+    $recipe = pf_held()[0];
+    $GLOBALS['__pf_now'] += 600;
+
+    // What the tracking script does on the next page load once the Site's Consent mode is off:
+    // it clears the hold and the banner source, and writes the not-required marker.
+    unset($_COOKIE['_pf_no_consent_decision'], $_COOKIE['_pf_consent_source']);
+    $_COOKIE['_pf_consent'] = base64_encode((string) json_encode([
+        's'   => 'not-required',
+        't'   => 1760000000,
+        'src' => 'consent_mode_disabled',
+        'v'   => 1,
+    ]));
+    PixelFlow_Form_Dispatcher::resolve_held();
+    PixelFlow_Form_Dispatcher::resolve_held();
+
+    $event = pf_only_event();
+    if ($event === null) {
+        return 'expected exactly one event, got ' . count(pf_sent_events());
+    }
+    if ($event['eventTime'] !== $recipe['eventTime'] || $event['event_id'] !== $recipe['event_id']) {
+        return 'eventTime or event_id changed on replay';
+    }
+    if (pf_blocked_rows() !== [] || pf_held() !== []) {
+        return 'a blocked row was reported or the recipe survived';
+    }
+
+    $consent = $event['consent'] ?? [];
+
+    return ($consent['state'] ?? '') === 'not-required' && ($consent['source'] ?? '') === 'consent_mode_disabled'
+        ? true
+        : 'consent block was ' . json_encode($consent);
 }, $failures, $passes);
 
 pf_forms_case('An abandoned hold reports no_decision', function () {

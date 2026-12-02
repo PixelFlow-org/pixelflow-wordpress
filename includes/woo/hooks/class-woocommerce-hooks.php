@@ -1120,6 +1120,8 @@ class PixelFlow_WooCommerce_Cart_Hooks
         }
         $this->consent_synced_this_request = true;
 
+        // The Consent mode disabled state is left to the purchase hook: every visitor of such
+        // a Site carries it, so looking up open orders here would run on each of their requests.
         $decision = pixelflow_live_consent_decision();
         $state    = $decision === null ? '' : (string) ($decision['state'] ?? '');
         if ($state !== 'granted' && $state !== 'denied') {
@@ -1250,7 +1252,7 @@ class PixelFlow_WooCommerce_Cart_Hooks
     {
         $consent = pixelflow_live_consent_decision();
         $state   = $consent === null ? '' : (string) ($consent['state'] ?? '');
-        if ($state !== 'granted' && $state !== 'denied') {
+        if ($state !== 'granted' && $state !== 'denied' && ! pixelflow_is_consent_not_required($consent)) {
             return;
         }
 

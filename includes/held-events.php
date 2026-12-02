@@ -258,7 +258,7 @@ function pixelflow_held_events_disposition(?string $consent_cookie_raw = null, ?
     if ($consent !== null && ($consent['state'] ?? '') === 'denied') {
         return 'deny';
     }
-    if ($consent !== null && ($consent['state'] ?? '') === 'granted') {
+    if ($consent !== null && (($consent['state'] ?? '') === 'granted' || pixelflow_is_consent_not_required($consent))) {
         return 'send';
     }
 

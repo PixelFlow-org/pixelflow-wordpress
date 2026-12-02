@@ -13,6 +13,27 @@ define('PIXELFLOW_CONFIG_FILE', __DIR__ . '/fixtures/config.php');
 
 require_once __DIR__ . '/bootstrap-forms.php';
 
+// WP Consent API stand-ins. No consent type is registered unless a case sets one, so the
+// API stays silent for every other case in this file.
+$GLOBALS['__pf_test_consent_type']      = '';
+$GLOBALS['__pf_test_marketing_consent'] = true;
+
+function wp_get_consent_type(): string
+{
+    return (string) $GLOBALS['__pf_test_consent_type'];
+}
+
+function wp_has_consent(string $category, ?string $requested_by = null): bool
+{
+    return $category === 'marketing' && (bool) $GLOBALS['__pf_test_marketing_consent'];
+}
+
+/** The `_pf_consent` value the tracking script writes while Consent mode is disabled. */
+function pf_consent_mode_disabled_cookie(): string
+{
+    return base64_encode((string) json_encode(['s' => 'not-required', 't' => 1760000000, 'src' => 'consent_mode_disabled', 'v' => 1]));
+}
+
 $failures = [];
 $passes   = 0;
 
@@ -120,6 +141,41 @@ pf_forms_case('Choosing an event does not enable a medium form', function () use
     $outcome = PixelFlow_Form_Dispatcher::dispatch($medium);
 
     return $outcome === 'skipped' ? true : "outcome {$outcome}";
+}, $failures, $passes);
+
+pf_forms_case('Consent mode disabled sends a Lead even when the WP Consent API refuses marketing', function () {
+    $GLOBALS['__pf_test_consent_type']      = 'optin';
+    $GLOBALS['__pf_test_marketing_consent'] = false;
+
+    try {
+        // With Consent mode enabled the same refusal blocks, which is what shows the API is being asked.
+        $_COOKIE['_pf_consent'] = pf_consent_cookie('granted');
+        $honored                = PixelFlow_Form_Dispatcher::dispatch(pf_contact_submission());
+        if ($honored !== 'blocked' || pf_sent_events() !== []) {
+            return "a refusal on a Site that honors consent must block, got {$honored}";
+        }
+
+        pf_forms_reset();
+        $_COOKIE['_pf_consent'] = pf_consent_mode_disabled_cookie();
+        $outcome                = PixelFlow_Form_Dispatcher::dispatch(pf_contact_submission());
+        $event                  = pf_only_event();
+    } finally {
+        $GLOBALS['__pf_test_consent_type']      = '';
+        $GLOBALS['__pf_test_marketing_consent'] = true;
+    }
+
+    if ($outcome !== 'sent' || $event === null) {
+        return "outcome {$outcome}, events " . count(pf_sent_events());
+    }
+    if (pf_blocked_rows() !== []) {
+        return 'a blocked row was reported: ' . json_encode(pf_blocked_rows());
+    }
+
+    $consent = $event['consent'] ?? [];
+
+    return ($consent['state'] ?? '') === 'not-required' && ($consent['source'] ?? '') === 'consent_mode_disabled'
+        ? true
+        : 'consent block was ' . json_encode($consent);
 }, $failures, $passes);
 
 pf_forms_finish($failures, $passes);
