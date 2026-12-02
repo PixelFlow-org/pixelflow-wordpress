@@ -2,9 +2,11 @@
 
 ### Requirement: A Site with Consent mode disabled sends server events without consent gating
 
-The plugin SHALL treat the Site's Consent mode as disabled when the consent-state cookie (live,
-or persisted on the order) carries state `not-required` with source `consent_mode_disabled`, or
-when the PixelFlow site configuration reports `honorConsent` false. While it is disabled,
+The plugin SHALL treat the Site's Consent mode as disabled when the PixelFlow site configuration
+reports `honorConsent` false, or when the consent-state cookie (live, or persisted on the order)
+carries state `not-required` with source `consent_mode_disabled` and the site configuration does
+not report `honorConsent` true. A known `honorConsent` true SHALL outrank such a cookie: the
+cookie then supplies no decision, and the visitor's other consent signals apply as before. While it is disabled,
 neither a hold nor a denied decision (from a banner cookie, the WP Consent API, Google consent
 mode or GPC) SHALL stop a WooCommerce or form server event: the event is sent, and an event held
 earlier is sent once with its original event time instead of being dropped. Each such event
@@ -51,6 +53,13 @@ SHALL behave as before.
 #### Scenario: Consent mode enabled
 
 - **WHEN** the site configuration reports `honorConsent` true and the visitor declined
+- **THEN** the event is not POSTed and a `denied` blocked row is sent, as before
+
+#### Scenario: Stale not-required cookie after Consent mode is enabled again
+
+- **WHEN** a visitor still carries a `not-required` / `consent_mode_disabled` consent cookie, the
+  site configuration reports `honorConsent` true, and the visitor's WP Consent API answer is a
+  refusal
 - **THEN** the event is not POSTed and a `denied` blocked row is sent, as before
 
 #### Scenario: not-required claimed under a banner's name

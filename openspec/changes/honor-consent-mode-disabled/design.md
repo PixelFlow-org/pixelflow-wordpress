@@ -56,10 +56,13 @@ that technical details be settled during implementation):
   held submission…" case, and add a word-boundary marker `/\bAda\b/i` so a raw first name stored
   outside `customerData` is caught. Because: keeps the PR author's history and tests. Rejected:
   re-implementing the cookie path (duplicate work, diverges from the reviewed PR).
-- **One predicate decides "Consent mode disabled".** A new function in `includes/consent.php`,
-  e.g. `pixelflow_consent_mode_disabled(?array $decision): bool`: true when the decision is
-  `not-required` (PR #32's `pixelflow_is_consent_not_required()`), else true when the cached site
-  configuration says `honorConsent === false`, else false. Every gate asks this one function.
+- **One predicate decides "Consent mode disabled".** One function answers for every gate: true
+  when the cached site configuration says `honorConsent === false`; true for a `not-required`
+  decision (PR #32's `pixelflow_is_consent_not_required()`) unless the configuration says
+  `honorConsent === true`; else false. A known `true` outranks the cookie (user decision after the
+  security review: a stale or hand-made cookie must not bypass an enabled Consent mode); the
+  WP Consent API skip for a live `not-required` cookie follows the same rule. With a
+  `not-required` cookie the configuration is therefore asked (cached, as below).
 - **Ask the server only when consent would block.** In `pixelflow_resolve_blocked_event_reason()`
   keep the bot-detail check first; compute the hold / denied result as today; only when one of
   them would block, call the predicate; when it returns true, skip that block and fall through

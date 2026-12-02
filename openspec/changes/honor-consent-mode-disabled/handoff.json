@@ -4,7 +4,7 @@
   "phase": "implementation",
   "status": "IN_PROGRESS",
   "current_agent": "qa-lead",
-  "previous_agent": "engineer",
+  "previous_agent": "qa-lead",
   "next_agent": "qa-lead",
   "flags": {
     "modifies_existing": [
@@ -62,6 +62,13 @@
       "decision": "Collision check: CLEAR (PR #32 merges with conflicts only in version files and test-form-hold.php). Lazy server check: honorConsent is requested only when a hold or deny would block; transient 300 s after an answer, 60 s after a failure; 3 s timeout cap; bypassed events carry consent not-required/consent_mode_disabled, unblocked events keep their resolved block.",
       "confidence": 0.75,
       "reversibility": "high"
+    },
+    {
+      "from": "planner",
+      "at": "2026-12-02",
+      "decision": "Edit in flight after the PR-phase security review (MEDIUM: a stale or hand-made not-required cookie bypassed an enabled Consent mode and the WP Consent API). Classification: tightening of the ADDED requirement, plus one scenario. Q3 When the cookie and the server disagree: a known honorConsent true outranks the not-required cookie; the cookie still applies when the server says false or cannot be read (recommended, user).",
+      "confidence": 0.85,
+      "reversibility": "high"
     }
   ],
   "interview": [
@@ -83,6 +90,13 @@
       "agent": "planner",
       "question": "[product] Summary and draft requirements (cache at most 5 minutes; consent block not-required / consent_mode_disabled; bots and excluded roles still filtered)",
       "answer": "Confirm",
+      "recommended": true,
+      "by": "user"
+    },
+    {
+      "agent": "planner",
+      "question": "[product] When the not-required cookie and the server's honorConsent disagree, which wins?",
+      "answer": "A known server answer wins; the cookie applies when the server says false or cannot be read",
       "recommended": true,
       "by": "user"
     }
