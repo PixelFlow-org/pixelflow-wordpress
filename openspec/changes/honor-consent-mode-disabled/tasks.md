@@ -2,7 +2,7 @@
 
 - [x] 1.1 [qa] Write `tests/test-site-consent-mode.php` (and any `wp_remote_get` / transient stubs it needs) per test-plan.md § Integration, failing against the current code — covers: consent-resolution/A Site with Consent mode disabled sends server events without consent gating, consent-resolution/The plugin learns the Site's Consent mode from PixelFlow
 
-- [ ] 1.2 [qa] Add to `tests/test-site-consent-mode.php` the stale-cookie cases: a `not-required` cookie with `honorConsent: true` and a WP Consent API refusal or a denied order snapshot is blocked as before; with `honorConsent: false` or an unreachable configuration the cookie still lets the event through — covers: consent-resolution/A Site with Consent mode disabled sends server events without consent gating
+- [x] 1.2 [qa] Add to `tests/test-site-consent-mode.php` the stale-cookie cases: a `not-required` cookie with `honorConsent: true` and a WP Consent API refusal or a denied order snapshot is blocked as before; with `honorConsent: false` or an unreachable configuration the cookie still lets the event through — covers: consent-resolution/A Site with Consent mode disabled sends server events without consent gating
 
 ## 2. Backend
 

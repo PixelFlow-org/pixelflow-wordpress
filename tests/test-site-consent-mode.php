@@ -1021,6 +1021,101 @@ pf_site_case('A not-required cookie still applies when PixelFlow cannot be reach
     return $outcome === 'sent' ? pf_expect_bypass('Lead') : "outcome {$outcome}";
 }, $failures, $passes);
 
+// ---------------------------------------------------------------------
+// A known honorConsent true outranks a stale not-required cookie
+// ---------------------------------------------------------------------
+
+/** True when no event was sent with the not-required block (and none was reported blocked as such). */
+function pf_no_not_required_stamp(): bool
+{
+    foreach (pf_sent_events() as $call) {
+        if (($call['body']['eventData']['consent']['state'] ?? null) === 'not-required') {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+pf_site_case('Stale not-required cookie after Consent mode is enabled again: a WP Consent API refusal still stops AddToCart', function () {
+    pf_config_says(true);
+    $_COOKIE['_pf_consent']                 = pf_consent_cookie_from('not-required', 'consent_mode_disabled');
+    $GLOBALS['__pf_test_consent_type']      = 'optin';
+    $GLOBALS['__pf_test_marketing_consent'] = false;
+
+    pf_woo_add_to_cart();
+
+    return pf_expect_blocked('denied');
+}, $failures, $passes);
+
+pf_site_case('Stale not-required cookie with Consent mode enabled and no CMP supplies no decision: sent without the not-required block', function () {
+    pf_config_says(true);
+    $_COOKIE['_pf_consent'] = pf_consent_cookie_from('not-required', 'consent_mode_disabled');
+
+    pf_woo_add_to_cart();
+
+    if (pf_event_names() !== ['AddToCart'] || pf_blocked_rows() !== []) {
+        return 'events ' . json_encode(pf_event_names()) . ', blocked rows ' . json_encode(pf_blocked_rows());
+    }
+    $consent = pf_event_consent();
+
+    return ($consent['state'] ?? null) !== 'not-required' ? true : 'the stale cookie still stamped the event: ' . json_encode($consent);
+}, $failures, $passes);
+
+pf_site_case('Stale not-required order snapshot with Consent mode enabled does not stamp a background Purchase', function () {
+    pf_config_says(true);
+    pf_order(504, pf_consent_cookie_from('not-required', 'consent_mode_disabled'));
+
+    pf_woo()->pf_purchase_hook(504);
+
+    if (pf_event_names() !== ['Purchase'] || pf_blocked_rows() !== []) {
+        return 'events ' . json_encode(pf_event_names()) . ', blocked rows ' . json_encode(pf_blocked_rows());
+    }
+    $consent = pf_event_consent();
+
+    return ($consent['state'] ?? null) !== 'not-required' ? true : 'the stale snapshot still stamped the Purchase: ' . json_encode($consent);
+}, $failures, $passes);
+
+pf_site_case('Stale not-required order snapshot with Consent mode enabled does not bypass a background request the WP Consent API cannot answer', function () {
+    pf_config_says(true);
+    $GLOBALS['__pf_test_consent_type']      = 'optin';
+    $GLOBALS['__pf_test_marketing_consent'] = false;
+    pf_order(505, pf_consent_cookie_from('not-required', 'consent_mode_disabled'));
+
+    pf_woo()->pf_purchase_hook(505);
+
+    return pf_no_not_required_stamp() ? true : 'a Purchase was stamped not-required: ' . json_encode(pf_sent_events());
+}, $failures, $passes);
+
+pf_site_case('A not-required cookie with Consent mode disabled sends the event with the not-required block', function () {
+    pf_config_says(false);
+    $_COOKIE['_pf_consent'] = pf_consent_cookie_from('not-required', 'consent_mode_disabled');
+
+    pf_woo_add_to_cart();
+
+    return pf_expect_bypass('AddToCart');
+}, $failures, $passes);
+
+pf_site_case('A not-required cookie with an unreachable configuration and nothing kept still sends the AddToCart with the not-required block', function () {
+    $GLOBALS['__pf_get_response'] = new WP_Error();
+    $_COOKIE['_pf_consent']       = pf_consent_cookie_from('not-required', 'consent_mode_disabled');
+
+    pf_woo_add_to_cart();
+
+    return pf_expect_bypass('AddToCart');
+}, $failures, $passes);
+
+pf_site_case('With a not-required cookie the configuration is requested once for two events within five minutes', function () {
+    pf_config_says(true);
+    $_COOKIE['_pf_consent'] = pf_consent_cookie_from('not-required', 'consent_mode_disabled');
+
+    pf_dispatch_form('1');
+    $GLOBALS['__pf_now'] += 240;
+    pf_dispatch_form('2');
+
+    return count(pf_config_requests()) === 1 ? true : 'expected one configuration request, got ' . count(pf_config_requests());
+}, $failures, $passes);
+
 pf_site_case('A failed configuration request is not repeated for a minute and is retried after it', function () {
     $GLOBALS['__pf_get_response'] = pf_config_response(500, '');
     $_COOKIE['_pf_consent']       = pf_consent_cookie('denied');

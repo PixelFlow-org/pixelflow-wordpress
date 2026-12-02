@@ -3,7 +3,7 @@
   "branch": "feat/onboarding-kit",
   "phase": "implementation",
   "status": "IN_PROGRESS",
-  "current_agent": "qa-lead",
+  "current_agent": "engineer",
   "previous_agent": "qa-lead",
   "next_agent": "qa-lead",
   "flags": {
