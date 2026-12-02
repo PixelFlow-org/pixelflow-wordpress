@@ -1227,4 +1227,47 @@ pf_site_case('The api-key never reaches a log file', function () {
     return $leak === null ? true : "the key was written to {$leak}";
 }, $failures, $passes);
 
+// ---------------------------------------------------------------------
+// Debug-log lines: the bypass and an unusable configuration
+// ---------------------------------------------------------------------
+
+/** The text of the debug log of the key this case set, or '' when none exists. */
+function pf_debug_log_text(): string
+{
+    $file = pixelflow_get_debug_log_path();
+
+    return $file !== '' && is_file($file) ? (string) file_get_contents($file) : '';
+}
+
+pf_site_case('A bypassed form event is written to the debug log with its source', function () {
+    pf_config_says(false);
+    $GLOBALS['__pf_options']['pixelflow_debug_log_key'] = 'site-consent-forms';
+    $GLOBALS['__pf_options']['pixelflow_general_options']['forms_debug_enabled'] = 1;
+    $_COOKIE['_pf_consent'] = pf_consent_cookie('denied');
+
+    pf_dispatch_form('7');
+    $log = pf_debug_log_text();
+
+    return strpos($log, 'CONSENT MODE DISABLED (server)') !== false ? true : "log: {$log}";
+}, $failures, $passes);
+
+pf_site_case('An unusable configuration is written to the Woo and form debug logs without the key', function () {
+    $GLOBALS['__pf_get_response'] = new WP_Error();
+    $GLOBALS['__pf_options']['pixelflow_debug_log_key'] = 'site-consent-unavailable';
+    $GLOBALS['__pf_options']['pixelflow_general_options']['forms_debug_enabled'] = 1;
+    $_COOKIE['_pf_consent'] = pf_consent_cookie('denied');
+
+    pf_dispatch_form('7');
+    $form_log = pf_debug_log_text();
+    pf_drop_kept_answer();
+    pf_woo(['woo_debug_enabled' => 1])->pf_add_to_cart_hook('line-key', 4242, 1);
+    $log = pf_debug_log_text();
+
+    if (substr_count($log, 'SITE CONFIG UNAVAILABLE') < 2) {
+        return "log: {$log}";
+    }
+
+    return strpos($form_log . $log, PF_API_KEY) === false ? true : 'the key reached the log';
+}, $failures, $passes);
+
 pf_forms_finish($failures, $passes);

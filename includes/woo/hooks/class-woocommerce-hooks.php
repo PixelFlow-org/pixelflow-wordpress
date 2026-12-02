@@ -2196,17 +2196,7 @@ class PixelFlow_WooCommerce_Cart_Hooks
             $bypass_source
         );
 
-        // A queue sent only because Consent mode is disabled may find no hold or denial left to
-        // lift at replay time (an abandoned banner), so the flush carries the reason itself.
-        if ($bypass_source === null && $this->flushing_held) {
-            $bypass_source = $this->held_bypass_source;
-        }
-        // A hold or a denial lifted because the Site's Consent mode is disabled: the event goes
-        // out carrying that as its consent block instead of the denied or unknown one.
-        if ($blocked === null && $bypass_source !== null) {
-            pixelflow_stamp_consent_mode_disabled($payload);
-            $this->debug_log($event_name, $payload, 'CONSENT MODE DISABLED (' . $bypass_source . '): EVENT SENT WITHOUT CONSENT GATING');
-        }
+        $this->apply_consent_mode_bypass($payload, $event_name, $blocked, $bypass_source);
 
         // Recorded for the producers: dedupe and guard state is committed before the send, so
         // they need to know what refused it. See last_send_was_refused_as_automated().
@@ -2224,6 +2214,35 @@ class PixelFlow_WooCommerce_Cart_Hooks
         }
 
         return $this->dispatch_event_post($payload, $event_name, $ua, $allow_live);
+    }
+
+    /**
+     * Stamps an event the gate let through because the Site's Consent mode is disabled, and logs
+     * why; logs too when the site configuration was asked and gave no usable answer.
+     *
+     * @param array       $payload       Event payload
+     * @param string      $event_name    Catalog event name
+     * @param array|null  $blocked       Reason row from the gate, or null when the event is sent
+     * @param string|null $bypass_source Out of the gate: cookie|server when a hold or denial was lifted
+     * @return void
+     */
+    private function apply_consent_mode_bypass(array &$payload, string $event_name, ?array $blocked, ?string $bypass_source): void
+    {
+        if (pixelflow_site_config_was_unavailable()) {
+            $this->debug_log($event_name, $payload, 'SITE CONFIG UNAVAILABLE: CONSENT MODE UNKNOWN');
+        }
+
+        // A queue sent only because Consent mode is disabled may find no hold or denial left to
+        // lift at replay time (an abandoned banner), so the flush carries the reason itself.
+        if ($bypass_source === null && $this->flushing_held) {
+            $bypass_source = $this->held_bypass_source;
+        }
+        // A hold or a denial lifted because the Site's Consent mode is disabled: the event goes
+        // out carrying that as its consent block instead of the denied or unknown one.
+        if ($blocked === null && $bypass_source !== null) {
+            pixelflow_stamp_consent_mode_disabled($payload);
+            $this->debug_log($event_name, $payload, 'CONSENT MODE DISABLED (' . $bypass_source . '): EVENT SENT WITHOUT CONSENT GATING');
+        }
     }
 
     /**

@@ -45,7 +45,12 @@
     "readme.txt",
     "README.md",
     "openspec/changes/honor-consent-mode-disabled/test-plan.md",
-    "docs/test-scenarios.html"
+    "docs/test-scenarios.html",
+    "includes/consent.php",
+    "includes/site-config.php",
+    "includes/forms/dispatcher.php",
+    "includes/woo/hooks/class-woocommerce-hooks.php",
+    "tests/test-site-consent-mode.php"
   ],
   "blockers": [],
   "decisions": [

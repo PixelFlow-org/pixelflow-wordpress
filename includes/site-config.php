@@ -97,12 +97,11 @@ function pixelflow_fetch_site_honor_consent(string $api_url, string $site_id, st
 }
 
 /**
- * Whether the Site honours consent, per its PixelFlow configuration.
+ * The Site id and API key stored by the plugin.
  *
- * @return bool|null False when Consent mode is disabled; null when unknown (no credentials, or
- *                   no usable answer), which callers treat as "honour consent"
+ * @return array{site_id: string, api_key: string}|null Null when either is missing
  */
-function pixelflow_get_site_honor_consent(): ?bool
+function pixelflow_site_config_credentials(): ?array
 {
     $params  = get_option('pixelflow_script_params', []);
     $site_id = is_array($params) && isset($params['siteExternalId']) ? trim((string) $params['siteExternalId']) : '';
@@ -110,6 +109,24 @@ function pixelflow_get_site_honor_consent(): ?bool
     if ($site_id === '' || $api_key === '') {
         return null;
     }
+
+    return ['site_id' => $site_id, 'api_key' => $api_key];
+}
+
+/**
+ * Whether the Site honours consent, per its PixelFlow configuration.
+ *
+ * @return bool|null False when Consent mode is disabled; null when unknown (no credentials, or
+ *                   no usable answer), which callers treat as "honour consent"
+ */
+function pixelflow_get_site_honor_consent(): ?bool
+{
+    $credentials = pixelflow_site_config_credentials();
+    if ($credentials === null) {
+        return null;
+    }
+    $site_id = $credentials['site_id'];
+    $api_key = $credentials['api_key'];
 
     $memo = &pixelflow_site_config_memo();
     if (array_key_exists($site_id, $memo)) {
@@ -141,33 +158,57 @@ function pixelflow_get_site_honor_consent(): ?bool
 }
 
 /**
- * Why consent does not gate server events, or null when it does.
+ * Whether this request has already asked for the site configuration and got no usable answer.
  *
- * A not-required decision (the cookie, live or saved on the order) answers without a request;
- * otherwise the site configuration is asked. Callers ask only when a hold or a denial would
- * block, so events consent does not block never cost a request.
+ * Reads only what the request kept, so a debug-log call site can ask it without a request of its
+ * own. The configuration client has no logger; the callers that know the event log this line.
+ *
+ * @return bool
+ */
+function pixelflow_site_config_was_unavailable(): bool
+{
+    $credentials = pixelflow_site_config_credentials();
+    if ($credentials === null) {
+        return false;
+    }
+
+    $memo = &pixelflow_site_config_memo();
+
+    return array_key_exists($credentials['site_id'], $memo) && $memo[$credentials['site_id']] === null;
+}
+
+/**
+ * Whether a not-required decision (the cookie, live or saved on the order) is in force.
+ *
+ * It is, unless the site configuration reports honorConsent true: a known true outranks the
+ * cookie, which is then a leftover from a time Consent mode was off. A false or unknown answer
+ * leaves the cookie standing.
+ *
+ * @param array|null $decision Resolved consent decision of the event
+ * @return bool
+ */
+function pixelflow_not_required_decision_applies(?array $decision): bool
+{
+    return pixelflow_is_consent_not_required($decision) && pixelflow_get_site_honor_consent() !== true;
+}
+
+/**
+ * Why consent does not gate server events, or null when it does. The one predicate the gates ask.
+ *
+ * Consent mode is disabled when the configuration reports honorConsent false, or when the
+ * decision is not-required and the configuration does not report honorConsent true. Callers ask
+ * only when a hold or a denial would block, so events consent does not block never cost a request.
  *
  * @param array|null $decision Resolved consent decision of the event
  * @return string|null cookie|server
  */
 function pixelflow_consent_mode_disabled_source(?array $decision): ?string
 {
-    if (pixelflow_is_consent_not_required($decision)) {
+    if (pixelflow_not_required_decision_applies($decision)) {
         return 'cookie';
     }
 
     return pixelflow_get_site_honor_consent() === false ? 'server' : null;
-}
-
-/**
- * Whether the Site's Consent mode is disabled: the single question every gate asks.
- *
- * @param array|null $decision Resolved consent decision of the event
- * @return bool
- */
-function pixelflow_consent_mode_disabled(?array $decision): bool
-{
-    return pixelflow_consent_mode_disabled_source($decision) !== null;
 }
 
 /**

@@ -208,8 +208,9 @@ function pixelflow_get_consent_from_wp_api(): ?array
         return null;
     }
 
-    // A Site with Consent mode disabled ignores every CMP answer, this one included.
-    if (pixelflow_is_consent_not_required($live)) {
+    // A Site with Consent mode disabled ignores every CMP answer, this one included. A not-required
+    // cookie the configuration contradicts (honorConsent true) is only a leftover: the CMP speaks.
+    if (pixelflow_not_required_decision_applies($live)) {
         return null;
     }
 
@@ -319,6 +320,22 @@ function pixelflow_decode_consent_cookie(string $value): ?array
 }
 
 /**
+ * A decision as the gates see it: a not-required one the site configuration contradicts
+ * (honorConsent true) supplies no decision, and the visitor's other signals apply as before.
+ *
+ * @param array|null $decision Decoded decision, or null
+ * @return array|null
+ */
+function pixelflow_decision_in_force(?array $decision): ?array
+{
+    if (pixelflow_is_consent_not_required($decision) && ! pixelflow_not_required_decision_applies($decision)) {
+        return null;
+    }
+
+    return $decision;
+}
+
+/**
  * Live marketing decision on this request (WP Consent API, then the consent cookie).
  *
  * @return array{state: string, source: string, timestamp: int}|null
@@ -330,7 +347,7 @@ function pixelflow_live_consent_decision(): ?array
         return $from_wp;
     }
 
-    return pixelflow_get_live_consent_cookie_decision();
+    return pixelflow_decision_in_force(pixelflow_get_live_consent_cookie_decision());
 }
 
 /**
@@ -355,7 +372,7 @@ function pixelflow_resolve_event_consent_block(?string $cookie_raw_override = nu
     }
 
     if ($cookie_raw_override !== null && $cookie_raw_override !== '') {
-        return pixelflow_decode_consent_cookie($cookie_raw_override);
+        return pixelflow_decision_in_force(pixelflow_decode_consent_cookie($cookie_raw_override));
     }
 
     return null;
