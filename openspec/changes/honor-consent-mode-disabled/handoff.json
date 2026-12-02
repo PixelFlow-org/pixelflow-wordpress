@@ -25,9 +25,25 @@
   "files_created": [
     "tests/test-site-consent-mode.php",
     "tests/bootstrap-wp-stubs.php",
-    "tests/bootstrap-forms.php"
+    "tests/bootstrap-forms.php",
+    "includes/site-config.php",
+    "tests/test-site-config-invalidation.php"
   ],
-  "files_modified": [],
+  "files_modified": [
+    "includes/consent.php",
+    "includes/blocked-events.php",
+    "includes/held-events.php",
+    "includes/woo/hooks/class-woocommerce-hooks.php",
+    "includes/woo/hooks/trait-held-woo-events.php",
+    "includes/forms/dispatcher.php",
+    "pixelflow.php",
+    "tests/bootstrap-wp-stubs.php",
+    "tests/bootstrap-activation.php",
+    "tests/test-form-hold.php",
+    "readme.txt",
+    "README.md",
+    "openspec/changes/honor-consent-mode-disabled/test-plan.md"
+  ],
   "blockers": [],
   "decisions": [
     {
@@ -69,7 +85,9 @@
     }
   ],
   "notes_for_next": "Backend only (wp-plugin). Merge PR #32 head first (drop CI ignore and 1.2.4), then add includes/site-config.php and gate bypass that fetches honorConsent only when hold or deny would block. qa-lead writes tests/test-site-consent-mode.php before the engineer.",
-  "quality_gates": {},
+  "quality_gates": {
+    "backend": "pass"
+  },
   "review": {
     "architecture": null,
     "security": null,
