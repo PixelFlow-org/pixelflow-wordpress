@@ -119,6 +119,7 @@
 <tr><td class="id">CON-09</td><td>No consent information of any kind</td><td>Payload carries no consent block at all</td><td class="where">tests/test-consent-consumer.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">CON-10</td><td>Consumer registration timing inside the plugin lifecycle</td><td>Registered from the constructor (not <code>init</code>); only the cookie disclosure translates strings</td><td class="where">tests/test-consent-registration.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">CON-11</td><td>Third-party CMPs other than the one under test (Cookiebot, Complianz, …)</td><td>Each recognised CMP maps to the same normalised source</td><td class="where">e2e/live/tests/consent-*.spec.ts <em>(Complianz only)</em></td><td><span class="tag partial">Partial</span></td></tr>
+<tr><td class="id">CON-12</td><td><code>not-required</code> cookie under a banner's source</td><td>Rejected as untrustworthy</td><td class="where">tests/test-consent-mode-disabled.php</td><td><span class="tag ok">Covered</span></td></tr>
 </tbody>
 </table></div>
 
@@ -136,6 +137,11 @@
 <tr><td class="id">GATE-08</td><td>Buyer withdraws consent after having consented at checkout</td><td>The purchase is blocked, wherever the buyer withdrew</td><td class="where">tests/test-consent-send-gate.php · e2e/live/tests/consent-ownership.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">GATE-09</td><td>A stranger's request tries to lift a persisted hold</td><td>The hold stands</td><td class="where">tests/test-consent-send-gate.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">GATE-10</td><td>The CMP banner is shown and offers both accept and deny</td><td>Precondition for every consent scenario — an absent or one-sided banner would leave the rest of the suite passing for the wrong reason</td><td class="where">e2e/live/tests/consent-hold.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">GATE-11</td><td>Payment-webhook Purchase after a banner decline, Consent mode disabled on the server</td><td>Sent with consent <code>not-required</code>; no blocked row</td><td class="where">tests/test-site-consent-mode.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">GATE-12</td><td>Order checked out with the <code>not-required</code> cookie</td><td>Purchase sent from a background request</td><td class="where">tests/test-consent-mode-disabled.php · tests/test-purchase-once.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">GATE-13</td><td>Storefront AddToCart / InitiateCheckout after a decline or a WP Consent API refusal, Consent mode disabled</td><td>Sent</td><td class="where">tests/test-consent-mode-disabled.php · tests/test-site-consent-mode.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">GATE-14</td><td>Bot on a Site with Consent mode disabled</td><td>Not sent; blocked row <code>bot</code></td><td class="where">tests/test-site-consent-mode.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">GATE-15</td><td>Consent mode enabled</td><td>Decline still blocks, as before</td><td class="where">tests/test-site-consent-mode.php</td><td><span class="tag ok">Covered</span></td></tr>
 </tbody>
 </table></div>
 
@@ -169,6 +175,7 @@
 <tr><td class="id">HELD-08</td><td>Cart changes between the hold and the grant</td><td>The flush payload is rebuilt from the recipe alone — the cart as it stood when held</td><td class="where">tests/test-held-events.php · e2e/live/tests/consent-hold.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">HELD-09</td><td>A large ("wholesale") cart is held</td><td>Replayed intact, every line preserved</td><td class="where">tests/test-held-events.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">HELD-10</td><td>Queue is cleared</td><td>Both session and cookie are emptied, and the clear reaches storage before anything dispatches</td><td class="where">tests/test-held-events.php · tests/test-held-flush-once.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">HELD-11</td><td>Held WooCommerce events once Consent mode is disabled</td><td>Sent once with the original time; no blocked report</td><td class="where">tests/test-consent-mode-disabled.php · tests/test-site-consent-mode.php</td><td><span class="tag ok">Covered</span></td></tr>
 </tbody>
 </table></div>
 
@@ -370,6 +377,8 @@
 <tr><td class="id">CFG-04</td><td>Held events while a credential is empty</td><td>The queue is kept — from a page view and from the AJAX route — and flushes once the credentials are back</td><td class="where">tests/test-unconfigured-recording.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">CFG-05</td><td>A deferred blocked-purchase report that cannot be sent</td><td>The order stays open and one retry is re-armed; it is reported and closed once sending works</td><td class="where">tests/test-unconfigured-recording.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">CFG-06</td><td>Retired cookie names <code>pf_clkid</code>, <code>clkId</code>, <code>pf_fbc</code></td><td>Read nowhere — neither payload nor log; <code>fbc</code> comes from <code>_fbc</code> on the order or the buyer's own request</td><td class="where">tests/test-configuration-gate.php · tests/test-purchase-customer-data.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">CFG-07</td><td>Site Consent mode read from PixelFlow</td><td>Kept for 5 minutes; a failure is retried after 1 minute and honours consent meanwhile</td><td class="where">tests/test-site-consent-mode.php · tests/test-site-config-invalidation.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">CFG-08</td><td>No credentials</td><td>No configuration request</td><td class="where">tests/test-site-consent-mode.php</td><td><span class="tag ok">Covered</span></td></tr>
 </tbody>
 </table></div>
 
@@ -416,6 +425,7 @@
 <tr><td class="id">FRM-37</td><td>Field dropdowns in the mapping panel</td><td>The same options for every identifier; the dash is stored as a refusal only where a field is detected; choosing the detected field returns to detection; the single-name hint explains the split on request</td><td class="where">app/source/src/test/forms-settings.test.tsx · e2e/tests/forms-settings.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">FRM-38</td><td>Form debug switch</td><td>In Advanced settings beside the WooCommerce one; offered without WooCommerce; saved on its own option</td><td class="where">app/source/src/features/settings/components/AdvancedSettings.test.tsx</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">FRM-39</td><td>A form with no city, state, postcode or country fields</td><td>The event carries no location keys; a <code>pf_loc</code> cookie is ignored; a field the form provides is sent</td><td class="where">tests/test-form-location.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">FRM-40</td><td>Held form submission once Consent mode is disabled</td><td>Sent once with the original time</td><td class="where">tests/test-form-hold.php · tests/test-form-events-gate.php</td><td><span class="tag ok">Covered</span></td></tr>
 </tbody>
 </table></div>
 

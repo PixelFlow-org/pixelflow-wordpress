@@ -42,7 +42,8 @@
     "tests/test-form-hold.php",
     "readme.txt",
     "README.md",
-    "openspec/changes/honor-consent-mode-disabled/test-plan.md"
+    "openspec/changes/honor-consent-mode-disabled/test-plan.md",
+    "docs/test-scenarios.html"
   ],
   "blockers": [],
   "decisions": [

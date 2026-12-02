@@ -10,5 +10,5 @@
 
 ## 3. Release verification
 
-- [ ] 3.1 [qa] Add rows GATE-11..GATE-15, CON-12, HELD-11, FRM-40, CFG-07, CFG-08 to `docs/test-scenarios.html` per test-plan.md § Scenario Report Rows — covers: consent-resolution/A Site with Consent mode disabled sends server events without consent gating, consent-resolution/The plugin learns the Site's Consent mode from PixelFlow
+- [x] 3.1 [qa] Add rows GATE-11..GATE-15, CON-12, HELD-11, FRM-40, CFG-07, CFG-08 to `docs/test-scenarios.html` per test-plan.md § Scenario Report Rows — covers: consent-resolution/A Site with Consent mode disabled sends server events without consent gating, consent-resolution/The plugin learns the Site's Consent mode from PixelFlow
 - [ ] 3.2 [qa] Full run (PHP, vitest, admin E2E, live storefront matrix with Consent mode enabled), the manual live check with Consent mode disabled per test-plan.md § E2E, update and publish `docs/test-scenarios.html` — covers: consent-resolution/A Site with Consent mode disabled sends server events without consent gating, consent-resolution/The plugin learns the Site's Consent mode from PixelFlow
