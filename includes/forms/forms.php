@@ -282,6 +282,8 @@ function pixelflow_forms_listing(): array
                 'unconfirmed'     => (object) $config['unconfirmed'],
                 'record'          => (object) $record,
                 'missing'         => false,
+                'tracked'         => $config['enabled'],
+                'event'           => $config['event'],
             ];
         }
 
@@ -302,6 +304,11 @@ function pixelflow_forms_listing(): array
                 'unconfirmed'     => (object) [],
                 'record'          => (object) $record,
                 'missing'         => true,
+                // A form its plugin no longer lists cannot be submitted.
+                'tracked'         => false,
+                'event'           => isset($record['event']) && is_string($record['event']) && $record['event'] !== ''
+                    ? $record['event']
+                    : 'Lead',
             ];
         }
     }
@@ -369,6 +376,8 @@ function pixelflow_forms_ajax_save(): void
         pixelflow_apply_form_settings_patch(pixelflow_get_form_records(), $patch),
         false
     );
+
+    pixelflow_plugin_triggers_sync(true);
 
     wp_send_json_success(pixelflow_forms_listing());
 }
