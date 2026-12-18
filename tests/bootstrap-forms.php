@@ -85,6 +85,14 @@ function wp_remote_post($url, $args = [])
     return ['response' => ['code' => 202, 'message' => 'Accepted']];
 }
 
+/** The plugin triggers report a form settings save sends; kept apart from the event posts. */
+function wp_remote_request($url, $args = [])
+{
+    $GLOBALS['__pf_http_requests'][] = ['url' => $url, 'args' => $args];
+
+    return ['response' => ['code' => 204, 'message' => 'No Content']];
+}
+
 function is_wp_error($thing): bool
 {
     // No test in the form suites builds a WP_Error unless it declares the class itself, as
@@ -269,6 +277,7 @@ require_once dirname(__DIR__) . '/includes/consent.php';
 require_once dirname(__DIR__) . '/includes/blocked-events.php';
 require_once dirname(__DIR__) . '/includes/held-events.php';
 require_once dirname(__DIR__) . '/includes/forms/forms.php';
+require_once dirname(__DIR__) . '/includes/plugin-triggers.php';
 
 if (function_exists('WC')) {
     fwrite(STDERR, "WC() must not exist in the form tests\n");
