@@ -78,6 +78,22 @@ function pf_pt_api_works(): void
     $GLOBALS['__pf_request_response'] = null;
 }
 
+/** The API answers every report with the given status. */
+function pf_pt_api_answers(int $code): void
+{
+    $GLOBALS['__pf_request_response'] = ['response' => ['code' => $code, 'message' => ''], 'body' => ''];
+}
+
+/** The wait after a failed retry is over. */
+function pf_pt_wait_is_over(): void
+{
+    $pending                = pixelflow_plugin_triggers_pending();
+    $pending['retry_after'] = time() - 1;
+    update_option(PIXELFLOW_PLUGIN_TRIGGERS_PENDING_OPTION, $pending);
+}
+
+const PF_PT_NOTHING_OWED = ['report' => false, 'clear' => [], 'retry_after' => 0];
+
 /** Runs an AJAX route function and swallows the answer it sends. */
 function pf_pt_run_route(callable $route): void
 {
@@ -471,7 +487,7 @@ pf_act_case('A failed empty report to an old Site is retried before the current 
         && count($sent) === 2
         && $sent[0]['site'] === PF_ACT_SITE && $sent[0]['report'] === PF_PT_EMPTY
         && $sent[1]['site'] === PF_PT_OTHER_SITE && $sent[1]['report']['woocommerce_events'] !== []
-        && pf_pt_pending() === ['report' => false, 'clear' => []]
+        && pf_pt_pending() === PF_PT_NOTHING_OWED
         ? true
         : json_encode([$owed, $sent]);
 }, $failures, $passes);
@@ -482,6 +498,102 @@ pf_act_case('A transport error counts as a failed send', function () {
     pixelflow_plugin_triggers_sync(true);
 
     return pf_pt_pending()['report'] === true ? true : json_encode(pf_pt_pending());
+}, $failures, $passes);
+
+pf_act_case('After a failed retry the next one waits five minutes', function () {
+    pf_pt_site(['enabled' => 1, 'enabled_decided' => 1]);
+    pf_pt_api_fails();
+    pf_act_post_settings(['enabled' => '1', 'enabled_decided' => '1', 'woo_enabled' => '1']);
+
+    pixelflow_plugin_triggers_retry();
+    $after_failed_retry = count(pf_pt_sent());
+    pf_pt_api_works();
+    pixelflow_plugin_triggers_retry();
+    $while_waiting = count(pf_pt_sent());
+    $wait          = pf_pt_pending()['retry_after'] - time();
+
+    pf_pt_wait_is_over();
+    pixelflow_plugin_triggers_retry();
+    $sent = pf_pt_sent();
+
+    return $after_failed_retry === 2 && $while_waiting === 2 && $wait > 290 && $wait <= 300
+        && count($sent) === 3 && pf_pt_pending() === PF_PT_NOTHING_OWED
+        ? true
+        : json_encode([$after_failed_retry, $while_waiting, $wait, $sent]);
+}, $failures, $passes);
+
+foreach ([401, 403, 404] as $final_code) {
+    pf_act_case("An empty report an old Site answers with {$final_code} is not owed", function () use ($final_code) {
+        pf_pt_site(['enabled' => 1, 'enabled_decided' => 1, 'woo_enabled' => 1]);
+        // The old Site was deleted in PixelFlow, or its key no longer works.
+        $GLOBALS['__pf_request_response'] = static function ($url) use ($final_code) {
+            $code = strpos($url, '/' . PF_ACT_SITE) !== false ? $final_code : 204;
+
+            return ['response' => ['code' => $code, 'message' => ''], 'body' => ''];
+        };
+        pf_act_post_credentials(['siteExternalId' => PF_PT_OTHER_SITE, 'apiKey' => PF_PT_OTHER_KEY] + pf_act_credentials());
+        $owed = pf_pt_pending();
+
+        $GLOBALS['__pf_requests'] = [];
+        pixelflow_plugin_triggers_retry();
+
+        return $owed === PF_PT_NOTHING_OWED && pf_pt_sent() === [] ? true : json_encode([$owed, pf_pt_sent()]);
+    }, $failures, $passes);
+}
+
+pf_act_case('The current report answered with 404 stays owed', function () {
+    pf_pt_site(['enabled' => 1, 'woo_enabled' => 1]);
+    // An API that does not have the endpoint yet.
+    pf_pt_api_answers(404);
+    pixelflow_plugin_triggers_sync(true);
+
+    return pf_pt_pending()['report'] === true ? true : json_encode(pf_pt_pending());
+}, $failures, $passes);
+
+pf_act_case('Connecting a Site again drops the empty report owed to it', function () {
+    pf_pt_site(['enabled' => 1, 'enabled_decided' => 1, 'woo_enabled' => 1]);
+    pf_pt_api_fails();
+    pf_act_run('ajax_remove_script_params');
+    $owed = pf_pt_pending()['clear'];
+
+    // The request that connects it again: the owed empty report fails once more, the report goes through.
+    $GLOBALS['__pf_request_response'] = static function ($url, $args) {
+        $empty = json_decode((string) $args['body'], true)['woocommerce_events'] === [];
+
+        return ['response' => ['code' => $empty ? 500 : 204, 'message' => ''], 'body' => ''];
+    };
+    pixelflow_plugin_triggers_retry();
+    pf_act_post_credentials();
+    $connected = pf_pt_last_report();
+
+    pf_pt_api_works();
+    $GLOBALS['__pf_requests'] = [];
+    pixelflow_plugin_triggers_retry();
+
+    return $owed === [PF_ACT_SITE => PF_ACT_KEY]
+        && $connected['woocommerce_events'] !== []
+        && pf_pt_sent() === [] && pf_pt_pending() === PF_PT_NOTHING_OWED
+        ? true
+        : json_encode([$owed, $connected, pf_pt_sent(), pf_pt_pending()]);
+}, $failures, $passes);
+
+pf_act_case('An empty report owed to the connected Site is replaced by its report', function () {
+    pf_pt_site(['enabled' => 1, 'woo_enabled' => 1]);
+    pf_pt_api_fails();
+    ($GLOBALS['__pf_lifecycle_hooks']['deactivation'])();
+    $owed = pf_pt_pending()['clear'];
+
+    pf_pt_api_works();
+    ($GLOBALS['__pf_lifecycle_hooks']['activation'])();
+    $GLOBALS['__pf_requests'] = [];
+    pixelflow_plugin_triggers_retry();
+    $sent = pf_pt_sent();
+
+    return $owed === [PF_ACT_SITE => PF_ACT_KEY]
+        && count($sent) === 1 && $sent[0]['site'] === PF_ACT_SITE && $sent[0]['report']['woocommerce_events'] !== []
+        && pf_pt_pending() === PF_PT_NOTHING_OWED
+        ? true
+        : json_encode([$owed, $sent, pf_pt_pending()]);
 }, $failures, $passes);
 
 echo "\n" . $passes . ' passed, ' . count($failures) . " failed\n";

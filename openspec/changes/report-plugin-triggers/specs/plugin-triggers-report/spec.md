@@ -100,3 +100,21 @@ A send made in WP admin SHALL wait for PixelFlow's answer for at most 3 seconds.
 #### Scenario: A visitor's admin-ajax request
 - **WHEN** a visitor's admin-ajax request runs while a send is unconfirmed
 - **THEN** nothing is sent
+
+### Requirement: A send that keeps failing does not slow WP admin
+
+When a WP admin request sends again what is unconfirmed and a send stays unconfirmed, the plugin SHALL wait five minutes before it sends again. An empty report that an old Site answers with 401, 403 or 404 SHALL NOT be sent again. An empty report still unconfirmed for a Site SHALL be dropped when that Site is the connected Site, which gets its report.
+
+#### Scenario: A retry that fails
+- **GIVEN** a send is unconfirmed and the WP admin request that sent it again got no confirmation
+- **WHEN** further WP admin requests run within five minutes
+- **THEN** nothing is sent, and the first WP admin request after five minutes sends it again
+
+#### Scenario: An old Site that is gone
+- **WHEN** an old Site answers its empty report with 401, 403 or 404
+- **THEN** the empty report is not sent again
+
+#### Scenario: An old Site connected again
+- **GIVEN** an empty report to a Site is unconfirmed
+- **WHEN** that Site is connected again
+- **THEN** the Site gets its report, and the empty report is not sent

@@ -35,8 +35,21 @@ const PIXELFLOW_PLUGIN_TRIGGERS_TIMEOUT = 3;
 const PIXELFLOW_PLUGIN_TRIGGERS_VERSION_OPTION = 'pixelflow_plugin_triggers_version';
 
 /**
+ * Seconds a failed attempt to send what is owed waits before the next one. Without the wait an
+ * API that is down or keeps refusing costs every WP admin request, heartbeats included, a send.
+ */
+const PIXELFLOW_PLUGIN_TRIGGERS_RETRY_WAIT = 300;
+
+/**
+ * Answers to an empty report that end it: the old Site is gone or refuses the key, so it has
+ * nothing left to clear and asking again never succeeds.
+ */
+const PIXELFLOW_PLUGIN_TRIGGERS_FINAL_CODES = [401, 403, 404];
+
+/**
  * Sends not yet confirmed by the API (autoloaded): `report` when the current Site's report is
- * owed, and `clear`, the old Sites still owed an empty report, as site id => api key.
+ * owed, `clear`, the old Sites still owed an empty report, as site id => api key, and
+ * `retry_after`, the time before which what is owed is not sent again.
  */
 const PIXELFLOW_PLUGIN_TRIGGERS_PENDING_OPTION = 'pixelflow_plugin_triggers_pending';
 
@@ -60,11 +73,7 @@ function pixelflow_plugin_triggers_bootstrap(): void
  */
 function pixelflow_plugin_triggers_report(): array
 {
-    $report = [
-        'plugin_version'     => PIXELFLOW_VERSION,
-        'woocommerce_events' => [],
-        'forms'              => [],
-    ];
+    $report = pixelflow_plugin_triggers_empty_report();
 
     $general = get_option('pixelflow_general_options', []);
     $general = is_array($general) ? $general : [];
@@ -102,6 +111,21 @@ function pixelflow_plugin_triggers_report(): array
 }
 
 /**
+ * The report that lists nothing, which clears a Site's rows: what a switched-off plugin
+ * reports, and what a Site the plugin stops reporting to is sent.
+ *
+ * @return array{plugin_version: string, woocommerce_events: string[], forms: array<int, array{form_plugin: string, title: string, event: string}>}
+ */
+function pixelflow_plugin_triggers_empty_report(): array
+{
+    return [
+        'plugin_version'     => PIXELFLOW_VERSION,
+        'woocommerce_events' => [],
+        'forms'              => [],
+    ];
+}
+
+/**
  * Cuts a title to the length the API keeps, by characters so a multibyte title is not split
  * inside a character.
  *
@@ -119,7 +143,7 @@ function pixelflow_plugin_triggers_cut_title(string $title): string
  * The stored Site credentials and the API origin, or null when any is missing: without them
  * there is nowhere to send a report.
  *
- * @return array{site_id: string, api_key: string, api_url: string}|null
+ * @return array{site_id: string, api_key: string}|null
  */
 function pixelflow_plugin_triggers_credentials(): ?array
 {
@@ -129,7 +153,7 @@ function pixelflow_plugin_triggers_credentials(): ?array
     $api_url = (string) (pixelflow_config()['api_url'] ?? '');
 
     return $site_id !== '' && $api_key !== '' && $api_url !== ''
-        ? ['site_id' => $site_id, 'api_key' => $api_key, 'api_url' => $api_url]
+        ? ['site_id' => $site_id, 'api_key' => $api_key]
         : null;
 }
 
@@ -140,13 +164,13 @@ function pixelflow_plugin_triggers_credentials(): ?array
  * @param string $api_key Site API key
  * @param array  $report  Report, as pixelflow_plugin_triggers_report() builds it
  * @param bool   $wait    Whether to wait for the answer; a storefront request never does
- * @return bool Whether the API confirmed it; false when it did not wait
+ * @return int The API's HTTP status; 0 when it did not wait or got no answer
  */
-function pixelflow_plugin_triggers_post(string $site_id, string $api_key, array $report, bool $wait): bool
+function pixelflow_plugin_triggers_post(string $site_id, string $api_key, array $report, bool $wait): int
 {
     $api_url = (string) (pixelflow_config()['api_url'] ?? '');
     if ($api_url === '' || $site_id === '' || $api_key === '') {
-        return false;
+        return 0;
     }
 
     $response = wp_remote_request(
@@ -167,18 +191,27 @@ function pixelflow_plugin_triggers_post(string $site_id, string $api_key, array 
     );
 
     if ( ! $wait || is_wp_error($response)) {
-        return false;
+        return 0;
     }
 
-    $code = (int) wp_remote_retrieve_response_code($response);
+    return (int) wp_remote_retrieve_response_code($response);
+}
 
+/**
+ * Whether a status is the API's confirmation that it stored the report.
+ *
+ * @param int $code HTTP status, as pixelflow_plugin_triggers_post() returns it
+ * @return bool
+ */
+function pixelflow_plugin_triggers_is_confirmed(int $code): bool
+{
     return $code >= 200 && $code < 300;
 }
 
 /**
  * The sends not yet confirmed.
  *
- * @return array{report: bool, clear: array<string, string>}
+ * @return array{report: bool, clear: array<string, string>, retry_after: int}
  */
 function pixelflow_plugin_triggers_pending(): array
 {
@@ -186,19 +219,25 @@ function pixelflow_plugin_triggers_pending(): array
     $stored = is_array($stored) ? $stored : [];
 
     return [
-        'report' => ! empty($stored['report']),
-        'clear'  => isset($stored['clear']) && is_array($stored['clear']) ? $stored['clear'] : [],
+        'report'      => ! empty($stored['report']),
+        'clear'       => isset($stored['clear']) && is_array($stored['clear']) ? $stored['clear'] : [],
+        'retry_after' => isset($stored['retry_after']) ? (int) $stored['retry_after'] : 0,
     ];
 }
 
 /**
- * Stores the sends not yet confirmed, writing only when they changed.
+ * Stores the sends not yet confirmed, writing only when they changed. With nothing owed the
+ * wait ends, so the next failed send is tried again on the next WP admin request.
  *
- * @param array{report: bool, clear: array<string, string>} $pending
+ * @param array{report: bool, clear: array<string, string>, retry_after: int} $pending
  * @return void
  */
 function pixelflow_plugin_triggers_store_pending(array $pending): void
 {
+    if ( ! $pending['report'] && $pending['clear'] === []) {
+        $pending['retry_after'] = 0;
+    }
+
     if ($pending === pixelflow_plugin_triggers_pending()) {
         return;
     }
@@ -208,7 +247,7 @@ function pixelflow_plugin_triggers_store_pending(array $pending): void
 
 /**
  * Sends the current report to the connected Site. A send that is not confirmed is owed, and
- * the next WP admin request sends it again.
+ * a later WP admin request sends it again.
  *
  * @param bool $wait Whether to wait for the answer
  * @return void
@@ -224,20 +263,25 @@ function pixelflow_plugin_triggers_sync(bool $wait): void
         return;
     }
 
-    $confirmed = pixelflow_plugin_triggers_post(
+    // An empty report still owed to this Site, from a time it was left, would wipe the rows this
+    // report lists if it were confirmed afterwards.
+    unset($pending['clear'][$credentials['site_id']]);
+
+    $code = pixelflow_plugin_triggers_post(
         $credentials['site_id'],
         $credentials['api_key'],
         pixelflow_plugin_triggers_report(),
         $wait
     );
 
-    $pending['report'] = ! $confirmed;
+    $pending['report'] = ! pixelflow_plugin_triggers_is_confirmed($code);
     pixelflow_plugin_triggers_store_pending($pending);
 }
 
 /**
  * Sends an empty report to a Site the plugin stops reporting to, so its dashboard stops
- * listing tracking that has stopped. An unconfirmed one is owed and sent again.
+ * listing tracking that has stopped. An unconfirmed one is owed and sent again, unless the
+ * Site is gone or refuses the key.
  *
  * @param string $site_id Site external id
  * @param string $api_key Site API key
@@ -249,14 +293,12 @@ function pixelflow_plugin_triggers_clear(string $site_id, string $api_key): void
         return;
     }
 
-    $empty = [
-        'plugin_version'     => PIXELFLOW_VERSION,
-        'woocommerce_events' => [],
-        'forms'              => [],
-    ];
-
+    $code    = pixelflow_plugin_triggers_post($site_id, $api_key, pixelflow_plugin_triggers_empty_report(), true);
     $pending = pixelflow_plugin_triggers_pending();
-    if (pixelflow_plugin_triggers_post($site_id, $api_key, $empty, true)) {
+    if (
+        pixelflow_plugin_triggers_is_confirmed($code)
+        || in_array($code, PIXELFLOW_PLUGIN_TRIGGERS_FINAL_CODES, true)
+    ) {
         unset($pending['clear'][$site_id]);
     } else {
         $pending['clear'][$site_id] = $api_key;
@@ -273,15 +315,12 @@ function pixelflow_plugin_triggers_clear(string $site_id, string $api_key): void
  */
 function pixelflow_plugin_triggers_leave_site(string $new_site_id): void
 {
-    $params  = get_option('pixelflow_script_params', []);
-    $site_id = is_array($params) && isset($params['siteExternalId']) ? trim((string) $params['siteExternalId']) : '';
-    $api_key = is_array($params) && isset($params['apiKey']) ? trim((string) $params['apiKey']) : '';
-
-    if ($site_id === '' || $site_id === trim($new_site_id)) {
+    $credentials = pixelflow_plugin_triggers_credentials();
+    if ($credentials === null || $credentials['site_id'] === trim($new_site_id)) {
         return;
     }
 
-    pixelflow_plugin_triggers_clear($site_id, $api_key);
+    pixelflow_plugin_triggers_clear($credentials['site_id'], $credentials['api_key']);
 }
 
 /**
@@ -304,7 +343,8 @@ function pixelflow_plugin_triggers_after_update(): void
 
 /**
  * Sends again what the API has not confirmed: the empty reports to old Sites first, then the
- * current report, so the current Site ends on its full report.
+ * current report, so the current Site ends on its full report. When something is still owed
+ * afterwards, the next attempt waits.
  *
  * @return void
  */
@@ -315,12 +355,30 @@ function pixelflow_plugin_triggers_retry(): void
     }
 
     $pending = pixelflow_plugin_triggers_pending();
-    foreach ($pending['clear'] as $site_id => $api_key) {
-        pixelflow_plugin_triggers_clear((string) $site_id, (string) $api_key);
+    if (( ! $pending['report'] && $pending['clear'] === []) || time() < $pending['retry_after']) {
+        return;
     }
 
-    if ($pending['report']) {
+    // The connected Site gets its full report in place of an empty one owed to it.
+    $credentials = pixelflow_plugin_triggers_credentials();
+    $connected   = $credentials === null ? '' : $credentials['site_id'];
+    $report_owed = $pending['report'] || isset($pending['clear'][$connected]);
+
+    foreach ($pending['clear'] as $site_id => $api_key) {
+        if ((string) $site_id !== $connected) {
+            pixelflow_plugin_triggers_clear((string) $site_id, (string) $api_key);
+        }
+    }
+
+    if ($report_owed) {
         pixelflow_plugin_triggers_sync(true);
+    }
+
+    // Whatever is still owed waits, so an API that is down does not cost every WP admin request a send.
+    $pending = pixelflow_plugin_triggers_pending();
+    if ($pending['report'] || $pending['clear'] !== []) {
+        $pending['retry_after'] = time() + PIXELFLOW_PLUGIN_TRIGGERS_RETRY_WAIT;
+        pixelflow_plugin_triggers_store_pending($pending);
     }
 }
 

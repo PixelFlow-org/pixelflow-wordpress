@@ -26,6 +26,9 @@ The standalone PHP suite carries the weight: `tests/test-plugin-triggers.php` lo
 | plugin-triggers-report | A failed send is sent again, and the storefront never waits | A failed empty report to an old Site | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | A failed send is sent again, and the storefront never waits | The storefront does not wait | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | A failed send is sent again, and the storefront never waits | A visitor's admin-ajax request | unit | tests/test-plugin-triggers.php | COVERED |
+| plugin-triggers-report | A send that keeps failing does not slow WP admin | A retry that fails | unit | tests/test-plugin-triggers.php | COVERED |
+| plugin-triggers-report | A send that keeps failing does not slow WP admin | An old Site that is gone | unit | tests/test-plugin-triggers.php | COVERED |
+| plugin-triggers-report | A send that keeps failing does not slow WP admin | An old Site connected again | unit | tests/test-plugin-triggers.php | COVERED |
 
 ## Layers
 
