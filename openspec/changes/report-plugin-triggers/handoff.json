@@ -34,7 +34,10 @@
   ],
   "interview": [],
   "notes_for_next": "",
-  "quality_gates": {},
+  "quality_gates": {
+    "backend_lint": "pass",
+    "backend_unit_tests": "pass"
+  },
   "review": {
     "architecture": null,
     "security": null,

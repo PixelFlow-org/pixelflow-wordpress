@@ -377,7 +377,7 @@ function pixelflow_forms_ajax_save(): void
         false
     );
 
-    pixelflow_plugin_triggers_sync(true);
+    pixelflow_plugin_triggers_sync();
 
     wp_send_json_success(pixelflow_forms_listing());
 }

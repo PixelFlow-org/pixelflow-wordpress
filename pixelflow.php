@@ -846,7 +846,7 @@ class PixelFlow
         update_option('pixelflow_general_options', $sanitized_general_options);
         update_option('pixelflow_debug_options', $sanitized_debug_options);
 
-        pixelflow_plugin_triggers_sync(true);
+        pixelflow_plugin_triggers_sync();
 
         wp_send_json_success(array(
             'message'         => __('Settings saved successfully', 'pixelflow'),
@@ -943,7 +943,7 @@ class PixelFlow
             $response['activated'] = true;
         }
 
-        pixelflow_plugin_triggers_sync(true);
+        pixelflow_plugin_triggers_sync();
 
         wp_send_json_success($response);
     }
@@ -967,7 +967,7 @@ class PixelFlow
 
         // Clear script parameters from options
         update_option('pixelflow_script_params', array());
-        pixelflow_plugin_triggers_sync(true);
+        pixelflow_plugin_triggers_sync();
 
         wp_send_json_success(array(
             'message' => __('Script code and parameters removed successfully', 'pixelflow'),

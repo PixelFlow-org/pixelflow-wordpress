@@ -6,7 +6,7 @@ The standalone PHP suite carries the weight: `tests/test-plugin-triggers.php` lo
 
 | Capability | Requirement | Scenario | Layer | Test files | Status |
 |---|---|---|---|---|---|
-| plugin-triggers-report | The report states what the plugin sends right now | Main toggle off | unit | tests/test-plugin-triggers.php | TODO |
+| plugin-triggers-report | The report states what the plugin sends right now | Main toggle off | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | The report states what the plugin sends right now | WooCommerce tracking on and WooCommerce active | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | The report states what the plugin sends right now | WooCommerce tracking off or WooCommerce inactive | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | The report states what the plugin sends right now | An event disabled individually | unit | tests/test-plugin-triggers.php | COVERED |
@@ -18,18 +18,18 @@ The standalone PHP suite carries the weight: `tests/test-plugin-triggers.php` lo
 | plugin-triggers-report | The report states what the plugin sends right now | Many forms and long titles | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | The report is sent when what the plugin sends may have changed | A settings save | unit, e2e | tests/test-plugin-triggers.php, e2e/live/tests/plugin-triggers.spec.ts | TODO |
 | plugin-triggers-report | The report is sent when what the plugin sends may have changed | No credentials | unit | tests/test-plugin-triggers.php | COVERED |
-| plugin-triggers-report | The report is sent when what the plugin sends may have changed | After an update on a storefront request | unit | tests/test-plugin-triggers.php | TODO |
-| plugin-triggers-report | The report is sent when what the plugin sends may have changed | After an update on a WP admin request | unit | tests/test-plugin-triggers.php | TODO |
+| plugin-triggers-report | The report is sent when what the plugin sends may have changed | After an update on a storefront request | unit | tests/test-plugin-triggers.php | COVERED |
+| plugin-triggers-report | The report is sent when what the plugin sends may have changed | After an update on a WP admin request | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | The report is sent when what the plugin sends may have changed | Activated again | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | The report is sent when what the plugin sends may have changed | Deactivation | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | The report is sent when what the plugin sends may have changed | The connection points at another Site | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | The report is sent when what the plugin sends may have changed | The same Site saved again | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | A failed send is sent again, and the storefront never waits | A failed save send | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | A failed send is sent again, and the storefront never waits | A failed empty report to an old Site | unit | tests/test-plugin-triggers.php | COVERED |
-| plugin-triggers-report | A failed send is sent again, and the storefront never waits | The storefront does not wait | unit | tests/test-plugin-triggers.php | TODO |
+| plugin-triggers-report | A failed send is sent again, and the storefront never waits | The storefront does not wait | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | A failed send is sent again, and the storefront never waits | A visitor's admin-ajax request | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | A send that keeps failing does not slow WP admin | A retry that fails | unit | tests/test-plugin-triggers.php | COVERED |
-| plugin-triggers-report | A send that keeps failing does not slow WP admin | A form plugin that fails | unit | tests/test-plugin-triggers.php | TODO |
+| plugin-triggers-report | A send that keeps failing does not slow WP admin | A form plugin that fails | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | A send that keeps failing does not slow WP admin | An old Site that is gone | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | A send that keeps failing does not slow WP admin | An old Site connected again | unit | tests/test-plugin-triggers.php | COVERED |
 

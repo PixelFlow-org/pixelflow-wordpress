@@ -116,6 +116,8 @@ When PixelFlow is active, it processes page views, product and cart interactions
 
 Form submissions are sent only when form tracking is turned on in the Form Settings. A form event carries the event name, the form title, and the visitor's contact details (email, phone, name, city, state, postcode, country), normalised and SHA-256 hashed before they leave the server. Message bodies and other free-text fields are never sent, stored or logged.
 
+When you save settings or change the connection, and on plugin update, activation and deactivation, the plugin also sends PixelFlow its version, the names of the WooCommerce events it tracks, and the form plugin, title and event of each tracked form, so the dashboard can list them. This report contains no visitor data.
+
 Your data is handled under the terms and policies of PixelFlow and of each ad platform you connect:
 
 - PixelFlow: [Terms](https://pixelflow.so/terms), [Privacy Policy](https://pixelflow.so/privacy)

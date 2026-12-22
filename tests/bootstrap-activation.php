@@ -124,6 +124,26 @@ function wp_remote_request($url, $args = [])
     return $scripted ?? ['response' => ['code' => 204, 'message' => 'No Content'], 'body' => ''];
 }
 
+/** WP-Cron over $GLOBALS['__pf_cron']: the times scheduled under each hook. */
+function wp_next_scheduled($hook, $args = [])
+{
+    return $GLOBALS['__pf_cron'][$hook][0] ?? false;
+}
+
+function wp_schedule_single_event($timestamp, $hook, $args = [])
+{
+    $GLOBALS['__pf_cron'][$hook][] = $timestamp;
+
+    return true;
+}
+
+function wp_clear_scheduled_hook($hook, $args = [])
+{
+    unset($GLOBALS['__pf_cron'][$hook]);
+
+    return 1;
+}
+
 /** Thrown by the JSON stubs where WordPress would die, so the code after the answer never runs. */
 class PF_Test_Json_Answer extends \Exception
 {
@@ -160,6 +180,7 @@ function pf_act_reset(): void
     $GLOBALS['__pf_json']               = null;
     $GLOBALS['__pf_requests']           = [];
     $GLOBALS['__pf_request_response']   = null;
+    $GLOBALS['__pf_cron']               = [];
     $_POST                              = [];
 }
 
