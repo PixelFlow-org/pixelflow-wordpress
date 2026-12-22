@@ -2,7 +2,7 @@
   "change": "report-plugin-triggers",
   "branch": "feat/wp-plugin-triggers-sync",
   "phase": "pr",
-  "status": "PR_REVIEW",
+  "status": "DONE",
   "current_agent": "coordinator",
   "previous_agent": "tech-lead",
   "next_agent": "human",
@@ -47,7 +47,7 @@
     }
   ],
   "interview": [],
-  "notes_for_next": "Full run passed. Merge, publish 1.4.0, then archive.",
+  "notes_for_next": "Merged in PR 34 and published as 1.4.0.",
   "quality_gates": {
     "backend_lint": "pass",
     "backend_unit_tests": "pass"
