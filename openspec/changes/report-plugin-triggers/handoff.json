@@ -1,0 +1,43 @@
+{
+  "change": "report-plugin-triggers",
+  "branch": "feat/wp-plugin-triggers-sync",
+  "phase": "implementation",
+  "status": "IN_PROGRESS",
+  "current_agent": "engineer",
+  "previous_agent": "tech-designer",
+  "next_agent": "tech-lead",
+  "flags": {
+    "modifies_existing": [],
+    "new_public_api": false,
+    "new_domain": false,
+    "architectural_risk": false,
+    "frontend_layer": false,
+    "mobile_layer": false,
+    "integration_tests": true,
+    "infra_changes": false,
+    "security_sensitive": false,
+    "new_public_user_flow": false,
+    "feature_flag": false
+  },
+  "files_created": [],
+  "files_modified": [],
+  "blockers": [],
+  "decisions": [
+    {
+      "from": "tech-designer",
+      "at": "2026-12-22T09:21:35Z",
+      "decision": "After an update the report is only marked owed; WP-Cron or the WP admin resend sends it",
+      "reason": "A non-blocking request still waits under cURL, and a failing form plugin broke the visitor request and lost the report",
+      "confidence": 0.9,
+      "reversibility": "easy"
+    }
+  ],
+  "interview": [],
+  "notes_for_next": "",
+  "quality_gates": {},
+  "review": {
+    "architecture": null,
+    "security": null,
+    "business": null
+  }
+}

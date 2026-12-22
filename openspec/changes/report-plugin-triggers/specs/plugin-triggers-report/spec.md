@@ -6,7 +6,7 @@ The plugin tells PixelFlow which WooCommerce events and forms it tracks, so the 
 
 ### Requirement: The report states what the plugin sends right now
 
-The plugin SHALL build a full report of what it sends: the WooCommerce events it sends and every form it would track at submit time, each form with its form plugin, title and event. The report SHALL be empty when the plugin's main toggle is off. It SHALL carry at most 100 forms, and a title SHALL be cut at 120 characters.
+The plugin SHALL build a full report of what it sends: the WooCommerce events it sends and every form of a supported form plugin it would track at submit time, each form with its form plugin, title and the event configured or suggested for it. The report SHALL NOT include a form a site sends through the `pixelflow_track_form` action, nor what site code changes or suppresses through the form event filters: neither is known before a submission. The report SHALL be empty when the plugin's main toggle is off. It SHALL carry at most 100 forms, and a title SHALL be cut at 120 characters.
 
 #### Scenario: Main toggle off
 - **GIVEN** the main toggle is off and WooCommerce and form tracking are on
@@ -52,7 +52,7 @@ The plugin SHALL build a full report of what it sends: the WooCommerce events it
 
 ### Requirement: The report is sent when what the plugin sends may have changed
 
-The plugin SHALL send the report to the connected Site after each PixelFlow save (general settings, form settings, the connection), and once after a plugin update on the first request of any kind. It SHALL send an empty report on deactivation, and to the old Site before the credentials are removed or point at another Site. Without credentials it SHALL send nothing.
+The plugin SHALL send the report to the connected Site after each PixelFlow save (general settings, form settings, the connection), and once after a plugin update and after an activation. It SHALL send an empty report on deactivation, and to the old Site before the credentials are removed or point at another Site. Without credentials it SHALL send nothing.
 
 #### Scenario: A settings save
 - **WHEN** the general settings, the form settings or the connection are saved
@@ -65,7 +65,17 @@ The plugin SHALL send the report to the connected Site after each PixelFlow save
 #### Scenario: After an update on a storefront request
 - **GIVEN** the plugin was updated
 - **WHEN** the first request after it is a storefront request
-- **THEN** the report is sent once, and later requests do not send it again
+- **THEN** the report is owed and one background send is scheduled, and once that send is confirmed later requests do not send it again
+
+#### Scenario: After an update on a WP admin request
+- **GIVEN** the plugin was updated
+- **WHEN** the first request after it is a WP admin request of a user who manages the plugin
+- **THEN** that request sends the report once, whether or not PixelFlow confirms it
+
+#### Scenario: Activated again
+- **GIVEN** the plugin was deactivated
+- **WHEN** it is activated and the next WP admin request of a user who manages the plugin runs
+- **THEN** the full report is sent to the connected Site
 
 #### Scenario: Deactivation
 - **WHEN** the plugin is deactivated
@@ -81,7 +91,7 @@ The plugin SHALL send the report to the connected Site after each PixelFlow save
 
 ### Requirement: A failed send is sent again, and the storefront never waits
 
-A send made in WP admin SHALL wait for PixelFlow's answer for at most 3 seconds. A send that PixelFlow did not confirm SHALL be sent again on the next WP admin request of a user who manages the plugin, empty reports to old Sites first, and a confirmed send SHALL NOT be repeated. A send on a storefront request SHALL NOT wait, and SHALL stay unconfirmed until a WP admin request sends it again.
+A send SHALL wait for PixelFlow's answer for at most 3 seconds. A visitor's request SHALL neither build nor send a report: after an update the report is owed, and a scheduled background run or the next WP admin request of a user who manages the plugin sends it, whichever comes first. A send that PixelFlow did not confirm SHALL be sent again on the next WP admin request of a user who manages the plugin, unless the wait after a failed resend is still running, empty reports to old Sites first, and a confirmed send SHALL NOT be repeated. An empty report not confirmed on deactivation is the exception: the plugin no longer runs, so it SHALL NOT be sent again.
 
 #### Scenario: A failed save send
 - **GIVEN** PixelFlow answered a save send with an error
@@ -94,8 +104,8 @@ A send made in WP admin SHALL wait for PixelFlow's answer for at most 3 seconds.
 - **THEN** the old Site gets its empty report, then the connected Site its report
 
 #### Scenario: The storefront does not wait
-- **WHEN** the report is sent on a storefront request
-- **THEN** the request does not wait for the answer, and the next WP admin request sends it again and waits
+- **WHEN** a storefront request finds the report owed after an update
+- **THEN** the request builds and sends nothing, and the scheduled background run sends the report and waits for the answer
 
 #### Scenario: A visitor's admin-ajax request
 - **WHEN** a visitor's admin-ajax request runs while a send is unconfirmed
@@ -103,12 +113,17 @@ A send made in WP admin SHALL wait for PixelFlow's answer for at most 3 seconds.
 
 ### Requirement: A send that keeps failing does not slow WP admin
 
-When a WP admin request sends again what is unconfirmed and a send stays unconfirmed, the plugin SHALL wait five minutes before it sends again. An empty report that an old Site answers with 401, 403 or 404 SHALL NOT be sent again. An empty report still unconfirmed for a Site SHALL be dropped when that Site is the connected Site, which gets its report.
+When a WP admin request sends again what is unconfirmed and a send stays unconfirmed, the plugin SHALL wait five minutes before it sends again. A report that cannot be built because a form plugin fails SHALL count as unconfirmed and SHALL NOT break the request that builds it. An empty report that an old Site answers with 401, 403 or 404 SHALL NOT be sent again. An empty report still unconfirmed for a Site SHALL be dropped when that Site is the connected Site, which gets its report.
 
 #### Scenario: A retry that fails
 - **GIVEN** a send is unconfirmed and the WP admin request that sent it again got no confirmation
 - **WHEN** further WP admin requests run within five minutes
 - **THEN** nothing is sent, and the first WP admin request after five minutes sends it again
+
+#### Scenario: A form plugin that fails
+- **GIVEN** a form plugin throws an error when its forms are listed
+- **WHEN** a save, a background run or a WP admin request builds the report
+- **THEN** the request completes, nothing is sent, and the report stays owed
 
 #### Scenario: An old Site that is gone
 - **WHEN** an old Site answers its empty report with 401, 403 or 404
