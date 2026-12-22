@@ -14,6 +14,7 @@
 - [x] 2.6 [backend] An error thrown by a form plugin while the report is built leaves the report owed and the request intact; the five-minute wait is stored before a resend - covers: plugin-triggers-report/A send that keeps failing does not slow WP admin
 - [x] 2.7 [backend] Reuse `pixelflow_site_config_credentials()`; name the report's data in readme.txt § External services and privacy - covers: plugin-triggers-report/The report states what the plugin sends right now
 - [x] 2.8 [backend] Unit tests for 2.5 and 2.6, for the registered hooks, and a main-toggle case that fails without the toggle check - covers: plugin-triggers-report/The report states what the plugin sends right now, plugin-triggers-report/The report is sent when what the plugin sends may have changed, plugin-triggers-report/A send that keeps failing does not slow WP admin
+- [x] 2.9 [backend] Review fixes: activation ends a running wait; tests for it, for a storefront request that does not build the report and for a connection save with a failing form plugin - covers: plugin-triggers-report/The report is sent when what the plugin sends may have changed, plugin-triggers-report/A failed send is sent again, and the storefront never waits, plugin-triggers-report/A send that keeps failing does not slow WP admin
 
 ## 3. Tests and release
 

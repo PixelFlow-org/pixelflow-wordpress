@@ -37,6 +37,12 @@ test('a settings save sends the report and PixelFlow confirms it', async ({ page
   const savedPending = readOption(PENDING_OPTION);
   let confirmed = false;
 
+  // Without credentials a save clears what is owed and sends nothing, so the test would prove nothing.
+  const params = JSON.parse(readOption('pixelflow_script_params') || '{}');
+  expect(Boolean(params.siteExternalId && params.apiKey), 'the test site is not connected').toBe(
+    true
+  );
+
   try {
     // Opened before the report is marked owed, so nothing the page does while loading counts.
     await settings.open();

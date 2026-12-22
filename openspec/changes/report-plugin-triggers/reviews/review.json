@@ -1,0 +1,522 @@
+{
+  "schemaVersion": 1,
+  "change": "report-plugin-triggers",
+  "branch": "feat/wp-plugin-triggers-sync",
+  "runs": [
+    {
+      "reviewedAt": "2026-12-22T09:30:30Z",
+      "commit": "1d5c162",
+      "pr": "34",
+      "phase": "pr",
+      "verdict": "approved",
+      "focuses": [
+        {
+          "focus": "architecture",
+          "skill": "architecture-review",
+          "verdict": "approved",
+          "summary": "Re-review at 1d5c162: all five earlier findings resolved, no BLOCKER or WARNING. Four INFO findings on the pending state, hook order and design wording.",
+          "groups": [
+            {
+              "title": "Design Fidelity",
+              "items": [
+                {
+                  "id": "architecture.fidelity.data-model",
+                  "label": "Schema matches design.md Data Model",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/plugin-triggers.php",
+                      "line": 264,
+                      "message": "sync() does not mark the report owed before it builds and sends it. If PHP dies during a settings save (memory, time limit, worker killed), the stored state still says nothing is owed, so nothing resends the report until the next save or update. The update path and the resend both store their state first. Introduced in this change.",
+                      "fix": "After the unset() on line 262 set $pending['report'] = true and store it, before the try. Costs one more option write per confirmed save, and an admin request overlapping the save may send a duplicate, harmless report."
+                    },
+                    {
+                      "severity": "INFO",
+                      "file": "includes/plugin-triggers.php",
+                      "line": 425,
+                      "message": "on_activation() keeps a running retry_after, while after_update() resets it. After a failed resend, deactivating and activating within five minutes makes the next WP admin request send nothing, although the scenario 'Activated again' says it sends the full report. It goes out on the first WP admin request after the wait. Introduced in this change.",
+                      "fix": "Set $pending['retry_after'] = 0 in on_activation(), as after_update() does."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.fidelity.api-contracts",
+                  "label": "API endpoints/shapes match design.md API Contracts",
+                  "status": "pass"
+                },
+                {
+                  "id": "architecture.fidelity.ai-contracts",
+                  "label": "FastAPI/Pydantic match design.md",
+                  "status": "not-applicable",
+                  "naReason": "No AI service in this change"
+                },
+                {
+                  "id": "architecture.fidelity.frontend-components",
+                  "label": "Component names/locations match design.md Frontend Components",
+                  "status": "not-applicable",
+                  "naReason": "No frontend code changed"
+                },
+                {
+                  "id": "architecture.fidelity.infra",
+                  "label": "Docker/Terraform match design.md",
+                  "status": "not-applicable",
+                  "naReason": "No infrastructure in this change"
+                },
+                {
+                  "id": "architecture.reuse.annotations",
+                  "label": "Reuses named in design.md honored — no silent reimplementation",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Cross-Feature Collisions",
+              "items": [
+                {
+                  "id": "architecture.collision.routes",
+                  "label": "No duplicate route paths",
+                  "status": "pass"
+                },
+                {
+                  "id": "architecture.collision.data-model",
+                  "label": "No duplicate Prisma models",
+                  "status": "not-applicable",
+                  "naReason": "No Prisma; the two new option names and the cron hook name were checked and are unique"
+                },
+                {
+                  "id": "architecture.collision.terraform",
+                  "label": "No duplicate Terraform resources",
+                  "status": "not-applicable",
+                  "naReason": "No infrastructure in this change"
+                },
+                {
+                  "id": "architecture.collision.types",
+                  "label": "No duplicate type/interface definitions",
+                  "status": "pass"
+                },
+                {
+                  "id": "architecture.collision.blast-radius",
+                  "label": "No undocumented blast-radius file touches",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Layer Separation",
+              "items": [
+                {
+                  "id": "architecture.layers.backend-no-http",
+                  "label": "No req./res. in src/api/services/",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "pixelflow.php",
+                      "line": 63,
+                      "message": "The bootstrap registers the admin_init resend before maybe_upgrade() (line 72) at the same priority, and the background run does not fire admin_init. The update report is therefore built before the upgrade steps run. No effect today: the only step, 1.3.0, keeps the tracking toggles. A future step that changes them would leave the report out of date. Introduced in this change.",
+                      "fix": "Register the resend at a later priority, e.g. add_action('admin_init', 'pixelflow_plugin_triggers_retry', 20), and have an upgrade step that changes tracking mark the report owed."
+                    }
+                  ]
+                },
+                {
+                  "id": "architecture.layers.frontend-no-logic",
+                  "label": "No business logic in components",
+                  "status": "not-applicable",
+                  "naReason": "No frontend code changed"
+                },
+                {
+                  "id": "architecture.layers.ai-nodes-pure",
+                  "label": "LangGraph nodes have no DB/HTTP side effects",
+                  "status": "not-applicable",
+                  "naReason": "No AI service in this change"
+                }
+              ]
+            },
+            {
+              "title": "Type Safety",
+              "items": [
+                {
+                  "id": "architecture.types.tsc-noemit",
+                  "label": "tsc --noEmit — zero errors",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Code Quality",
+              "items": [
+                {
+                  "id": "architecture.quality.function-length",
+                  "label": "No functions over ~50 lines",
+                  "status": "pass"
+                },
+                {
+                  "id": "architecture.quality.tech-debt",
+                  "label": "No TODO/FIXME/console.log/commented-out code",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "openspec/changes/report-plugin-triggers/design.md",
+                      "line": 3,
+                      "message": "'The plugin has no scheduled jobs' is wrong: the WooCommerce hooks already schedule single WP-Cron events (includes/woo/hooks/class-woocommerce-hooks.php:999 and :1046, both on origin/main). The accepted overlap risk also names only two WP admin requests, while the background run can now overlap a save: a slow background send can reach an old Site after its empty report and list its rows again. Introduced in this change.",
+                      "fix": "Correct the Context sentence and add the background run to the overlap risk."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "focus": "security",
+          "skill": "security-review",
+          "verdict": "approved",
+          "summary": "Re-review at 1d5c162. The earlier readme.txt privacy omission is resolved and matches the report body. One INFO; no new security defect.",
+          "groups": [
+            {
+              "title": "OWASP Top 10",
+              "items": [
+                {
+                  "id": "security.owasp.a01-access-control",
+                  "label": "Auth middleware applied on every route",
+                  "status": "pass"
+                },
+                {
+                  "id": "security.owasp.a02-crypto",
+                  "label": "bcrypt >= 12, explicit JWT algorithm, secrets in env",
+                  "status": "pass"
+                },
+                {
+                  "id": "security.owasp.a03-injection",
+                  "label": "No raw SQL interpolation / shell=True",
+                  "status": "pass"
+                },
+                {
+                  "id": "security.owasp.a07-auth",
+                  "label": "Token rotation, short expiry, login rate-limit",
+                  "status": "not-applicable",
+                  "naReason": "the change has no authentication or token issuance"
+                }
+              ]
+            },
+            {
+              "title": "Secret Scanning",
+              "items": [
+                {
+                  "id": "security.secrets.scan",
+                  "label": "No hardcoded secrets (only process.env / os.environ)",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "AI Security",
+              "items": [
+                {
+                  "id": "security.ai.prompt-injection",
+                  "label": "User input not interpolated into the system prompt",
+                  "status": "not-applicable",
+                  "naReason": "no AI in this change"
+                },
+                {
+                  "id": "security.ai.output-safety",
+                  "label": "No dynamic eval of LLM output; HTML sanitised; schema-validated",
+                  "status": "not-applicable",
+                  "naReason": "no AI in this change"
+                },
+                {
+                  "id": "security.ai.rate-limiting",
+                  "label": "AI endpoints have rate-limiting middleware",
+                  "status": "not-applicable",
+                  "naReason": "no AI in this change"
+                }
+              ]
+            },
+            {
+              "title": "Dependency Audit",
+              "items": [
+                {
+                  "id": "security.deps.npm-audit",
+                  "label": "No HIGH/CRITICAL npm audit findings",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "app/source/pnpm-lock.yaml",
+                      "message": "Pre-existing, already recorded: pnpm audit reports HIGH/CRITICAL advisories. This change touches no dependency manifest or lockfile.",
+                      "fix": "Track outside this change."
+                    }
+                  ]
+                },
+                {
+                  "id": "security.deps.python-audit",
+                  "label": "No HIGH/CRITICAL pip-audit/safety findings",
+                  "status": "not-applicable",
+                  "naReason": "no Python"
+                }
+              ]
+            },
+            {
+              "title": "Error Handling",
+              "items": [
+                {
+                  "id": "security.extra.swallowed-throwable",
+                  "label": "Swallowed Throwable hides nothing security-relevant",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "includes/plugin-triggers.php",
+                      "line": 270,
+                      "message": "Introduced here. catch (Throwable) discards the error without logging; a persistently failing form adapter leaves the report owed and the dashboard stale with no trace. No security check sits inside the try.",
+                      "fix": "Optionally log the exception class and location (never the api key) when debug logging is on."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "focus": "business",
+          "skill": "business-acceptance-check",
+          "verdict": "approved",
+          "summary": "No BLOCKER. All 26 scenarios implemented and tested; 2 WARNING, 2 INFO. Previous findings (toggle test, hook assertions, double send, readme disclosure, scenario rows) resolved. Tasks 3.2 and 3.4 open on purpose.",
+          "groups": [
+            {
+              "title": "Assumptions",
+              "items": [
+                {
+                  "id": "business.assumptions.valid",
+                  "label": "All ## Assumptions still valid given the code",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Acceptance Criteria",
+              "items": [
+                {
+                  "id": "business.scenario.1",
+                  "label": "plugin-triggers-report/The report states what the plugin sends right now/Main toggle off",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.2",
+                  "label": "plugin-triggers-report/The report states what the plugin sends right now/WooCommerce tracking on and WooCommerce active",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.3",
+                  "label": "plugin-triggers-report/The report states what the plugin sends right now/WooCommerce tracking off or WooCommerce inactive",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.4",
+                  "label": "plugin-triggers-report/The report states what the plugin sends right now/An event disabled individually",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.5",
+                  "label": "plugin-triggers-report/The report states what the plugin sends right now/A form tracked automatically",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.6",
+                  "label": "plugin-triggers-report/The report states what the plugin sends right now/A form enabled by hand",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.7",
+                  "label": "plugin-triggers-report/The report states what the plugin sends right now/A form switched off",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.8",
+                  "label": "plugin-triggers-report/The report states what the plugin sends right now/A form whose plugin is inactive or which no longer exists",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.9",
+                  "label": "plugin-triggers-report/The report states what the plugin sends right now/Form tracking off",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.10",
+                  "label": "plugin-triggers-report/The report states what the plugin sends right now/Many forms and long titles",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.11",
+                  "label": "plugin-triggers-report/The report is sent when what the plugin sends may have changed/A settings save",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "e2e/live/tests/plugin-triggers.spec.ts",
+                      "line": 58,
+                      "message": "By reading: without credentials sync() also clears report and retry_after, so the live spec would pass with nothing sent; its header says only 2xx clears.",
+                      "fix": "Assert the test site has Site id and API key before the save."
+                    }
+                  ]
+                },
+                {
+                  "id": "business.scenario.12",
+                  "label": "plugin-triggers-report/The report is sent when what the plugin sends may have changed/No credentials",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.13",
+                  "label": "plugin-triggers-report/The report is sent when what the plugin sends may have changed/After an update on a storefront request",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.14",
+                  "label": "plugin-triggers-report/The report is sent when what the plugin sends may have changed/After an update on a WP admin request",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.15",
+                  "label": "plugin-triggers-report/The report is sent when what the plugin sends may have changed/Activated again",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "WARNING",
+                      "file": "includes/plugin-triggers.php",
+                      "line": 423,
+                      "message": "on_activation keeps a running retry_after: a failed resend less than five minutes before deactivation makes the next WP admin request after activation send nothing (probe in a copy: sent 0).",
+                      "fix": "Set retry_after = 0 in on_activation (as after_update does) and add that case."
+                    }
+                  ]
+                },
+                {
+                  "id": "business.scenario.16",
+                  "label": "plugin-triggers-report/The report is sent when what the plugin sends may have changed/Deactivation",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.17",
+                  "label": "plugin-triggers-report/The report is sent when what the plugin sends may have changed/The connection points at another Site",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.18",
+                  "label": "plugin-triggers-report/The report is sent when what the plugin sends may have changed/The same Site saved again",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.19",
+                  "label": "plugin-triggers-report/A failed send is sent again, and the storefront never waits/A failed save send",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.20",
+                  "label": "plugin-triggers-report/A failed send is sent again, and the storefront never waits/A failed empty report to an old Site",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.21",
+                  "label": "plugin-triggers-report/A failed send is sent again, and the storefront never waits/The storefront does not wait",
+                  "status": "warning",
+                  "findings": [
+                    {
+                      "severity": "WARNING",
+                      "file": "tests/test-plugin-triggers.php",
+                      "line": 456,
+                      "message": "'Builds nothing' is not asserted (spec, and PTR-06 in docs/test-scenarios.html): adding pixelflow_plugin_triggers_report() to after_update leaves 46/46 green (mutation in a copy).",
+                      "fix": "In the storefront case set forms_enabled, call pf_pt_form_plugin_fails() before firing init and assert $GLOBALS[__pf_cf7_listings] === 0."
+                    }
+                  ]
+                },
+                {
+                  "id": "business.scenario.22",
+                  "label": "plugin-triggers-report/A failed send is sent again, and the storefront never waits/A visitor's admin-ajax request",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.23",
+                  "label": "plugin-triggers-report/A send that keeps failing does not slow WP admin/A retry that fails",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.24",
+                  "label": "plugin-triggers-report/A send that keeps failing does not slow WP admin/A form plugin that fails",
+                  "status": "pass",
+                  "findings": [
+                    {
+                      "severity": "INFO",
+                      "file": "tests/test-plugin-triggers.php",
+                      "line": 738,
+                      "message": "The connection-save branch of the WHEN has no case; it shares the catch in sync().",
+                      "fix": "Add a connection save case with the throwing plugin."
+                    }
+                  ]
+                },
+                {
+                  "id": "business.scenario.25",
+                  "label": "plugin-triggers-report/A send that keeps failing does not slow WP admin/An old Site that is gone",
+                  "status": "pass"
+                },
+                {
+                  "id": "business.scenario.26",
+                  "label": "plugin-triggers-report/A send that keeps failing does not slow WP admin/An old Site connected again",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Reachability",
+              "items": [
+                {
+                  "id": "business.reachability.ui",
+                  "label": "UI route returns 200",
+                  "status": "not-applicable",
+                  "naReason": "no UI change"
+                },
+                {
+                  "id": "business.reachability.api",
+                  "label": "API route returns 200/401",
+                  "status": "not-applicable",
+                  "naReason": "plugin adds no route; outbound only"
+                },
+                {
+                  "id": "business.reachability.flag-on-off",
+                  "label": "Feature reachable with flag ON and OFF",
+                  "status": "not-applicable",
+                  "naReason": "feature_flag: false"
+                }
+              ]
+            },
+            {
+              "title": "Story Closure",
+              "items": [
+                {
+                  "id": "business.closure.acs-met",
+                  "label": "All acceptance criteria met",
+                  "status": "warning"
+                },
+                {
+                  "id": "business.closure.assumptions-reviewed",
+                  "label": "Assumptions reviewed and valid",
+                  "status": "pass"
+                }
+              ]
+            },
+            {
+              "title": "Change Closure",
+              "items": [
+                {
+                  "id": "business.closure.no-blockers",
+                  "label": "No open blockers[] in handoff.json",
+                  "status": "pass"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
