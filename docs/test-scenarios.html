@@ -520,6 +520,25 @@
 </tbody>
 </table></div>
 
+<h2 id="plugin-triggers-report"><a class="anchor" href="#plugin-triggers-report">22. Plugin triggers report</a> <span class="count">&mdash; what the plugin tells PixelFlow it tracks</span></h2>
+<div class="scroll"><table>
+<thead><tr><th>ID</th><th>Scenario</th><th>Expected behaviour</th><th>Verified in</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td class="id">PTR-01</td><td>WooCommerce tracking on, WooCommerce active</td><td>The report lists AddToCart, InitiateCheckout and Purchase, minus any event disabled on its own</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-02</td><td>Main toggle off, WooCommerce tracking off or WooCommerce inactive</td><td>No WooCommerce event; with the main toggle off no form either</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-03</td><td>Forms tracked automatically or enabled by hand</td><td>Listed with form plugin, title and event; switched-off, missing and inactive-plugin forms are not</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-04</td><td>More than 100 forms, or a title over 120 characters</td><td>The first 100 forms, titles cut at 120 characters</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-05</td><td>General settings, form settings or connection saved</td><td>The full report is sent and waits at most 3 seconds; confirmed by the production API on the test site</td><td class="where">tests/test-plugin-triggers.php &middot; e2e/live/tests/plugin-triggers.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-06</td><td>First request after an update is a visitor&rsquo;s</td><td>Nothing is built or sent in it; the report is owed and one background send is scheduled</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-07</td><td>First request after an update is a manager&rsquo;s WP admin request</td><td>The report is sent once in that request, also when PixelFlow fails</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-08</td><td>Deactivation, then activation</td><td>An empty report, then the full report on the next WP admin request</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-09</td><td>Connection moved to another Site or removed</td><td>The old Site gets an empty report first; the same Site saved again does not</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-10</td><td>PixelFlow does not confirm a send</td><td>Sent again on the next WP admin request; after a failed resend the next one waits five minutes; a visitor&rsquo;s admin-ajax request sends nothing</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-11</td><td>A form plugin throws while its forms are listed</td><td>The request completes and the report stays owed</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-12</td><td>An old Site answers 401, 403 or 404, or is connected again</td><td>Its empty report is dropped</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+</tbody>
+</table></div>
+
 <footer>
   <p><strong>How to run.</strong> PHP suites are plain scripts: <code>php tests/test-&lt;name&gt;.php</code> (exit 0 = green). Component tests: <code>npm run test</code> from <code>app/source/</code>. Local admin E2E: Playwright from <code>e2e/</code>. The live storefront suite runs against the live test site — invoke it through the <code>test-live-woo-events</code> skill rather than by hand, since it builds and installs the plugin first.</p>
   <p>“Partial” means the behaviour is touched by a test that asserts something else; “Not covered” means no automated test exercises it today.</p>

@@ -16,7 +16,7 @@ The standalone PHP suite carries the weight: `tests/test-plugin-triggers.php` lo
 | plugin-triggers-report | The report states what the plugin sends right now | A form whose plugin is inactive or which no longer exists | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | The report states what the plugin sends right now | Form tracking off | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | The report states what the plugin sends right now | Many forms and long titles | unit | tests/test-plugin-triggers.php | COVERED |
-| plugin-triggers-report | The report is sent when what the plugin sends may have changed | A settings save | unit, e2e | tests/test-plugin-triggers.php, e2e/live/tests/plugin-triggers.spec.ts | TODO |
+| plugin-triggers-report | The report is sent when what the plugin sends may have changed | A settings save | unit, e2e | tests/test-plugin-triggers.php, e2e/live/tests/plugin-triggers.spec.ts | COVERED |
 | plugin-triggers-report | The report is sent when what the plugin sends may have changed | No credentials | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | The report is sent when what the plugin sends may have changed | After an update on a storefront request | unit | tests/test-plugin-triggers.php | COVERED |
 | plugin-triggers-report | The report is sent when what the plugin sends may have changed | After an update on a WP admin request | unit | tests/test-plugin-triggers.php | COVERED |

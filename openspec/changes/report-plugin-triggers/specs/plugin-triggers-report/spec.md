@@ -122,7 +122,7 @@ When a WP admin request sends again what is unconfirmed and a send stays unconfi
 
 #### Scenario: A form plugin that fails
 - **GIVEN** a form plugin throws an error when its forms are listed
-- **WHEN** a save, a background run or a WP admin request builds the report
+- **WHEN** a general settings or connection save, a background run or a WP admin request builds the report
 - **THEN** the request completes, nothing is sent, and the report stays owed
 
 #### Scenario: An old Site that is gone
