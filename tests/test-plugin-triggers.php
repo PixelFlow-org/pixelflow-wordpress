@@ -201,8 +201,8 @@ function pf_pt_activate_plugins(): void
 
         public static function find($args = []): array
         {
+            $GLOBALS['__pf_cf7_listings'] = ($GLOBALS['__pf_cf7_listings'] ?? 0) + 1;
             if ( ! empty($GLOBALS['__pf_cf7_throws'])) {
-                $GLOBALS['__pf_cf7_listings']++;
                 throw new \Error('Contact Form 7 failed');
             }
 
@@ -438,6 +438,27 @@ pf_act_case('Activation leaves the report owed to the next WP admin request', fu
         : json_encode($sent);
 }, $failures, $passes);
 
+pf_act_case('Activation ends a wait left by a failed resend, so the next WP admin request sends the report', function () {
+    pf_pt_site(['enabled' => 1, 'woo_enabled' => 1]);
+    pf_pt_api_fails();
+    pixelflow_plugin_triggers_sync();
+    pf_pt_fire('admin_init');
+    $wait = pf_pt_pending()['retry_after'] - time();
+
+    pf_pt_api_works();
+    ($GLOBALS['__pf_lifecycle_hooks']['deactivation'])();
+    ($GLOBALS['__pf_lifecycle_hooks']['activation'])();
+    $GLOBALS['__pf_requests'] = [];
+    pf_pt_fire('admin_init');
+    $sent = pf_pt_sent();
+
+    return $wait > 290
+        && count($sent) === 1 && $sent[0]['report']['woocommerce_events'] !== []
+        && pf_pt_pending() === PF_PT_NOTHING_OWED
+        ? true
+        : json_encode([$wait, $sent, pf_pt_pending()]);
+}, $failures, $passes);
+
 pf_act_case('The plugin bootstrap registers the update check, the resend and the background send', function () {
     $missing = [];
     foreach ([
@@ -453,21 +474,23 @@ pf_act_case('The plugin bootstrap registers the update check, the resend and the
     return $missing === [] ? true : json_encode($missing);
 }, $failures, $passes);
 
-pf_act_case('After an update storefront requests send nothing, owe the report and schedule one background send', function () {
-    pf_pt_updated();
+pf_act_case('After an update storefront requests build and send nothing, owe the report and schedule one background send', function () {
+    pf_pt_updated(['enabled' => 1, 'woo_enabled' => 1, 'forms_enabled' => 1]);
     pf_pt_storefront();
+    $GLOBALS['__pf_cf7_listings'] = 0;
     pf_pt_fire('init');
     pf_pt_fire('init');
     // A request that read the old version before the first one stored the new one.
     update_option(PIXELFLOW_PLUGIN_TRIGGERS_VERSION_OPTION, '1.3.0');
     pf_pt_fire('init');
 
-    return pf_pt_sent() === []
+    return $GLOBALS['__pf_cf7_listings'] === 0
+        && pf_pt_sent() === []
         && pf_pt_pending()['report'] === true
         && pf_pt_scheduled() === 1
         && get_option(PIXELFLOW_PLUGIN_TRIGGERS_VERSION_OPTION) === PIXELFLOW_VERSION
         ? true
-        : json_encode([pf_pt_sent(), pf_pt_pending(), pf_pt_scheduled()]);
+        : json_encode([$GLOBALS['__pf_cf7_listings'], pf_pt_sent(), pf_pt_pending(), pf_pt_scheduled()]);
 }, $failures, $passes);
 
 pf_act_case('The background run sends the owed report once, waits for the answer, and nothing sends it again', function () {
@@ -739,6 +762,18 @@ pf_act_case('With a form plugin that throws, a settings save completes, sends no
     pf_pt_site(['enabled' => 1, 'enabled_decided' => 1]);
     pf_pt_form_plugin_fails();
     $answer = pf_act_post_settings(['enabled' => '1', 'enabled_decided' => '1', 'forms_enabled' => '1']);
+    $listings = $GLOBALS['__pf_cf7_listings'];
+    pf_pt_form_plugin_works();
+
+    return $answer['success'] === true && $listings === 1 && pf_pt_sent() === [] && pf_pt_pending()['report'] === true
+        ? true
+        : json_encode([$answer, $listings, pf_pt_sent(), pf_pt_pending()]);
+}, $failures, $passes);
+
+pf_act_case('With a form plugin that throws, a connection save completes, sends nothing and owes the report', function () {
+    pf_pt_site(['enabled' => 1, 'enabled_decided' => 1, 'forms_enabled' => 1]);
+    pf_pt_form_plugin_fails();
+    $answer   = pf_act_post_credentials();
     $listings = $GLOBALS['__pf_cf7_listings'];
     pf_pt_form_plugin_works();
 

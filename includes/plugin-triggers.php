@@ -422,7 +422,9 @@ function pixelflow_plugin_triggers_on_deactivation(): void
  */
 function pixelflow_plugin_triggers_on_activation(): void
 {
-    $pending           = pixelflow_plugin_triggers_pending();
-    $pending['report'] = true;
+    // A wait left from before the deactivation ends, so the next WP admin request sends.
+    $pending                = pixelflow_plugin_triggers_pending();
+    $pending['report']      = true;
+    $pending['retry_after'] = 0;
     pixelflow_plugin_triggers_store_pending($pending);
 }
