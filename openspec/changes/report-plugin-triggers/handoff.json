@@ -47,7 +47,7 @@
     }
   ],
   "interview": [],
-  "notes_for_next": "Reviewed at 1d5c162; task 2.9 fixed the warnings after it. Full run, merge, then publish 1.4.0.",
+  "notes_for_next": "Full run passed. Merge, publish 1.4.0, then archive.",
   "quality_gates": {
     "backend_lint": "pass",
     "backend_unit_tests": "pass"
