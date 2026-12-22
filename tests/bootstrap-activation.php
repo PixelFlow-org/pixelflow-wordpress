@@ -108,6 +108,42 @@ function current_user_can($capability, ...$args)
     return in_array($capability, $GLOBALS['__pf_capabilities'], true);
 }
 
+/**
+ * The plugin triggers report. Records the request and answers with $GLOBALS['__pf_request_response']
+ * (an array response, or a Closure receiving ($url, $args)); with nothing scripted, 204.
+ */
+function wp_remote_request($url, $args = [])
+{
+    $GLOBALS['__pf_requests'][] = ['url' => $url, 'args' => $args];
+
+    $scripted = $GLOBALS['__pf_request_response'] ?? null;
+    if ($scripted instanceof Closure) {
+        return $scripted($url, $args);
+    }
+
+    return $scripted ?? ['response' => ['code' => 204, 'message' => 'No Content'], 'body' => ''];
+}
+
+/** WP-Cron over $GLOBALS['__pf_cron']: the times scheduled under each hook. */
+function wp_next_scheduled($hook, $args = [])
+{
+    return $GLOBALS['__pf_cron'][$hook][0] ?? false;
+}
+
+function wp_schedule_single_event($timestamp, $hook, $args = [])
+{
+    $GLOBALS['__pf_cron'][$hook][] = $timestamp;
+
+    return true;
+}
+
+function wp_clear_scheduled_hook($hook, $args = [])
+{
+    unset($GLOBALS['__pf_cron'][$hook]);
+
+    return 1;
+}
+
 /** Thrown by the JSON stubs where WordPress would die, so the code after the answer never runs. */
 class PF_Test_Json_Answer extends \Exception
 {
@@ -142,6 +178,9 @@ function pf_act_reset(): void
     $GLOBALS['__pf_capabilities']       = ['manage_options'];
     $GLOBALS['__pf_nonce_checks']       = [];
     $GLOBALS['__pf_json']               = null;
+    $GLOBALS['__pf_requests']           = [];
+    $GLOBALS['__pf_request_response']   = null;
+    $GLOBALS['__pf_cron']               = [];
     $_POST                              = [];
 }
 

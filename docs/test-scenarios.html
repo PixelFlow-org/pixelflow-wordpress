@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PixelFlow 1.3.0 — Test Scenario Matrix</title>
+<title>PixelFlow 1.4.0 — Test Scenario Matrix</title>
 <style>
   :root {
     --bg: #f7f7f5;
@@ -86,15 +86,15 @@
 <div class="wrap">
 
 <header>
-  <h1>PixelFlow 1.3.0 — Test Scenario Matrix</h1>
-  <p class="sub">What the plugin's behaviour is actually verified against, organised by capability rather than by test file. Generated 2026-12-02 from <code>feat/onboarding-kit</code>, for the OpenSpec changes <code>add-auto-activation</code>, <code>add-not-active-warning</code>, <code>add-onboarding-tracking-window</code>, <code>remove-pf-loc-location</code>, <code>refresh-wporg-listing</code>, <code>externalize-admin-react</code> and <code>honor-consent-mode-disabled</code>.</p>
-  <p class="sub"><strong>Last full run:</strong> 2026-12-02 on <code>8618922</code> — PHP 650/650 (45 files, on PHP 8.5.4) · component tests 130/130 · admin E2E 15/15 · live storefront matrix 135/135 in one run, with the browser leaving through an EU address · live check with Consent mode off 5/5 · WordPress 6.5 smoke 1/1 on <code>d6d4f90</code> (admin app unchanged since).</p>
+  <h1>PixelFlow 1.4.0 — Test Scenario Matrix</h1>
+  <p class="sub">What the plugin's behaviour is actually verified against, organised by capability rather than by test file. Generated 2026-12-22 from <code>feat/wp-plugin-triggers-sync</code>, for the OpenSpec change <code>report-plugin-triggers</code>.</p>
+  <p class="sub"><strong>Last full run:</strong> 2026-12-22 on <code>f7b9661</code> — PHP 698/698 (46 files, on PHP 8.5.4) · component tests 130/130 · admin E2E 15/15 · live storefront matrix 136/136 in one run, with the browser leaving through an EU address. Not repeated for this version: live check with Consent mode off, 5/5 on <code>8618922</code>; WordPress 6.5 smoke, 1/1 on <code>d6d4f90</code> (admin app unchanged since).</p>
 
   <div class="stats">
-    <div class="stat"><b>263</b><span>scenarios in this matrix</span></div>
-    <div class="stat"><b>247</b><span>covered</span></div>
+    <div class="stat"><b>275</b><span>scenarios in this matrix</span></div>
+    <div class="stat"><b>259</b><span>covered</span></div>
     <div class="stat"><b>16</b><span>partial or uncovered</span></div>
-    <div class="stat"><b>936</b><span>automated cases (650 PHP · 130 vitest · 15 admin E2E · 1 WordPress 6.5 smoke · 135 live E2E · 5 live with Consent mode off)</span></div>
+    <div class="stat"><b>985</b><span>automated cases (698 PHP · 130 vitest · 15 admin E2E · 1 WordPress 6.5 smoke · 136 live E2E · 5 live with Consent mode off)</span></div>
   </div>
 
   <div class="legend">
@@ -517,6 +517,25 @@
 <tr><td class="id">ONB-08</td><td>A site connected before 1.3.0 is upgraded</td><td>Both steps are recorded as answered, no window, WooCommerce and form tracking keep their values</td><td class="where">tests/test-tracking-onboarding.php &middot; e2e/tests/tracking-onboarding.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">ONB-09</td><td>Tracking turned on from the WooCommerce or Form Settings tab</td><td>The matching step is recorded as answered and is never shown. Asserted on the stored settings (the save path); the tabs&rsquo; toggles themselves are not driven</td><td class="where">tests/test-tracking-onboarding.php</td><td><span class="tag ok">Covered</span></td></tr>
 <tr><td class="id">ONB-10</td><td>The settings page data</td><td><code>active_form_plugins</code> lists the active supported form plugins with their labels, empty when none is active</td><td class="where">tests/test-tracking-onboarding.php &middot; e2e/tests/tracking-onboarding.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="plugin-triggers-report"><a class="anchor" href="#plugin-triggers-report">22. Plugin triggers report</a> <span class="count">&mdash; what the plugin tells PixelFlow it tracks</span></h2>
+<div class="scroll"><table>
+<thead><tr><th>ID</th><th>Scenario</th><th>Expected behaviour</th><th>Verified in</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td class="id">PTR-01</td><td>WooCommerce tracking on, WooCommerce active</td><td>The report lists AddToCart, InitiateCheckout and Purchase, minus any event disabled on its own</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-02</td><td>Main toggle off, WooCommerce tracking off or WooCommerce inactive</td><td>No WooCommerce event; with the main toggle off no form either</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-03</td><td>Forms tracked automatically or enabled by hand</td><td>Listed with form plugin, title and event; switched-off, missing and inactive-plugin forms are not</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-04</td><td>More than 100 forms, or a title over 120 characters</td><td>The first 100 forms, titles cut at 120 characters</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-05</td><td>General settings, form settings or connection saved</td><td>The full report is sent and waits at most 3 seconds; confirmed by the production API on the test site</td><td class="where">tests/test-plugin-triggers.php &middot; e2e/live/tests/plugin-triggers.spec.ts</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-06</td><td>First request after an update is a visitor&rsquo;s</td><td>Nothing is built or sent in it; the report is owed and one background send is scheduled</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-07</td><td>First request after an update is a manager&rsquo;s WP admin request</td><td>The report is sent once in that request, also when PixelFlow fails</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-08</td><td>Deactivation, then activation</td><td>An empty report, then the full report on the next WP admin request</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-09</td><td>Connection moved to another Site or removed</td><td>The old Site gets an empty report first; the same Site saved again does not</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-10</td><td>PixelFlow does not confirm a send</td><td>Sent again on the next WP admin request; after a failed resend the next one waits five minutes; a visitor&rsquo;s admin-ajax request sends nothing</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-11</td><td>A form plugin throws while its forms are listed</td><td>The request completes and the report stays owed</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
+<tr><td class="id">PTR-12</td><td>An old Site answers 401, 403 or 404, or is connected again</td><td>Its empty report is dropped</td><td class="where">tests/test-plugin-triggers.php</td><td><span class="tag ok">Covered</span></td></tr>
 </tbody>
 </table></div>
 

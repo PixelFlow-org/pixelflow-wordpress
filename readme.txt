@@ -4,7 +4,7 @@ Tags: server-side tracking, conversions api, facebook pixel, tiktok pixel, googl
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,8 @@ This plugin connects your site to PixelFlow, a third-party service that needs an
 When PixelFlow is active, it processes page views, product and cart interactions, purchases and, if you turn it on, form submissions. Event data can include order details, hashed contact details, browser and click identifiers, IP address, user agent and traffic source. PixelFlow then passes your conversions on to the ad platforms you connect. A platform you haven't connected receives nothing from PixelFlow.
 
 Form submissions are sent only when form tracking is turned on in the Form Settings. A form event carries the event name, the form title, and the visitor's contact details (email, phone, name, city, state, postcode, country), normalised and SHA-256 hashed before they leave the server. Message bodies and other free-text fields are never sent, stored or logged.
+
+When you save settings or change the connection, and on plugin update, activation and deactivation, the plugin also sends PixelFlow its version, the names of the WooCommerce events it tracks, and the form plugin, title and event of each tracked form, so the dashboard can list them. This report contains no visitor data.
 
 Your data is handled under the terms and policies of PixelFlow and of each ad platform you connect:
 
@@ -233,6 +235,9 @@ Documentation and email support on all plans, plus free setup help. Ask a questi
 11. Exclude admins, shop managers and any user role from tracking.
 
 == Changelog ==
+
+= 1.4.0 =
+The plugin now tells PixelFlow which WooCommerce events and forms it tracks, after each settings save, once after an update and on deactivation, so your PixelFlow dashboard lists them and warns before you add a second trigger for the same event.
 
 = 1.3.0 =
 PixelFlow now turns itself on when a site is first connected, warns on the settings page when the site is not sending, and offers WooCommerce and form tracking in a one-time onboarding window; location is no longer read from the pf_loc cookie, as PixelFlow now resolves it from the visitor's IP; the settings page loads React from WordPress; with Consent mode disabled in PixelFlow, WooCommerce and form server events send for every visitor.

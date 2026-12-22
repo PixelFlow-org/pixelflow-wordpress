@@ -1,0 +1,60 @@
+{
+  "change": "report-plugin-triggers",
+  "branch": "feat/wp-plugin-triggers-sync",
+  "phase": "pr",
+  "status": "PR_REVIEW",
+  "current_agent": "coordinator",
+  "previous_agent": "tech-lead",
+  "next_agent": "human",
+  "flags": {
+    "modifies_existing": [],
+    "new_public_api": false,
+    "new_domain": false,
+    "architectural_risk": false,
+    "frontend_layer": false,
+    "mobile_layer": false,
+    "integration_tests": true,
+    "infra_changes": false,
+    "security_sensitive": false,
+    "new_public_user_flow": false,
+    "feature_flag": false
+  },
+  "files_created": [
+    "includes/plugin-triggers.php",
+    "tests/test-plugin-triggers.php",
+    "e2e/live/tests/plugin-triggers.spec.ts"
+  ],
+  "files_modified": [
+    "README.md",
+    "docs/test-scenarios.html",
+    "includes/forms/forms.php",
+    "pixelflow.php",
+    "readme.txt",
+    "tests/bootstrap-activation.php",
+    "tests/bootstrap-forms.php",
+    "tests/bootstrap-wp-stubs.php",
+    "uninstall.php"
+  ],
+  "blockers": [],
+  "decisions": [
+    {
+      "from": "tech-designer",
+      "at": "2026-12-22T09:21:35Z",
+      "decision": "After an update the report is only marked owed; WP-Cron or the WP admin resend sends it",
+      "reason": "A non-blocking request still waits under cURL, and a failing form plugin broke the visitor request and lost the report",
+      "confidence": 0.9,
+      "reversibility": "easy"
+    }
+  ],
+  "interview": [],
+  "notes_for_next": "Full run passed. Merge, publish 1.4.0, then archive.",
+  "quality_gates": {
+    "backend_lint": "pass",
+    "backend_unit_tests": "pass"
+  },
+  "review": {
+    "architecture": "approved",
+    "security": "approved",
+    "business": "approved"
+  }
+}

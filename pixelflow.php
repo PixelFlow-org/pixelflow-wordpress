@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PixelFlow: Server Side Ad Tracking for WooCommerce
  * Description: Server-side ad tracking for WooCommerce. Send sales to Meta, Google Ads, TikTok, Reddit, Snapchat, ChatGPT Ads, Pinterest and more. No code, no GTM.
- * Version: 1.3.0
+ * Version: 1.4.0
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: PixelFlow Team
@@ -19,7 +19,7 @@ if ( ! defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('PIXELFLOW_VERSION', '1.3.0');
+define('PIXELFLOW_VERSION', '1.4.0');
 define('PIXELFLOW_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('PIXELFLOW_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('PIXELFLOW_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -60,6 +60,7 @@ class PixelFlow
     {
         $this->load_dependencies();
         pixelflow_forms_bootstrap();
+        pixelflow_plugin_triggers_bootstrap();
         add_action('plugins_loaded', 'pixelflow_register_wp_consent_api_consumer');
         add_action('init', 'pixelflow_register_consent_cookie_info');
         add_action('init', array($this, 'init'));
@@ -99,6 +100,7 @@ class PixelFlow
         require_once PIXELFLOW_PLUGIN_PATH . 'includes/blocked-events.php';
         require_once PIXELFLOW_PLUGIN_PATH . 'includes/held-events.php';
         require_once PIXELFLOW_PLUGIN_PATH . 'includes/forms/forms.php';
+        require_once PIXELFLOW_PLUGIN_PATH . 'includes/plugin-triggers.php';
         require_once PIXELFLOW_PLUGIN_PATH . 'includes/woo/class-woocommerce-integration.php';
     }
 
@@ -844,6 +846,8 @@ class PixelFlow
         update_option('pixelflow_general_options', $sanitized_general_options);
         update_option('pixelflow_debug_options', $sanitized_debug_options);
 
+        pixelflow_plugin_triggers_sync();
+
         wp_send_json_success(array(
             'message'         => __('Settings saved successfully', 'pixelflow'),
             'general_options' => $sanitized_general_options,
@@ -922,6 +926,9 @@ class PixelFlow
         }
         pixelflow_forget_site_config($sanitized_params['siteExternalId']);
 
+        // A Site the new credentials do not point at stops listing what this plugin tracks.
+        pixelflow_plugin_triggers_leave_site($sanitized_params['siteExternalId']);
+
         // Save parameters to database option
         update_option('pixelflow_script_params', $sanitized_params);
 
@@ -935,6 +942,8 @@ class PixelFlow
             update_option('pixelflow_general_options', $this->sanitize_general_options($stored_general));
             $response['activated'] = true;
         }
+
+        pixelflow_plugin_triggers_sync();
 
         wp_send_json_success($response);
     }
@@ -953,8 +962,12 @@ class PixelFlow
             return;
         }
 
+        // The Site stops listing what this plugin tracks, then the report is no longer owed.
+        pixelflow_plugin_triggers_leave_site('');
+
         // Clear script parameters from options
         update_option('pixelflow_script_params', array());
+        pixelflow_plugin_triggers_sync();
 
         wp_send_json_success(array(
             'message' => __('Script code and parameters removed successfully', 'pixelflow'),
@@ -1005,3 +1018,7 @@ class PixelFlow
 
 // Initialize the plugin
 PixelFlow::get_instance();
+
+// The dashboard lists what the plugin tracks: deactivation clears it, activation reports it again.
+register_activation_hook(__FILE__, 'pixelflow_plugin_triggers_on_activation');
+register_deactivation_hook(__FILE__, 'pixelflow_plugin_triggers_on_deactivation');

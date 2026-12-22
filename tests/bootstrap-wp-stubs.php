@@ -93,6 +93,17 @@ function apply_filters($tag, $value, ...$args)
     return $value;
 }
 
+/** Records the hooks the plugin file registers for its own activation and deactivation. */
+function register_activation_hook($file, $callback)
+{
+    $GLOBALS['__pf_lifecycle_hooks']['activation'] = $callback;
+}
+
+function register_deactivation_hook($file, $callback)
+{
+    $GLOBALS['__pf_lifecycle_hooks']['deactivation'] = $callback;
+}
+
 function is_admin(): bool
 {
     // A test that needs an admin-side request sets $GLOBALS['__pf_admin'].
